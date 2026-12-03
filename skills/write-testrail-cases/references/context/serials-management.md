@@ -312,3 +312,6 @@ New, Edit, Delete, Save, Cancel, Close, Actions (`new`, `edit`, `delete`, `save`
 - Predicted set check (C451603): Start date, Note, Date generated, number of issues = issues per cycle × cycles, each row's publication date and Display summary, "Receiving pieces" column 0 before / 1 after receiving generation.
 - Actions menu state check (C451603 steps 12, 16): Generate receiving pieces (active), Delete predicted piece set (active → inactive after receiving pieces exist).
 - Receiving check (C451603 steps 17–18): open the POL title in Receiving; one expected piece per non-omitted predicted piece; expected receipt date = publication date + interval days.
+
+## Change log
+- 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Data - Orders Pieces Collection - create` (C451603 wording), `Procedural - Orders Pieces Collection - Execute` (C553044 / UISER-241 wording).
