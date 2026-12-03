@@ -1,5 +1,6 @@
 ---
 area: open-access
+Release: Umbrellaleaf R2 2026
 generated_on: 2026-11-24
 generator_version: manual (build-app-context method, refresh)
 jira_status: ok

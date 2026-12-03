@@ -1,5 +1,6 @@
 ---
 area: marc-holdings
+Release: Umbrellaleaf R2 2026
 generated_on: 2026-11-24
 previous_version: 2026-11-07
 release: Umbrellaleaf (R2 2026) — master; ui-quick-marc 11.1.0 (in progress), mod-quick-marc 8.1.0 (in progress)
