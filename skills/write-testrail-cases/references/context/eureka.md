@@ -627,6 +627,28 @@ Expected: "Centrally managed" = "Yes"; capabilities and capability sets match th
 - `mod-fqm-manager` — lists: `permissions-users`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| UISAUTHCOM-96, -99, -100 | Role edit page shows every capability the role's detail view shows (some were missing on edit; regressed across releases). |
+| UISAUTHCOM-67 | Edit role: checkbox state of UI-Bulk-Edit Settings Lock capability matches the role's assignment. |
+| UISAUTHCOM-105 | Capability and capability set checkboxes keep their state when the visibility filter changes. |
+| UISAUTHCOM-92 | Warning modal on unassigning an application from a role shows correct capability counters. |
+| MODROLESKC-409 | `GET /roles/users?query=...` returns a correct `totalRecords`. |
+| MODROLESKC-384 | Deleting a role cleans up its Keycloak records. |
+| MODROLESKC-343 | No duplicate capabilities or capability sets for the same permission. |
+| MODROLESKC-424 | ECS: check out of an item for an ECS request does not fail with 403. |
+| STCOR-1012, STCOR-1080 | RTR: no intermittent logout from a refresh race; no logout with error after the second refresh request. |
+| STCOR-866 | Session can be refreshed after the tab used to log in is closed. |
+| STCOR-1048 | UI recovers when the access-token cookie is deleted. |
+| STCOR-1058 | Logout completes without "Authorization server unable to process token logout request". |
+| STCOR-1002 | Login with Kong unavailable shows a proper message. |
+| STCOR-696 | Saving numbering system and language in Settings > Tenant > Language and localization changes the locale. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] `SelectAndDispatchTenant` (tenant select **inside** the native login form) is not referenced from `Login.js` on `stripes-core/main` — confirm whether the in-form tenant selector is still reachable before writing cases against it. Found only in source.

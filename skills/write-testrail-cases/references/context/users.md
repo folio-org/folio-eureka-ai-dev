@@ -646,6 +646,22 @@ Users is the project's most **Type-balanced** area: ~52% `Functional` / ~46% `Ot
 - `mod-login-keycloak` — eureka: `users`, `users-keycloak`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as fixed; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODAUD-308 | User version history must record changes of pronouns, profile picture link and preferred email communication (were silently dropped). |
+| UIU-3367 | ECS member tenant: "Last updated" in Settings > Users > Departments and Patron groups shows the username, not "Unknown user". |
+| UIU-1299 | Renew all on a user with more than 99 open loans renews every loan (only 99 were renewed). |
+| MODUSERS-548 | Updating a user must not change the deprecated `createdDate`. |
+| MODUSERS-549 | Kafka user update events carry correct metadata. |
+| UIU-3514 | Edit user page opens without error after a new authorization role is created. |
+| UIU-3407 | Open loans and Closed loans pages list the user's loans. |
+| UIU-3517 | Fee/fine payment status is localized. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **TestRail not queried in the 2026-11-24 refresh (bridge disconnected).** Umbrellaleaf-tagged case counts, new cases since 2026-11-07 and case-level wording for Send text message, Version history, Anonymize closed loans, number generator and role selection filters are unverified. Case IDs in this file come from the 2026-06-17 build, the 2026-11-07 delta and stripes-testing spec titles.
