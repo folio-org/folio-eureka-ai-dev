@@ -612,6 +612,36 @@ Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/creat
 - `mod-bulk-operations` — bulk-edit: `custom-fields`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODORDERS-1388 | PO rollover creates all encumbrances and updates encumbrance links. |
+| MODORDERS-1162 | Rollover with re-encumber = false and order type not rolled over still updates the order line encumbrance link. |
+| MODORDERS-1453 | Ledger rollover handles encumbrances correctly when only one order type is selected. |
+| MODORDERS-714 | Reopening a cancelled order sets correct Receipt and Payment statuses. |
+| MODORDERS-1412 | A closed and reopened order keeps its Date opened. |
+| MODORDERS-1408 | Deleting a holding does not silently delete another referenced holding. |
+| MODORDERS-1414 | Unopening a P/E mix order deletes the created holding. |
+| MODORDERS-1443 | Changing the instance connection deletes the abandoned holding even when a related piece exists. |
+| MODORDERS-1420 | Receiving note and "Must acknowledge receiving note" do not create an instance for a Pending order. |
+| MODORDERS-1449 | Unopening an order with a related Paid invoice (release encumbrance = false) does not release the encumbrance. |
+| MODORDERS-1439 | Cancelling an invoice updates the related order correctly. |
+| MODORDERS-1365 | ECS: an order with two locations from the same member tenant can be opened. |
+| MODORDERS-1354 | Total expended and Total credited show correct paid amounts for foreign-currency orders with the Treasury provider. |
+| MODORDERS-1411 | Updating receiptDate updates updatedDate in POL version history. |
+| MODORDSTOR-524 | Changing the instance connection updates the title name. |
+| MODORDSTOR-540 | Changing the instance connection updates PO line metadata. |
+| MODORDSTOR-498 | Saving order lines in batch keeps their metadata. |
+| UIOR-1539 | A PO line can be deleted from the Order lines toggle. |
+| UIOR-1461 | Physical and electronic resource details are populated from the order template. |
+| UIOR-1543 | "Must acknowledge receiving note" stays hidden when hidden in the order template. |
+| UIOR-1546 | Order template shows all vendor accounts. |
+| UIOR-1446 | Order version history keeps the correct sequence after receiving. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 > Verify these in environment before writing strict assertions.

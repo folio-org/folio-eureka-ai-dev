@@ -485,6 +485,16 @@ Receiving is almost purely `Functional` (~99.6%, 243/244), median ~8 steps, `Use
 - `mod-data-export-spring` — export-manager: `orders`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODORDERS-1435 | Changing a piece format updates the encumbrance. |
+| MODORDSTOR-466 | Changing claim delay on the POL updates Receiving even when nothing else changed. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps and Verification Notes
 
 - [ ] TestRail not queried (bridge disconnected) in the 2026-11-24 refresh — no new case IDs beyond the 2026-06-17 build, the 2026-11-07 delta (C1574482-C1574484 bulk edit/delete pieces, C1453676 CSV export) and Cypress spec titles. Re-run Phase 1 when TestRail is reachable.
