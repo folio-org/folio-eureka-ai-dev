@@ -734,6 +734,17 @@ MARC Authority: strongly **`Func` ~94%**, median ~8 steps, `User Journey` ~0% (t
 - `mod-data-export` — data-export: `authority-storage`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Rule = issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODAUD-247 | Updating a linked MARC bib field through a MARC authority update is recorded in the audit log. |
+| MODAUD-284 | Version history events are recorded for MARC authority records. |
+| MODINV-1363 | Updating a 1XX authority heading that controls a bib field does not change the linked Instance's suppress flags. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 Refresh 2026-11-24 findings (newest first; earlier items below remain open unless ticked):

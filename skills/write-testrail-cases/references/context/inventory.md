@@ -675,6 +675,31 @@ Verification patterns observed in actual spec files:
 - `mod-circulation-bff` — requests: `holdings-storage`, `instance-storage`, `inventory`, `item-storage`, `loan-types`, `location-units`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODINV-1235 | Editing a MARC bib with LDR 05 = "d" marks the Instance deleted, suppressed from discovery and staff suppressed. |
+| MODINV-1363 | Updating a 1XX authority heading that controls a bib field does not change the Instance Staff suppress / Suppress from discovery flags. |
+| MODINV-1373 | Instance source does not change to MARC when SRS record creation fails. |
+| MODINV-1152 | Item Update ownership shows a failure message when the Item contains local reference data. |
+| MODINV-1393 | ECS: Item Update ownership does not fail with "Item not linked to shared instance". |
+| MODINVSTOR-1554 | After moving Holdings to another Instance, search by item barcode finds the new Instance. |
+| MODINVSTOR-1542 | Moving Holdings to another Instance updates the Instance `complete_updated_date`. |
+| MODINVSTOR-1547 | Items created from the Orders app get a correct `order` value, not random. |
+| UIIN-3539 | Manually changing an item `order` value does not shift succeeding items to n+1. |
+| UIIN-3668 | Items render under the Holdings accordion in the Instance detail view (non-ECS; ECS case is UIIN-3673). |
+| UIIN-3417 | Item view "Circulation history" shows the service point after check in. |
+| UIIN-3377 | Pressing Enter in a text box of the Instance/Holdings/Item edit form does not trigger unexpected behaviour. |
+| UIIN-3614 | ECS: a user without affiliation in the member tenant can view an item record. |
+| UIIN-3444 | ECS: Shared Instance detail view opens without "Something went wrong". |
+| UIIN-3529 | Item Version history opens without error when a circulation note has null Source. |
+| MODAUD-284 | Version history events are recorded for Inventory and MARC authority records. |
+| MODAUD-328 | Inventory events are processed by the audit module (processing failed). |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 > Items below could not be confirmed from two independent sources or require env verification.
