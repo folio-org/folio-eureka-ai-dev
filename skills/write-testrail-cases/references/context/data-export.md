@@ -557,8 +557,9 @@ Data Export: **`Other` ~93%**, median ~6 steps, `User Journey` ~0%. Cases run an
 
 > Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-data-export`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-data-export`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
 
-- **Karate today:** 39 feature files / 153 scenarios match this area. Endpoints referenced: 17 of 22.
-- **Endpoints with no Karate reference found (5):** `GET /data-export/job-executions/{jobId}/download/{fileId}`, `POST /data-export/expire-jobs`, `POST /data-export/export-all`, `GET /data-export/related-users`, `GET /data-export/download-record/{recordId}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Karate today:** 39 feature files / 153 scenarios match this area. Endpoints referenced: 18 of 22 (corrected 2026-12-03; was 17).
+- **Endpoints with no Karate reference found (4):** `POST /data-export/expire-jobs`, `POST /data-export/export-all`, `GET /data-export/related-users`, `GET /data-export/download-record/{recordId}` . A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Called in Karate tests but missed by the literal search (1):** `GET /data-export/job-executions/{jobId}/download/{fileId}` (modify-marc-bib-update-instance-holdings-and-items.feature) [re-checked 2026-12-03: method + full path, path segments joined from `path`/`url` arguments]
 - **Cypress today:** 109 spec files in the mapped folders (`cypress/e2e/data-export`).
 - **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
 

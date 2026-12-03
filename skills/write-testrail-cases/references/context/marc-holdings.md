@@ -195,8 +195,9 @@ Type `Functional` in the create/edit sub-sections (type_id 6 in all 82 cases); t
 
 > Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-quick-marc`, `mod-source-record-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-quick-marc`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
 
-- **Karate today:** 3 feature files / 18 scenarios match this area. Endpoints referenced: 7 of 11.
-- **Endpoints with no Karate reference found (4):** `POST /records-editor/links/suggestion`, `POST /source-storage/records/{id}/un-delete`, `PUT /source-storage/records/{id}/suppress-from-discovery`, `POST /source-storage/records/matching`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Karate today:** 3 feature files / 18 scenarios match this area. Endpoints referenced: 8 of 11 (corrected 2026-12-03; was 7).
+- **Endpoints with no Karate reference found (3):** `POST /records-editor/links/suggestion`, `POST /source-storage/records/{id}/un-delete`, `POST /source-storage/records/matching` . A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Called in Karate tests but missed by the literal search (1):** `PUT /source-storage/records/{id}/suppress-from-discovery` (deleted-marc-instances-C729197.feature) [re-checked 2026-12-03: method + full path, path segments joined from `path`/`url` arguments]
 - **Cypress today:** 81 spec files in the mapped folders (`cypress/e2e/marc/marc-holdings`).
 - **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
 

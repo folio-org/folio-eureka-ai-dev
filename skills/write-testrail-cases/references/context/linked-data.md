@@ -308,8 +308,9 @@ Inventory (ui-inventory en.json): `editInMarigold` "Edit resource in Marigold"; 
 
 > Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-linked-data`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-linked-data`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
 
-- **Karate today:** 33 feature files / 97 scenarios match this area. Endpoints referenced: 23 of 25.
-- **Endpoints with no Karate reference found (2):** `POST /linked-data/import/url`, `GET /linked-data/profile/{profileId}/settings/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Karate today:** 33 feature files / 97 scenarios match this area. Endpoints referenced: 24 of 25 (corrected 2026-12-03; was 23).
+- **Endpoints with no Karate reference found (1):** `POST /linked-data/import/url` . A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Called in Karate tests but missed by the literal search (1):** `GET /linked-data/profile/{profileId}/settings/{id}` (profile-settings.feature) [re-checked 2026-12-03: method + full path, path segments joined from `path`/`url` arguments]
 - **Cypress today:** 33 spec files in the mapped folders (`cypress/e2e/linked-data`).
 - **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
 

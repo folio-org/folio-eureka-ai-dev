@@ -747,8 +747,9 @@ Enabled on Budget, Budget+Expense class, Fund, Fiscal year, Fund type, Ledger, G
 
 > Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-finance`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
 
-- **Karate today:** 195 feature files / 1297 scenarios match this area. Endpoints referenced: 36 of 39.
-- **Endpoints with no Karate reference found (3):** `GET /finance/ledgers/{id}/planned-fiscal-year`, `POST /finance/allocations`, `POST /finance/transfers`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Karate today:** 195 feature files / 1297 scenarios match this area. Endpoints referenced: 37 of 39 (corrected 2026-12-03; was 36).
+- **Endpoints with no Karate reference found (2):** `GET /finance/ledgers/{id}/planned-fiscal-year`, `POST /finance/transfers` . A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Called only in Karate setup/util files, not asserted by a test (1):** `POST /finance/allocations` (transactions.feature)
 - **Cypress today:** 177 spec files in the mapped folders (`cypress/e2e/finance`).
 - **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
 
