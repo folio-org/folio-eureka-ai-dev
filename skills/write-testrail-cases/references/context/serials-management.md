@@ -80,7 +80,7 @@ Pattern status transitions (mod `SerialRulesetController.groovy`): saving / acti
 | Settings (Serials): View pick lists and values | `ui-serials-management.picklists.view` | Data - UI-Serials-Management Picklists - View (docs) |
 | Settings (Serials): Manage pick lists and values | `ui-serials-management.picklists.manage` | Data - UI-Serials-Management Picklists - Manage (docs) |
 | (number generator for Pattern ID) | — | Data - UI-Service-Interaction NumberGenerator - View or Manage (docs; C446129) |
-| (receiving piece creation, mod-orders) | `orders.pieces.collection.post` | see Known Gaps — C451603 uses "Data - Orders Pieces Collection - create", C553044 / UISER-241 use "Procedural - Orders Pieces Collection - Execute" |
+| (receiving piece creation, mod-orders) | `orders.pieces.collection.post` | `Data - Orders Pieces Collection - Create` (as in C451603) [source: ModuleDescriptor + folio-permissions-mappings, 2026-12-03]; "Procedural - Orders Pieces Collection - Execute" in C553044 / UISER-241 is not a real set |
 
 Permission composition (ui package.json): serials.edit ⊃ serials.view; serials.manage ⊃ serials.edit; rulesets.edit ⊃ serials.edit + `serials-management.modelRulesets.view` (template picker); predictedpieces.view ⊃ serials.view; predictedpieces.edit / .delete ⊃ predictedpieces.view; modelrulesets.manage ⊃ modelrulesets.view; picklists.manage ⊃ picklists.view.
 
@@ -206,7 +206,7 @@ Source: `service/src/main/okapi/ModuleDescriptor-template.json`. No PUT exists f
 
 ## Known Gaps / Items to Verify
 
-- [ ] Orders pieces capability for receiving piece creation: C451603 "Data - Orders Pieces Collection - create" vs C553044 / UISER-241 "Procedural - Orders Pieces Collection - Execute" — confirm on Eureka env.
+- [x] Orders pieces capability resolved: `orders.pieces.collection.post` ends with `.collection.post`, so Eureka creates `Data - Orders Pieces Collection - Create` (C451603 is right; C553044 / UISER-241 "Procedural - Orders Pieces Collection - Execute" is wrong). [source: ModuleDescriptor + folio-permissions-mappings, 2026-12-03]
 - [ ] C553044 lists "Data - UI-Receiving - View, Edit, Create" and C451603 "Data - UI-Receiving - create"; whether Receiving UI capability is needed beyond verification in Receiving is unconfirmed.
 - [ ] Capability set names for Predictedpieces View, Modelrulesets Manage, Picklists View/Manage come from docs.folio.org (Trillium docs), not from cases.
 - [ ] UISER-157: Jira description lists expected Closed-serial behaviour; resolution comment not read — verified only against UI code (disabled buttons).

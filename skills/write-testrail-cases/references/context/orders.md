@@ -409,14 +409,22 @@ Entry point: a clock-icon `Version history` icon at the top-right of both the `P
 
 | Action | Capability Set |
 |---|---|
-| View orders | `Data - UI-Orders - View` |
-| Create/Edit orders | `Data - UI-Orders - Create`, `Edit` |
-| Delete orders | `Data - UI-Orders - Delete` |
-| Open/Close/Reopen orders | `Procedural - UI-Orders Open - Execute` |
-| Approve orders | `Procedural - UI-Orders Approve - Execute` |
-| Manage acquisition units | `Procedural - UI-Orders Acquisition Units Assign - Execute` |
-| View order lines | `Data - UI-Orders Order Lines - View` |
-| Create/Edit order lines | `Data - UI-Orders Order Lines - Create`, `Edit` |
+| View orders and order lines | `Data - UI-Orders Orders - View` (`ui-orders.orders.view`) |
+| Edit orders and order lines | `Data - UI-Orders Orders - Edit` (`ui-orders.orders.edit`) |
+| Create orders and order lines | `Data - UI-Orders Orders - Create` (`ui-orders.orders.create`) |
+| Delete orders and order lines | `Data - UI-Orders Orders - Delete` (`ui-orders.orders.delete`) |
+| Open order | no dedicated capability set in ui-orders; opening is gated by `Data - UI-Orders Orders - Edit` (and the approval flag) — verify on a Eureka env |
+| Reopen / Unopen order | `Procedural - UI-Orders Order Reopen - Execute` / `Procedural - UI-Orders Order Unopen - Execute` |
+| Approve orders | `Procedural - UI-Orders Order Approve - Execute` |
+| Cancel orders / order lines | `Procedural - UI-Orders Order Cancel - Execute` / `Procedural - UI-Orders Order-Lines - Execute` |
+| Update encumbrances | `Procedural - UI-Orders Order Update Encumbrances - Execute` |
+| Export search results | `Procedural - UI-Orders Order Export CSV - Execute` |
+| Show all hidden fields | `Procedural - UI-Orders Order Show Hidden - Execute` |
+| Assign acq units to new order | `Procedural - UI-Orders Orders Acquisitions Units Assign - Execute` |
+| Manage acquisition units | `Procedural - UI-Orders Orders Acquisitions Units Manage - Execute` |
+
+[source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03]
+> Earlier names in this table (`Data - UI-Orders - View/Create/Delete`, `Data - UI-Orders Order Lines - View/Create`, `Procedural - UI-Orders Open/Approve/Acquisition Units Assign - Execute`) are not produced by Eureka for any ui-orders permission; there is no separate order-lines capability set.
 
 ---
 
@@ -510,7 +518,7 @@ Claiming app actions (`Send claim`, `Delay claim`, `Mark unreceivable`) call mod
 
 ## Permission Sets (ui-orders package.json, 10.0.0)
 
-Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/create new/delete Orders and Order lines"); `ui-orders.orders.acquisitions_units.assign.execute` ("Assign acquisition units to new order"); `...manage.execute` ("Manage acquisition units"); `ui-orders.order.reopen`, `.unopen`, `.approve`, `.cancel` ("Cancel purchase orders"), `ui-orders.order-lines.cancel` ("Cancel order lines"), `ui-orders.order.updateEncumbrances`, `ui-orders.order.exportCSV` ("Export search results"), `ui-orders.order.showHidden` ("Show all hidden fields"). Settings: `ui-orders.settings.order-templates.{view,edit,create,delete}`, `ui-orders.settings.email-templates.{view,edit,create,delete}` (UIOR-1492/1493/1495), `ui-orders.settings.custom-fields.{view,edit,delete}`, `ui-orders.settings.number-generator.manage`, `ui-orders.settings.view|all`. Note: there is no separate "Open" permission set in package.json — opening is gated by `ui-orders.orders.edit` (and approval flag); the Eureka table above lists `Procedural - UI-Orders Open - Execute` from case corpus — verify (Known Gaps).
+Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/create new/delete Orders and Order lines"); `ui-orders.orders.acquisitions_units.assign.execute` ("Assign acquisition units to new order"); `...manage.execute` ("Manage acquisition units"); `ui-orders.order.reopen`, `.unopen`, `.approve`, `.cancel` ("Cancel purchase orders"), `ui-orders.order-lines.cancel` ("Cancel order lines"), `ui-orders.order.updateEncumbrances`, `ui-orders.order.exportCSV` ("Export search results"), `ui-orders.order.showHidden` ("Show all hidden fields"). Settings: `ui-orders.settings.order-templates.{view,edit,create,delete}`, `ui-orders.settings.email-templates.{view,edit,create,delete}` (UIOR-1492/1493/1495), `ui-orders.settings.custom-fields.{view,edit,delete}`, `ui-orders.settings.number-generator.manage`, `ui-orders.settings.view|all`. Note: there is no separate "Open" permission set in package.json — opening is gated by `ui-orders.orders.edit` (and approval flag); `Procedural - UI-Orders Open - Execute` (seen in the case corpus) is not a real Eureka set and was removed from the table above (Known Gaps).
 
 ## Existing Automation Coverage (read-only reference)
 
@@ -649,7 +657,7 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - [ ] Requested TestRail `group_id=1389` maps to OAI-PMH in this tenant, not Orders; Orders context here was built from the Orders subtree rooted at section 105.
 - [ ] Capability set strings extracted from raw TestRail HTML include noisy legacy/formatting variants; use the curated `Required Capability Sets (Eureka)` table above as the canonical source for new cases.
 
-- [ ] **Open capability set**: package.json (ui-orders 10.0.0) has no `Open` permission set; the Eureka table lists `Procedural - UI-Orders Open - Execute` from the case corpus — confirm against a live capability list. (source: package.json stripes.permissionSets vs TestRail corpus)
+- [ ] **Open capability set**: package.json (ui-orders 10.0.0) has no `Open` permission set and folio-permissions-mappings has no override for one, so `Procedural - UI-Orders Open - Execute` (from the case corpus) does not exist; which set allows Open is still to be confirmed on a live env (likely `Data - UI-Orders Orders - Edit`). (source: package.json stripes.permissionSets + mappings-overrides.json)
 - [ ] **C1474743 last step**: expects Workflow status `Pending` after a successful Open toast — internally inconsistent; verify.
 - [ ] **UIOR-1496 `[DEL] Add order placement to Orders app`** (Sent checkbox, Sending order method in PO summary) was resolved as deleted/withdrawn on 2026-11-16 — do not write cases for it unless re-opened.
 - [ ] **MODORDERS-1495** expected result for blocked users is marked TBD in the story; MODORDERS-1491 (effective-configs routing) has no fixVersion yet.

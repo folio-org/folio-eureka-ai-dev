@@ -482,8 +482,8 @@ The `Expense classes` accordion inside a budget shows a table with these columns
 | Unrelease encumbrance | Procedural - UI-Finance Encumbrance Unrelease - Execute |
 | Recalculate budget totals | Procedural - UI-Finance Fund-Budget Recalculate-Totals - Execute |
 | Export finance records | Procedural - UI-Finance - Execute (UI permission `ui-finance.exportCSV`) |
-| Assign acquisition units to new record | Procedural - UI-Finance Acq Unit Assignment - Execute (UI permission `ui-finance.finance.acquisitions_units.assign.execute`) |
-| Manage acquisition units on existing record | Data - UI-Finance Acq Unit Assignment - Manage |
+| Assign acquisition units to new record | Procedural - UI-Finance Finance Acquisitions Units Assign - Execute (UI permission `ui-finance.finance.acquisitions_units.assign.execute`; earlier written as `… Acq Unit Assignment …`) [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03] |
+| Manage acquisition units on existing record | Procedural - UI-Finance Finance Acquisitions Units Manage - Execute (`ui-finance.finance.acquisitions_units.manage.execute`; earlier written as `Data - UI-Finance Acq Unit Assignment - Manage`) |
 | View batch allocation logs | Data - UI-Finance Fund-Update-Logs - View |
 | Delete batch allocation logs | Data - UI-Finance Fund-Update-Logs - Delete |
 

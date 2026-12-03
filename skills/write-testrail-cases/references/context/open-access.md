@@ -74,7 +74,7 @@ Backend permission sets: `oa.<resource>.view` (collection+item get), `.edit` (= 
 | `ui-oa.all-open-access.edit` | Open Access Requests: Edit all | yes | not seen in cases (verify) |
 | `ui-oa.all-open-access.manage` | Open Access Requests: Manage all | yes | not seen in cases (verify) |
 | `ui-oa.allSettings.manage` | Settings (Open Access): Manage all Open Access settings | yes | not seen in cases (verify) |
-| `ui-oa.publicationRequest.view/.edit/.manage` | Open Access Requests: Search & view / Edit / Manage publication requests | no | Data - UI-Oa Publication Request - view / edit (C1373196, C1373188) |
+| `ui-oa.publicationRequest.view/.edit/.manage` | Open Access Requests: Search & view / Edit / Manage publication requests | no | Data - UI-Oa PublicationRequest - view / edit / manage (no space in `PublicationRequest`; C1373196, C1373188 write `Publication Request`) [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03] |
 | `ui-oa.party.view/.edit/.manage` | … people | no | Data - UI-Oa Party - view / edit (C1373188, C1348717) |
 | `ui-oa.journal.view/.edit` (no manage) | … journals | no | Data - UI-Oa Journal - view / edit (C1373188, C1348712) |
 | `ui-oa.charge.view/.edit/.manage` | View / Edit / Manage charges | no | Data - UI-Oa Charge - view / edit (C1373195, C1373197) |

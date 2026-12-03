@@ -215,7 +215,7 @@ INN-Reach is not part of ECS setups; INN-Reach cases are marked "ECS unsupported
 
 ## Known Gaps / Items to Verify
 
-- [ ] Capability set names for `ui-inn-reach.settings.view` / `.edit` are derived from the naming convention (UIINREACH-259), not seen in a case. C1395025 writes the app set as "Data - UI - Inn-Reach - Manage" while C844853/C1543961 use "data - UI-Inn-Reach App - manage" — verify on a Eureka env.
+- [x] Capability set names resolved: `ui-inn-reach.settings.view` → `Settings - UI-Inn-Reach Settings - View`, `.edit` → `- Edit`, `.all` → `- Manage`; app set `ui-inn-reach.app.all` → `Data - UI-Inn-Reach App - Manage` (as in C844853/C1543961). "Data - UI - Inn-Reach - Manage" in C1395025 is not a real set. [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03]
 - [ ] Owning site paged too long report: code sends `createdDate > today − (minDays − 1)` (`getParamsForOwningSitePagedTooLongReport`), i.e. transactions created within the last N days; the wiki "Inn-reach app reports and slips" asks the same question; UIINREACH-236 expected older-than semantics. Confirm with PO before asserting.
 - [ ] Wiki Item hold flow says Final check-in becomes active at ITEM_RECEIVED; code also enables it in RECEIVE_UNANNOUNCED and ITEM_IN_TRANSIT. Code wins.
 - [ ] Wiki Patron hold flow: Cancel hold is clickable after check-out to patron but does nothing; renewal of an Item-hold loan from Users does not change the transaction status ("to be investigated").

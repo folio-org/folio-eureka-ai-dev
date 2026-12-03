@@ -268,7 +268,7 @@ Single Record Import behavior:
 ### Additional capabilities commonly required
 | Scope | Capability Set |
 |---|---|
-| Inventory (view/manage records) | `Data - UI-Inventory All-Permissions Temporary - Manage` |
+| Inventory (view/manage records) | `Data - UI-Inventory All-Permissions Temprorary - Manage` — the misspelling `Temprorary` is the real Eureka name (folio-permissions-mappings override for `ui-inventory.all-permissions.TEMPORARY`); searching for `Temporary` finds nothing [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03] |
 | quickMARC editor | `Data - UI-Quick-Marc Quick-Marc-Editor - Manage` |
 | Data Export (view exported records) | `Data - UI-Data-Export - Edit` |
 | ECS — update shared/shadow records on Central tenant | `Consortia Data-Import Central-Record-Update` (full form in TestRail preconditions: `data - Consortia Data-Import Central-Record-Update - manage`, C1621478, MODINV-1418) |

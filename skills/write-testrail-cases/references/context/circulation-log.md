@@ -291,7 +291,7 @@ Circulation Log: **`Other` ~82%** / Func ~18%, median **~5 steps**, `User Journe
 
 ## Known Gaps / Items to Verify
 
-- [ ] Eureka capability-set spelling: most cases use `data - UI-Circulation-Log Log-Event - view|manage` (C1282809, C411752, C380404) but C1621493 uses `data - UI-Circulation-Log - View`. Verify in Settings > Authorization roles.
+- [x] Eureka capability-set spelling resolved: the real sets are `Data - UI-Circulation-Log Log-Event - View` (`ui-circulation-log.log-event.view`) and `… - Manage` (`.log-event.all`), as in C1282809, C411752, C380404; `data - UI-Circulation-Log - View` in C1621493 is shorthand, not a real set. [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03]
 - [ ] `Item details` (en.json `logEvent.actions.itemDetails`) is still a translation key, but `CirculationLogEventActions.js` doesn't render it. Older cases (C16979) and the previous version of this file listed it as an ellipsis option. Verify in env whether the ellipsis shows it; if not, item navigation is the barcode link only.
 - [ ] C365625 wording ("Export results (CSV)" absent) vs code/Cypress (present but disabled) — this file follows the code; ask the case owner to align C365625.
 - [ ] Request cancellation Description: today it logs the reason's `Description (internal)` and literally `null` when that field is blank. MODAUD-317 (Open) proposes logging the reason **Name** instead. Re-check C1282808–C1282810 when MODAUD-317 is closed.

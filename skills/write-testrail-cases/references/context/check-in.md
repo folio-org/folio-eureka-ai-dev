@@ -375,7 +375,7 @@ From TestRail case preconditions and package.json `permissionSets`:
 | Check out items | `ui-checkoutall` | `Check out: All permissions` [from cases] |
 | View Requests (request details for requested items) | — | `data - UI-Requests - view` [confirmed — C1602434] |
 | View item circulation history (Item details) | — | `data - UI-Inventory Instance - view` [confirmed — C1602436] |
-| View Circulation log | — | `data - UI-Circulation-Log - View` [confirmed — C1621493] |
+| View Circulation log | — | `Data - UI-Circulation-Log Log-Event - View` (`ui-circulation-log.log-event.view`) [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03]; C1621493 writes the shorthand `data - UI-Circulation-Log - View`, which is not a real set |
 
 **Important:** `data - UI-Checkin - manage` does **not** include:
 - Viewing item or patron details (requires separate Inventory + Users capabilities)
@@ -577,7 +577,7 @@ When an item has: **Missing status + multipiece/missing pieces + check in note +
 - If the regular check-in sends the item In transit (SP not serving the location), the subsequent in-house check-in uses that status: record `itemStatusPriorToCheckIn = In transit`, NOT Checked out (C1621490)
 - Override without `inHouseUse` (override flag only) = regular check-in only, no `subsequentCheckIns` (C1621492)
 - Unconfirmed request via API: 422, loan still Open, item still Checked out, no check-in record created (C1621488)
-- Circulation log (needs `data - UI-Circulation-Log - View`): for the checked-out flow, two `Checked in` rows + one `Closed loan` row; the first `Checked in` row has the patron user barcode, the second (in-house) shows `-` as User barcode; both Description `Item status: Available.` (C1621493)
+- Circulation log (needs `Data - UI-Circulation-Log Log-Event - View`): for the checked-out flow, two `Checked in` rows + one `Closed loan` row; the first `Checked in` row has the patron user barcode, the second (in-house) shows `-` as User barcode; both Description `Item status: Available.` (C1621493)
 
 ### Open items
 See Known Gaps — docs.folio.org "Recording in-house use" still describes the older inference-only behaviour (no checkbox).

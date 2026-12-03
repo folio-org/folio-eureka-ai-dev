@@ -516,8 +516,8 @@ Awaiting Payment, Fully Paid, Partially Paid; also Ongoing and Payment Not Requi
 | Export vouchers | `Procedural - UI-Invoice Voucher Export - Execute` |
 | Download batch file | `Procedural - UI-Invoice BatchVoucher - Execute` |
 | Edit batch export credentials | `Data - UI-Invoice Batchvoucher Exportconfigs Credentials - Edit` |
-| Assign acquisition units | `Procedural - UI-Invoice Acq Unit Assignment - Execute` |
-| Manage acquisition units | `Data - UI-Invoice Acq Unit Assignment - Manage` |
+| Assign acquisition units | `Procedural - UI-Invoice Invoices Acquisitions Units Assign - Execute` (`ui-invoice.invoices.acquisitions_units.assign.execute`; earlier written as `… Acq Unit Assignment …`) [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03] |
+| Manage acquisition units | `Procedural - UI-Invoice Invoices Acquisitions Units Manage - Execute` (`ui-invoice.invoices.acquisitions_units.manage.execute`; earlier written as `Data - UI-Invoice Acq Unit Assignment - Manage`) |
 | Export search results | `Procedural - UI-Invoice Export CSV - Execute` |
 | View Invoices settings | `Settings - UI-Invoice Settings - View` (OKAPI: `Settings (Invoices): View settings`, `ui-invoice.settings.view`) |
 | Edit Invoices settings | `Settings - UI-Invoice Settings - Manage` (OKAPI: `Settings (Invoices): Can view and edit settings`, `ui-invoice.settings.all`) |

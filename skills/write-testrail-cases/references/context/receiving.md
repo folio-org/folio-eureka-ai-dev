@@ -256,8 +256,8 @@ From docs `_index.md` → Capabilities and ui-receiving `package.json`:
 | `Data - UI-Receiving - Create` | Receiving: View, edit, create | + create titles |
 | `Data - UI-Receiving - Delete` | Receiving: View, edit, delete | + delete titles |
 | `Procedural - UI-Receiving - Execute` | Receiving: Export search results | CSV export |
-| `Procedural - UI-Receiving Acq-Units Assignment - Execute` | Receiving: Assign acquisition units to new receiving title | |
-| `Data - UI-Receiving Acq-Units Assignment - Manage` | Receiving: Manage acquisition units | |
+| `Procedural - UI-Receiving Titles Acquisitions Units Assign - Execute` | Receiving: Assign acquisition units to new receiving title | `ui-receiving.titles.acquisitions_units.assign.execute`; earlier written as `… Acq-Units Assignment …` [source: ui-* package.json + folio-permissions-mappings overrides, 2026-12-03] |
+| `Procedural - UI-Receiving Titles Acquisitions Units Manage - Execute` | Receiving: Manage acquisition units | `ui-receiving.titles.acquisitions_units.manage.execute`; earlier written as `Data - UI-Receiving Acq-Units Assignment - Manage` |
 
 - Claiming app needs Claiming view + Receiving view/edit; without Receiving view no pieces are listed, without Receiving edit no claim actions (UIREC-430; Cypress `claiming/user-without-receiving-*.cy.js`).
 - Number generators need the NumberGenerators role/capabilities; otherwise the modal shows `numberGenerator.noPermission` (SI-166, C700856).
