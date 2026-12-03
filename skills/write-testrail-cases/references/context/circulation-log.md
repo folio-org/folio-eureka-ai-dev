@@ -269,7 +269,7 @@ Circulation Log: **`Other` ~82%** / Func ~18%, median **~5 steps**, `User Journe
 > Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-audit`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-audit`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
 
 - **Karate today:** 1 feature files / 3 scenarios match this area. Endpoints referenced: 12 of 16 (corrected 2026-12-03; was 8).
-- **Endpoints with no Karate reference found (4):** `GET /audit-data/acquisition/invoice/{id}`, `GET /audit-data/acquisition/invoice-line/{id}`, `GET /audit-data/acquisition/organization/{id}`, `GET /audit-data/user/{userId}` . A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Endpoints with no Karate reference found (4):** `GET /audit-data/acquisition/invoice/{id}`, `GET /audit-data/acquisition/invoice-line/{id}`, `GET /audit-data/acquisition/organization/{id}`, `GET /audit-data/user/{userId}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
 - **Called in Karate tests but missed by the literal search (4):** `GET /audit-data/acquisition/order/{id}` (order-event.feature), `GET /audit-data/acquisition/order-line/{id}` (order-line-event.feature), `GET /audit-data/acquisition/piece/{id}` (piece-audit-history.feature), `GET /audit-data/acquisition/piece/{id}/status-change-history` (piece-audit-history.feature) [re-checked 2026-12-03: method + full path, path segments joined from `path`/`url` arguments]
 - **Cypress today:** 27 spec files in the mapped folders (`cypress/e2e/circulation-log`).
 - **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
@@ -323,3 +323,6 @@ Circulation Log: **`Other` ~82%** / Func ~18%, median **~5 steps**, `User Journe
 - C1621493 Circulation log shows separate check-in entries for the return and the in-house use of a checked-out item — refs CIRC-2691 (Check in section 115)
 - C1554431 / C1554383 / C1554374 / C1554373 [LoC] "Description" field displays time according to current time zone … — refs CIRC-2295, MCBFF-218
 - C1543989 [LoC] Verify that patron information is not stored in Circulation log after ECS loans anonymization — refs CIRC-2045, MCBFF-217
+
+## Change log
+- 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `data - UI-Circulation-Log Log-Event - view|manage`.

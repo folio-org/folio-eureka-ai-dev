@@ -509,3 +509,6 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - [ ] Sequence numbers for predicted piece sets (C844201/C844209/C844210) — Serials integration angle not yet read.
 - [ ] ~94 cases in section 36735 (ECS piece/title lifecycle) are still unaudited.
 - Jira fixVersions for 2026 UIREC issues are mostly empty; release assignment is inferred from ui-receiving CHANGELOG (8.0.x = Trillium, 9.0.0 = Umbrellaleaf).
+
+## Change log
+- 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Procedural - UI-Receiving Acq-Units Assignment - Execute`.

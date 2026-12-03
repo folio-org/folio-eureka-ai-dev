@@ -743,7 +743,7 @@ Invoices is strongly **`Functional` (~95%)**, median ~8 steps, `User Journey` ~1
 > Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-invoice`, `mod-invoice-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
 
 - **Karate today:** 129 feature files / 607 scenarios match this area. Endpoints referenced: 19 of 26 (corrected 2026-12-03; was 18).
-- **Endpoints with no Karate reference found (7):** `GET /invoice/invoice-number`, `PUT /invoice/invoice-lines/fund-distributions/validate`, `GET /voucher-storage/voucher-number`, `GET /voucher-storage/voucher-number/start`, `POST /voucher-storage/voucher-number/start/{value}`, `GET /batch-group-storage/batch-groups`, `GET /batch-group-storage/batch-groups/{id}` . A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Endpoints with no Karate reference found (7):** `GET /invoice/invoice-number`, `PUT /invoice/invoice-lines/fund-distributions/validate`, `GET /voucher-storage/voucher-number`, `GET /voucher-storage/voucher-number/start`, `POST /voucher-storage/voucher-number/start/{value}`, `GET /batch-group-storage/batch-groups`, `GET /batch-group-storage/batch-groups/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
 - **Called in Karate tests but missed by the literal search (1):** `GET /invoice/invoices/{id}/documents/{documentId}` (check-invoice-lines-and-documents-are-deleted-with-invoice.feature) [re-checked 2026-12-03: method + full path, path segments joined from `path`/`url` arguments]
 - **Cypress today:** 178 spec files in the mapped folders (`cypress/e2e/invoices`).
 - **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
@@ -809,3 +809,6 @@ Invoices is strongly **`Functional` (~95%)**, median ~8 steps, `User Journey` ~1
 
 ### TestRail — cases created since 2026-06-18
 - None new; many existing cases were updated on 2026-08..2026-09 (e.g. C1231686, C1241224, C1009057, C1332438, C1332520).
+
+## Change log
+- 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Procedural - UI-Invoice Acq Unit Assignment - Execute`.

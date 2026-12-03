@@ -672,6 +672,7 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 ---
 
 ## Change log (merged into the sections above on 2026-11-07)
+- 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Data - UI-Orders - Create`, `Data - UI-Orders - Delete`, `Data - UI-Orders - View`, `Data - UI-Orders Order Lines - Create`, `Data - UI-Orders Order Lines - View`, `Procedural - UI-Orders Acquisition Units Assign - Execute`, `Procedural - UI-Orders Approve - Execute`.
 
 Jira Done since 2026-06-17 (UIOR, MODORDERS):
 

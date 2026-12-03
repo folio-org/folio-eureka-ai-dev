@@ -806,3 +806,6 @@ Refresh 2026-11-24 findings (newest first; earlier items below remain open unles
 ### TestRail — cases created since 2026-06-17: 0 (0 manual, 0 automated/Karate)
 
 - No new manual cases.
+
+## Change log
+- 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `data - Authorities Config Groups Settings Collection - view`.
