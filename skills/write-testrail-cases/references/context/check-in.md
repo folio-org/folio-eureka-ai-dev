@@ -741,6 +741,14 @@ So for check-in, prefer a `User Journey = Yes` case bundling all branches when a
 - `mod-fqm-manager` — lists: `circulation`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Additional Defect-Derived Edge Cases
+
+> **Confirmed** from Jira folio-org issue text.
+- **CIRC-2521** (Closed, 24.4.15 / 24.5.0): after the Sunflower upgrade, the Hold slip / staff slip dialog was intermittently not shown on the first check-in scan of an item with an open Hold or Page request (log: "printDetails property is null"); it appeared on the second or third scan. Regression: first scan of an item with an open request shows the slip dialog.
+- **CIRC-2603** (Closed, Trillium ECS pre-validation): on an ECS environment without the ECS-request (TLS) feature, check in called `/circulation-bff/loans/check-in-by-barcode`, which had no route, so check in failed (and DCB transactions needing a FOLIO check in were blocked). Regression: in a member tenant without TLS, check in works.
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 > ✅ **Resolved 2026-07-21.** Every string previously listed here as "[from source] only" was confirmed verbatim against `folio-org/ui-checkin/translations/ui-checkin/en_US.json` — they are the exact rendered strings and are safe to assert. Exact keys for reference:

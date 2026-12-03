@@ -289,6 +289,14 @@ Circulation Settings: **`Other` ~69%** / Func ~31%, median **~3 steps** (short),
 - `mod-template-engine` — patron-notices: `patron-notice-policy-storage`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (circulation rules storage)
+
+> **Confirmed** from Jira folio-org issue text.
+- **CIRCSTORE-651** (Closed): disabling and re-enabling the tenant overwrote the circulation rules with the default rules (reference data loaded on enable). Regression: after a tenant upgrade or re-enable, the saved circulation rules are unchanged.
+- **CIRCSTORE-659** (Closed): the circulation rules editor showed extra leading/trailing quotes and an escaped trailing newline, which broke request creation and check out until the text was cleaned; possibly caused by the fix of CIRCSTORE-651. Regression: rules text is shown exactly as saved, and requests and check out work after saving rules unchanged.
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Release label: Jira names the next release "Umbrellaleaf 2027" in epics (FOLIO-4565, FOLIO-4577) while the module work is in progress (ui-circulation 13.0.0 IN_PROGRESS). Confirm the official label before tagging cases.

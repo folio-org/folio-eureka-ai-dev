@@ -342,6 +342,33 @@ Loans skews **`Other` (~85%, 59/69)** with only ~15% `Functional` — median ~6 
 - `mod-template-engine` — patron-notices: `patron-notice-policy-storage`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Error Codes and Defect-Derived Edge Cases
+
+> Error codes: **Confirmed** from `folio-org/mod-circulation/src/main/java/org/folio/circulation/support/ErrorCode.java` and the classes that raise them (master 2026-12-03). The 422 body carries the code in `errors[].code`; exact message texts are not listed here — take them from the response or the existing TestRail case.
+
+| Error code | Raised by (class) | Flow |
+|---|---|---|
+| `ITEM_NOT_LOANABLE`, `LOAN_NOT_RENEWABLE`, `LOAN_RENEWAL_LIMIT_REACHED` | `RenewalResource` | Renewal blocked by the loan policy |
+| `ITEM_AGED_TO_LOST_NOT_RENEWABLE`, `ITEM_DECLARED_LOST_NOT_RENEWABLE`, `ITEM_CLAIMED_RETURNED_NOT_RENEWABLE` | `RenewalResource` | Renewal blocked by item status |
+| `RENEWAL_BLOCKED_BY_RECALL`, `RENEWAL_WOULD_NOT_CHANGE_DUE_DATE` | `RenewalValidator` | Recall on the item; due date would stay the same |
+| `RENEWAL_BLOCKED_BY_HOLD_REQUEST`, `FIXED_LOAN_POLICY_HAS_ALTERNATE_RENEWAL_PERIOD_FOR_HOLDS`, `FIXED_LOAN_POLICY_HAS_RENEWAL_PERIOD` | `RenewalResource` | Hold request; fixed policy configuration |
+| `RENEWAL_BLOCKED_BY_REMINDER_FEES` | `RenewalOfItemsWithReminderFeesValidator` | Open reminder fee on the loan |
+| `RENEWAL_DATE_OUTSIDE_LOAN_POLICY_DATE_RANGES`, `RENEWAL_DATE_OUTSIDE_FIXED_LOAN_POLICY_DATE_RANGES`, `LOAN_POLICY_RENEW_FROM_NOT_RECOGNIZED`, `LOAN_POLICY_RENEWAL_PERIOD_*` | `RollingRenewalDueDateStrategy`, `FixedScheduleRenewalDueDateStrategy` | Due date calculation for renewal |
+| `RENEWAL_REQUEST_ITEM_BARCODE_REQUIRED`, `RENEWAL_REQUEST_USER_BARCODE_REQUIRED` | `RenewByBarcodeRequest` | Missing barcode in renew-by-barcode |
+| `ITEM_CHECKED_OUT_TO_DIFFERENT_USER` | `SingleOpenLoanByUserAndItemBarcodeFinder`, `RenewByIdResource` | Renewal for a user who is not the borrower |
+| `USER_IS_INACTIVE_OR_EXPIRED`, `USER_STATUS_CANNOT_BE_DETERMINED` | `InactiveUserRenewalValidator` | Inactive or expired borrower |
+| `USER_IS_BLOCKED_MANUALLY`, `USER_IS_BLOCKED_AUTOMATICALLY` | `RenewalResource`, `RenewalPreRenewalValidator`, `BulkRenewOpenLoansService` | Patron blocks on renewal (also bulk renewal) |
+| `OVERRIDE_RENEWAL_COMMENT_REQUIRED`, `OVERRIDE_RENEWAL_DUE_DATE_REQUIRED`, `OVERRIDE_RENEWAL_DUE_DATE_REQUIRED_WHEN_DUE_DATE_UNCHANGED`, `OVERRIDE_RENEWAL_NOT_ALLOWED_FOR_CURRENT_LOAN` | `RenewalResource`, `RenewalValidator` | Override renewal |
+| `INSUFFICIENT_OVERRIDE_PERMISSIONS` | `OverridingBlockValidator`, `RenewalResource` | Override without the override permission |
+| `CALENDAR_OPEN_PERIODS_NOT_FOUND`, `CALENDAR_TIMETABLE_ABSENT` | `CalendarRepository`, `ClosedLibraryStrategyUtils` | Due date falls on a closed day and no calendar data |
+
+Defect-derived edge cases (Jira folio-org, **Confirmed** from the issue text; status as of 2026-12-03):
+- **CIRCSTORE-690** (Closed): loans of users with the "library policy" anonymization preference were not anonymized: `GET /loan-storage/anonymization-candidates?preference=libraryPolicy` took 39 s with ~2,000 preference users and mod-circulation times out after 20 s. Regression: with many preference users, loans of library-policy users are anonymized, loans of "never" and "as early as possible" users are not returned as candidates.
+- **CIRC-2706 / CIRC-2707** (Awaiting deployment / In bugfix review): due dates for the America/Vancouver time zone needed new JRE time-zone data (FOLIO-4584); no code change in mod-circulation. Regression: due date and due time of a loan created in a tenant with time zone America/Vancouver.
+- **CIRC-2522** (Closed, ECS dry run): the fallback loan policy was applied instead of the policy from the circulation rule. Regression: in ECS, a loan created in a member tenant gets the policy matched by the rule, not the fallback.
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Declared-lost warning casing: C9192 asserts `Item is declared lost`; ssc `cddd.itemDeclaredLostWarning` = `Item is Declared lost`. Use the translation.

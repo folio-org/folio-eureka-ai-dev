@@ -296,6 +296,13 @@ Patron Notices: mixed **`Other` ~53% / `Func` ~40%**, median **~12 steps**, `Use
 - `mod-orders` — claiming, orders, receiving: `template-engine`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Additional Defect-Derived Edge Cases
+
+> **Confirmed** from Jira folio-org issue summaries (descriptions not reviewed).
+- **MODEMAIL-107** (Closed): emails were sent several times because mod-email did not handle the Vert.x built-in timeout correctly. Regression: one triggering event produces exactly one email in the mailbox (check the mailbox count, not only the notice log).
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **Token name mismatch — likely defect.** UI inserts `{{item.titleShort}}` (`tokens.js`, UICIRC-1353, C1453636/C1453637 check only the Preview), but mod-template-engine generates `item.shortTitle` (`TemplateContextPreProcessor.java`, MODTEMPENG-137, Postman C1538649–C1538651); mod-circulation supplies neither key. A real notice with `{{item.titleShort}}` probably renders empty. Not verified end-to-end in any source — verify at the mailbox before asserting a value.

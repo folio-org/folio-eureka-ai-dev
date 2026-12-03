@@ -687,6 +687,21 @@ Check-out is small (~34 cases), **mixed Type (~51% `Functional` / 43% `Other`)**
 - `mod-dcb` — dcb: `circulation`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Check out Error Codes (mod-circulation)
+
+> **Confirmed** from `folio-org/mod-circulation/src/main/java/org/folio/circulation/support/ErrorCode.java` and the classes that raise them (master 2026-12-03). Only codes raised on the check out path are listed; renewal codes are in loans.md, request codes in requests.md.
+
+| Error code | Raised by (class) | Rule |
+|---|---|---|
+| `ITEM_BARCODE_NOT_FOUND`, `USER_BARCODE_NOT_FOUND`, `USER_NOT_FOUND` | `CommonFailures`, `UserRepository`, `UserNotFoundValidator` | Unknown item or patron |
+| `ITEM_HAS_OPEN_LOAN` | `CheckOutValidators` | Item already has an open loan |
+| `ITEM_NOT_LOANABLE` | `LoanPolicyValidator` | Loan policy is not loanable |
+| `ITEM_LIMIT_PATRON_GROUP_MATERIAL_TYPE_LOAN_TYPE`, `ITEM_LIMIT_PATRON_GROUP_MATERIAL_TYPE`, `ITEM_LIMIT_PATRON_GROUP_LOAN_TYPE`, `ITEM_LIMIT_MATERIAL_TYPE_LOAN_TYPE`, `ITEM_LIMIT_MATERIAL_TYPE`, `ITEM_LIMIT_LOAN_TYPE` | `ItemLimitValidationErrorCause` | "Item limit" of the loan policy; the code names the circulation-rule criteria that matched |
+| `INSUFFICIENT_OVERRIDE_PERMISSIONS` | `OverridingBlockValidator` | Override of a block without the override permission |
+| `CALENDAR_OPEN_PERIODS_NOT_FOUND`, `CALENDAR_TIMETABLE_ABSENT` | `CalendarRepository`, `ClosedLibraryStrategyUtils` | Due date on a closed day and no calendar data for the service point |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 > Verify in env before asserting in test cases.

@@ -623,6 +623,31 @@ Requests cases split ~53% `Functional` / 45% `Other` (pick per scenario; API/edg
 - `mod-patron-blocks` — check-out: `loan-storage`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Error Codes and Defect-Derived Edge Cases
+
+> Error codes: **Confirmed** from `folio-org/mod-circulation/src/main/java/org/folio/circulation/support/ErrorCode.java` and the classes that raise them (master 2026-12-03).
+
+| Error code | Raised by (class) | Rule |
+|---|---|---|
+| `ITEM_ALREADY_REQUESTED`, `ITEM_OF_THIS_INSTANCE_ALREADY_REQUESTED`, `INSTANCE_ALREADY_REQUESTED` | `RequestServiceUtility` | The requester already has an open request for this item / title |
+| `REQUESTER_ALREADY_HAS_THIS_ITEM_ON_LOAN`, `REQUESTER_ALREADY_HAS_LOAN_FOR_ONE_OF_INSTANCES_ITEMS` | `RequestLoanValidator` | The requester already has the item (or an item of the title) on loan |
+| `REQUEST_NOT_ALLOWED_FOR_PATRON_ITEM_COMBINATION`, `REQUEST_NOT_ALLOWED_FOR_PATRON_TITLE_COMBINATION` | `RequestServiceUtility`, `CreateRequestService` | Request policy does not allow this request type |
+| `REQUEST_PICKUP_SERVICE_POINT_IS_NOT_ALLOWED`, `SERVICE_POINT_IS_NOT_PICKUP_LOCATION` | `RequestServiceUtility`, `ServicePointPickupLocationValidator` | Pickup service point not allowed by policy / not a pickup location |
+| `REQUEST_LEVEL_IS_NOT_ALLOWED`, `FULFILLMENT_PREFERENCE_IS_NOT_ALLOWED`, `CANNOT_CREATE_PAGE_TLR_WITHOUT_ITEM_ID` | `RequestFromRepresentationService` | Invalid request level / fulfillment preference; Page TLR needs an item |
+| `HOLD_AND_RECALL_TLR_NOT_ALLOWED_PAGEABLE_AVAILABLE_ITEM_FOUND` | `CreateRequestService` | Title-level Hold/Recall refused while an available pageable item exists |
+| `USER_IS_BLOCKED_MANUALLY`, `USER_IS_BLOCKED_AUTOMATICALLY` | `RequestBlockValidators`, `OverridingErrorHandler` | Patron blocks |
+| `USER_CANNOT_BE_PROXY_FOR_THEMSELVES` | `ProxyRelationshipValidator` | Proxy equals requester |
+| `MOVING_REQUEST_TO_THE_SAME_ITEM` | `RequestServiceUtility` | Move request to the item it is already on |
+| `REQUEST_ALREADY_CLOSED` | `ClosedRequestValidator` | Change of a closed request |
+
+Additional defect-derived edge cases (not yet listed above in this file; **Confirmed** from Jira folio-org):
+- **CIRCSTORE-633** (Closed, Ramsons RRT): title-level Page requests got no queue position (list column empty, details "undefined (0 requests)"), and later requests on the same title were affected too. Regression: a title-level Page request shows position 1; a second request on the title shows position 2.
+- **CIRCSTORE-632** (Closed, 17.5.0): request status stayed "Open - Not yet filled" (or "Open - In transit") in the Requests app after check in had moved the item to Awaiting pickup, while the Circulation log showed the right status. Regression: after check in at the pickup service point, request status = "Open - Awaiting pickup" in the request record, not only in the log and item.
+- **CIRC-2603** (Closed, Trillium ECS pre-validation): on an ECS environment without the ECS-request (TLS) feature, the UI called `/circulation-bff/requests/search-instances` and `/circulation-bff/loans/check-in-by-barcode`, which had no route; request creation by item barcode and check in failed. Regression: in a member tenant without TLS, creating an item-level request by barcode and checking in work through the non-bff endpoints.
+- **CIRC-2658** (Closed, 24.5.1): `POST /circulation/scheduled-request-anonymize-processing` (called by mod-scheduler) never returned a response; open connections exhausted the sidecar pool and other mod-circulation calls hung. Regression: the endpoint always returns an HTTP response.
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps and Verification Notes
 
 - Focus-release slice is present, but Umbrellaleaf-tagged cases were not found in this subtree during this run; recent signal comes primarily from Trillium, Sunflower, and Ramsons.
