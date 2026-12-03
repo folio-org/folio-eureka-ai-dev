@@ -640,6 +640,16 @@ eHoldings leans **`Functional` (~62%)** with ~35% `Other`, median ~6 steps, `Use
 - `mod-data-export-worker` — export-manager: `eholdings`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODKBEKBJ-862 | Creating a package with validation errors returns 422. |
+| MODKBEKBJ-825 | Holdings data loaded from HoldingsIQ is complete. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 > Strings or rules that could not be confirmed from two independent sources. Verify in env before relying on them in test cases.

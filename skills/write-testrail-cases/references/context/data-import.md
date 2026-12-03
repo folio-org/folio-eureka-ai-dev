@@ -589,6 +589,18 @@ Data Import is large (~900 cases), ~52% `Functional` / ~47% `Other`, median **~1
 - `mod-invoice` — invoices: `data-import-converter-storage`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODDATAIMP-1301 | ECS: importing 10k MARC authority records with an update + create job profile processes every record in each chunk. |
+| MODDATAIMP-1299 | Data Import does not crash when loading large EDI files. |
+| MODDATAIMP-1258 | EDIFACT imports complete (were stuck). |
+| MODSOURMAN-1088 | Single-record Inventory imports and updates are not blocked by long-running data import jobs. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 > Strings or rules that could not be confirmed from two independent sources. Verify in env before relying on them.

@@ -462,6 +462,19 @@ Lists (FQM): **`Other` ~65%** / Func ~35%, median ~6 steps, `User Journey` ~0%. 
 - `mod-data-export` — data-export: `fqm-query`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODFQMMGR-1179 | Query on "Source file — Name" works. |
+| MODFQMMGR-1169 | Loan count and Fee/fine count stay in sync. |
+| MODFQMMGR-1108 | "Instances with MARC bibliographic": shared instances are returned when querying from a member tenant. |
+| MODFQMMGR-510 | A test query can be cancelled from the UI. |
+| MODLISTS-150 | List refresh status matches the query status (was FAILED while query succeeded). |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail (project 14, suite 21, section 29149) was not reachable on 2026-11-24 (MCP bridge offline, no API credentials). Cases created/updated after 2026-11-07 were not read; case-based rules come from earlier builds and from C-ids in stripes-testing spec titles. Re-run the TestRail pass.

@@ -265,6 +265,15 @@ Runner `data-export-spring.feature` (Java: `DataExportSpringApiTest`, `DataExpor
 - `mod-orders` — claiming, orders, receiving: `data-export-spring`
 <!-- context-deepen:coverage-and-deps:end -->
 
+<!-- context-deepen:defects:start -->
+## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
+Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
+
+| Key | Edge case to cover |
+|---|---|
+| MODEXPW-637 | Multiple exports from eHoldings run without IllegalArgumentException. |
+<!-- context-deepen:defects:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] C813000 (and C784505 steps 2–3) name the 730-day settings rows "Orders (EDI)" / "Orders (csv)" and the subheader "Jobs deletion interval (days)"; code, Cypress constants, docs and UIEXPMGR-129 comment use "Claims" and "EDIFACT orders export" and en.json has "Job deletion intervals (days)". Use the code labels; the cases need a fix.
