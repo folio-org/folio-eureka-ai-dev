@@ -701,6 +701,39 @@ MARC Authority: strongly **`Func` ~94%**, median ~8 steps, `User Journey` ~0% (t
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-entities-links`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-entities-links`, `mod-quick-marc`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 12 feature files / 66 scenarios match this area. Endpoints referenced: 8 of 16.
+- **Endpoints with no Karate reference found (8):** `GET /links/stats/authority`, `GET /links/stats/instance`, `POST /links-suggestions/marc`, `POST /authority-storage/authorities/bulk`, `GET /authority-note-types`, `GET /authority-note-types/{id}`, `POST /authority-storage/reindex`, `GET /authority-storage/reindex/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 471 spec files in the mapped folders (`cypress/e2e/marc/marc-authority`, `cypress/e2e/marc/plug-in-marc-authority`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-batch`, `source-storage-records`, `source-storage-snapshots`, `source-storage-source-records`
+- `mod-users` — users: `user-tenants (optional)`, `users (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-inventory-storage` — inventory: `holdings-storage (optional)`, `instance-preceding-succeeding-titles (optional)`, `instance-storage (optional)`
+- `mod-source-record-manager` — data-import: `mapping-metadata-provider (optional)`, `mapping-rules-provider (optional)`
+- `mod-di-converter-storage` — data-import: `field-protection-settings (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-source-record-manager` — data-import: `authority-identifier-types`, `authority-note-types`, `authority-source-files`, `instance-authority-linking-rules`
+- `mod-fqm-manager` — lists: `authority-note-types`, `authority-source-files`, `authority-storage`
+- `mod-search` — inventory-browse: `authority-identifier-types`, `authority-reindex`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `instance-authority-linking-rules`, `instance-authority-links`
+- `mod-inventory` — inventory: `authority-storage`, `instance-authority-links`
+- `mod-linked-data` — linked-data: `authority-source-files`
+- `mod-data-export-worker` — export-manager: `instance-authority-links-statistics`
+- `mod-data-export` — data-export: `authority-storage`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 Refresh 2026-11-24 findings (newest first; earlier items below remain open unless ticked):

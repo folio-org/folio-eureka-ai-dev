@@ -384,6 +384,28 @@ License is the project's **most `Other`-pure area (~98%)**, median ~7 steps, `Us
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-licenses`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `erm`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 0 feature files / 0 scenarios match this area. Endpoints referenced: 0 of 37.
+- **Endpoints with no Karate reference found (37):** `GET /licenses/licenses`, `GET /licenses/licenses/{id}`, `GET /licenses/licenses/{id}/linkedAgreements`, `POST /licenses/licenses/{id}/clone`, `GET /licenses/licenses/{id}/can*`, `GET /licenses/licenses/can*`, `GET /licenses/licenses/{id}/policies`, `POST /licenses/licenses/{id}/claim`, `GET /licenses/amendments`, `GET /licenses/amendments/{id}`, `POST /licenses/amendments/{id}/clone`, `GET /licenses/amendments/{id}/can*`, `GET /licenses/amendments/can*`, `GET /licenses/amendments/{id}/policies`, `POST /licenses/amendments/{id}/claim`, `GET /licenses/files`, `GET /licenses/files/{id}`, `GET /licenses/files/{id}/raw`, `GET /licenses/contacts`, `GET /licenses/contacts/{id}`, `GET /licenses/org`, `GET /licenses/org/{id}`, `GET /licenses/refdata`, `GET /licenses/refdata/{domain}/{property}`, `GET /licenses/refdata/{id}` … (+12). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 2 spec files in the mapped folders (`cypress/e2e/fse/api/licenses-api`, `cypress/e2e/fse/ui/licenses-ui`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-agreements` — agreements: `erm (optional)`
+- `mod-organizations` — organizations: `organizations.organizations (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-agreements` — agreements: `licenses`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **Term Name error text conflict:** en.json master (`errors.hasNonAlphaName`) and ERM-4101 ACs say invalid non-empty names show `The name must start with a letter, and can only contain letters, numbers, and underscores.`; C1385636 (steps 3, 4, 7) expects `Please fill this in to continue`. ERM-4101 is still **Blocked** (waiting on translations) and listed under ui-licenses 12.2.0 IN PROGRESS — verify on the Umbrellaleaf build and update C1385636.

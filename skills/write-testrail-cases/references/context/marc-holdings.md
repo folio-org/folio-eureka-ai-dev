@@ -190,6 +190,40 @@ UI permission sets (`package.json`): view = `marc-records-editor.item.get`, `inv
 
 Type `Functional` in the create/edit sub-sections (type_id 6 in all 82 cases); the parent section 16714 has older cases of another type. Priority Medium dominates. Full-case sample (C350646, C983156, C1045403): 14, 7 and 8 steps; Test Group Critical Path for the core create journey, Extended for regression bugs. Step count was not measured across the section. Titles name the record in quotes: `"MARC Holdings"` / `"MARC holdings"`, often with the flow: `... when creating "MARC Holdings" record`. Data setup is a Data Import file with the default job profile, referenced in preconditions.
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-quick-marc`, `mod-source-record-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-quick-marc`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 3 feature files / 18 scenarios match this area. Endpoints referenced: 7 of 11.
+- **Endpoints with no Karate reference found (4):** `POST /records-editor/links/suggestion`, `POST /source-storage/records/{id}/un-delete`, `PUT /source-storage/records/{id}/suppress-from-discovery`, `POST /source-storage/records/matching`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 81 spec files in the mapped folders (`cypress/e2e/marc/marc-holdings`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`, `field-protection-settings (optional)`
+- `mod-entities-links` — marc-authority: `authorities-config (optional)`, `authority-storage (optional)`, `instance-authority-linking-rules (optional)`, `instance-authority-links (optional)`, `instance-authority-links-suggestions (optional)`
+- `mod-inventory-storage` — inventory: `holdings-storage (optional)`, `instance-preceding-succeeding-titles (optional)`, `instance-storage (optional)`
+- `mod-source-record-manager` — data-import: `mapping-metadata-provider (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-source-record-manager` — data-import: `source-storage-batch`, `source-storage-records`, `source-storage-snapshots`, `source-storage-source-records`
+- `mod-oai-pmh` — oai-pmh: `source-storage-records`, `source-storage-source-records`
+- `mod-inventory` — inventory: `source-storage-records`, `source-storage-snapshots`
+- `mod-entities-links` — marc-authority: `source-storage-batch`, `source-storage-source-records`
+- `mod-data-export` — data-export: `source-storage-source-records`, `source-storage-stream`
+- `mod-bulk-operations` — bulk-edit: `source-storage-batch`, `source-storage-source-records`
+- `mod-inn-reach` — inn-reach: `source-storage-records`
+- `mod-linked-data` — linked-data: `source-storage-records`
+- `mod-data-export-worker` — export-manager: `source-storage-source-records`
+- `mod-fqm-manager` — lists: `source-storage-records`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Eureka capability for view-only (`Quick-Marc-Holdings-Editor - view`) — confirmed by docs.folio.org only, not yet in a case.

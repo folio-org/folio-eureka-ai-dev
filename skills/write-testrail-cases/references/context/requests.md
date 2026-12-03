@@ -576,6 +576,53 @@ Requests cases split ~53% `Functional` / 45% `Other` (pick per scenario; API/edg
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-circulation`, `mod-circulation-storage`, `mod-tlr`, `mod-circulation-bff`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-circulation`, `mod-circulation-storage`, `folio-ecs-circulation`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 20 feature files / 145 scenarios match this area. Endpoints referenced: 17 of 54.
+- **Endpoints with no Karate reference found (37):** `GET /circulation/requests-reports/hold-shelf-clearance/{id}`, `GET /circulation/search-slips/{servicePointId}`, `POST /circulation/requests/instances`, `GET /circulation/requests/allowed-service-points`, `POST /request-storage-batch/requests`, `POST /request-preference-storage/request-preference`, `PUT /request-preference-storage/request-preference/{id}`, `POST /tlr-feature-toggle-job-storage/tlr-feature-toggle-jobs`, `GET /tlr-feature-toggle-job-storage/tlr-feature-toggle-jobs/{id}`, `POST /print-events-storage/print-events-entry`, `POST /print-events-storage/print-events-status`, `GET /tlr/ecs-tlr/{requestId}`, `POST /tlr/ecs-tlr`, `POST /tlr/create-ecs-request-external`, `GET /tlr/allowed-service-points`, `GET /tlr/staff-slips/pick-slips/{servicePointId}`, `GET /tlr/staff-slips/search-slips/{servicePointId}`, `POST /tlr/loans/check-out-by-barcode`, `POST /tlr/loans/declare-item-lost`, `POST /tlr/loans/claim-item-returned`, `POST /tlr/loans/declare-claimed-returned-item-as-missing`, `POST /circulation-bff/create-ecs-request-external`, `GET /circulation-bff/external-users/{externalUserId}/tenant/{tenantId}`, `GET /circulation-bff/requests/search-instances`, `POST /circulation-bff/mediated-requests/confirm` … (+12). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 97 spec files in the mapped folders (`cypress/e2e/requests`, `cypress/e2e/title-level-request`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-inventory-storage` — inventory: `holdings-storage`, `identifier-types`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types` …
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-calendar` — circulation-settings: `calendar`
+- `mod-notify` — patron-notices: `patron-notice`
+- `mod-feesfines` — fees-fines: `actual-cost-fee-fine`, `feesfines`
+- `mod-patron-blocks` — check-out: `automated-patron-blocks`
+- `mod-notes`: `notes`
+- `mod-settings`: `locale`, `settings`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-search` — inventory-browse: `consortium-search`, `search-inventory`
+- `mod-login-keycloak` — eureka: `login`
+- `mod-permissions`: `permissions`
+- `mod-dcb` — dcb: `ecs-request-transactions`, `transactions`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-inventory` — inventory: `inventory`
+- `mod-requests-mediated` — mediated-requests: `requests-mediated (optional)`, `requests-mediated-actions (optional)`, `requests-mediated-batch (optional)`, `requests-mediated-loans (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-requests-mediated` — mediated-requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`, `ecs-loans`, `ecs-request-external`
+- `mod-patron` — users: `allowed-service-points`, `circulation`, `circulation-bff-ecs-request-external`, `circulation-bff-requests`, `circulation-bff-requests-batch`, `circulation-rules`
+- `mod-fqm-manager` — lists: `actual-cost-record-storage`, `cancellation-reason-storage`, `circulation`, `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-inn-reach` — inn-reach: `cancellation-reason-storage`, `circulation`, `circulation-settings`, `request-preference-storage`
+- `mod-dcb` — dcb: `cancellation-reason-storage`, `circulation`, `loan-policy-storage`, `request-storage`
+- `mod-users-bl` — users: `loan-storage`, `request-preference-storage`, `request-storage`
+- `mod-feesfines` — fees-fines: `actual-cost-record-storage`, `loan-policy-storage`, `loan-storage`
+- `mod-inventory` — inventory: `circulation-bff-ecs-request-external`, `circulation-bff-requests`, `request-storage`
+- `mod-orders` — claiming, orders, receiving: `circulation`, `request-move`
+- `mod-consortia-keycloak` — consortium-manager: `cancellation-reason-storage`, `circulation-settings`
+- `mod-template-engine` — patron-notices: `patron-notice-policy-storage`
+- `mod-patron-blocks` — check-out: `loan-storage`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps and Verification Notes
 
 - Focus-release slice is present, but Umbrellaleaf-tagged cases were not found in this subtree during this run; recent signal comes primarily from Trillium, Sunflower, and Ramsons.

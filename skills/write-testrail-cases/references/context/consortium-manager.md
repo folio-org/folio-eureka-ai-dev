@@ -418,6 +418,47 @@ Consortium Manager: **`Func` 100%**, median **~18 steps** (the largest cases in 
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-consortia-keycloak`, `mod-consortia`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-consortia`, `common-consortia`, `folio-ecs-circulation`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 29 feature files / 102 scenarios match this area. Endpoints referenced: 14 of 44.
+- **Endpoints with no Karate reference found (30):** `PUT /consortia/{consortiumId}/tenants/{tenantId}`, `POST /consortia/{consortiumId}/tenants/{tenantId}/sync-primary-affiliations`, `POST /consortia/{consortiumId}/tenants/{tenantId}/create-primary-affiliations`, `POST /consortia/{consortiumId}/tenants/{tenantId}/identity-provider`, `POST /consortia/{consortiumId}/tenants/{tenantId}/custom-login`, `GET /consortia/{consortiumId}/publications/{publicationId}`, `GET /consortia/{consortiumId}/publications/{publicationId}/results`, `GET /consortia/{consortiumId}/user-tenants/{associationId}`, `POST /consortia/{consortiumId}/sharing/instances`, `GET /consortia/{consortiumId}/sharing/instances/{actionId}`, `POST /consortia/{consortiumId}/sharing/settings`, `DELETE /consortia/{consortiumId}/sharing/settings/{settingId}`, `POST /consortia/{consortiumId}/sharing/policies`, `DELETE /consortia/{consortiumId}/sharing/policies/{policyId}`, `POST /consortia/{consortiumId}/sharing/roles`, `DELETE /consortia/{consortiumId}/sharing/roles/{rolesId}`, `POST /consortia/{consortiumId}/sharing/roles/capability-sets`, `DELETE /consortia/{consortiumId}/sharing/roles/{roleId}/capability-sets`, `POST /consortia/{consortiumId}/sharing/roles/capabilities`, `DELETE /consortia/{consortiumId}/sharing/roles/{roleId}/capabilities`, `PUT /consortia/{consortiumId}/tenants/{tenantId}`, `POST /consortia/{consortiumId}/tenants/{tenantId}/sync-primary-affiliations`, `POST /consortia/{consortiumId}/tenants/{tenantId}/create-primary-affiliations`, `GET /consortia/{consortiumId}/publications/{publicationId}`, `GET /consortia/{consortiumId}/publications/{publicationId}/results` … (+5). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 1075 spec files in the mapped folders (`cypress/e2e/consortia`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-login-keycloak` — eureka: `authtoken`, `login`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-users-keycloak` — eureka, users: `users-keycloak`
+- `mod-roles-keycloak` — eureka: `capability-sets`, `policies`, `role-capabilities`, `role-capability-sets`, `roles`, `roles-user`, `user-capabilities`, `user-capability-sets`
+- `mod-users-bl` — users: `users-bl`
+- `mod-inventory` — inventory: `inventory (optional)`
+- `mod-orders-storage, mod-users` — orders, users: `custom-fields (optional)`
+- `mod-orders` — claiming, orders, receiving: `pieces (optional)`
+- `mod-inventory-storage` — inventory: `alternative-title-types (optional)`, `call-number-types (optional)`, `classification-types (optional)`, `contributor-name-types (optional)`, `contributor-types (optional)`, `electronic-access-relationships (optional)`, `holdings-note-types (optional)`, `holdings-sources (optional)` …
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `cancellation-reason-storage (optional)`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation-settings (optional)`
+- `mod-permissions`: `permissions`
+
+**Called by (other modules that depend on this area):**
+- `mod-search` — inventory-browse: `consortia`
+- `mod-orders` — claiming, orders, receiving: `consortia`
+- `mod-data-export-worker` — export-manager: `consortia`
+- `mod-inventory` — inventory: `consortia`
+- `mod-entities-links` — marc-authority: `consortia`
+- `mod-fqm-manager` — lists: `consortia`
+- `mod-data-export` — data-export: `consortia`
+- `mod-tlr` — requests: `consortia`
+- `mod-inventory-storage` — inventory: `consortia`
+- `mod-bulk-operations` — bulk-edit: `consortia`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail not queried (bridge disconnected) in the 2026-11-24 refresh: no new cases since 2026-11-07 checked; case IDs from stripes-testing titles and earlier builds.

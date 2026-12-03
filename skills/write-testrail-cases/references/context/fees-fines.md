@@ -324,6 +324,38 @@ Fees&Fines has the shortest cases in the project — median ~2 steps, `Type` Oth
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-feesfines`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-feesfines`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 14 feature files / 118 scenarios match this area. Endpoints referenced: 29 of 44.
+- **Endpoints with no Karate reference found (15):** `POST /accounts-bulk/check-pay`, `POST /accounts-bulk/check-transfer`, `POST /accounts-bulk/check-refund`, `POST /accounts-bulk/check-waive`, `POST /accounts-bulk/pay`, `POST /accounts-bulk/waive`, `POST /accounts-bulk/transfer`, `POST /accounts-bulk/cancel`, `POST /accounts-bulk/refund`, `GET /refunds`, `GET /refunds/{id}`, `GET /comments`, `GET /comments/{id}`, `GET /transfer-criterias`, `GET /transfer-criterias/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 66 spec files in the mapped folders (`cypress/e2e/fees-&-fines`, `cypress/e2e/users/fees-fines`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-notify` — patron-notices: `patron-notice`
+- `mod-inventory-storage` — inventory: `holdings-storage`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `service-points`
+- `mod-settings`: `locale`, `settings`
+- `mod-users` — users: `users`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `actual-cost-record-storage`, `loan-policy-storage`, `loan-storage`
+
+**Called by (other modules that depend on this area):**
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `actual-cost-fee-fine`, `feesfines`
+- `mod-inn-reach` — inn-reach: `feesfines`
+- `mod-users-bl` — users: `feesfines`
+- `mod-users` — users: `feesfines`
+- `mod-data-export-worker` — export-manager: `feesfines`
+- `mod-patron-blocks` — check-out: `feesfines`
+- `mod-fqm-manager` — lists: `feesfines`
+- `mod-patron` — users: `feesfines`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Capability set names for Waive-only (`UI-Users Manual-Waive`), Charge (`UI-Users Manual-Charge`), reports, fee/fine actions history and fee/fine settings are inferred from legacy permission names — only `UI-Users Feesfines - view`, `UI-Users Feesfines Actions - manage`, `UI-Users Manual-Pay - execute` are confirmed in cases (C375239, C491280, C808511).

@@ -590,6 +590,43 @@ Expected: "Centrally managed" = "Yes"; capabilities and capability sets match th
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-roles-keycloak`, `mod-users-keycloak`, `mod-login-keycloak`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-roles-keycloak`, `mod-users-keycloak`, `mod-login-keycloak`, `mgr-applications`, `mgr-tenant-entitlements`, `mgr-tenants`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 34 feature files / 69 scenarios match this area. Endpoints referenced: 24 of 51.
+- **Endpoints with no Karate reference found (27):** `POST /roles/batch`, `POST /policies/batch`, `GET /roles/users/{id}`, `POST /roles/users`, `POST /roles-keycloak/migrations`, `GET /roles-keycloak/migrations/{id}`, `GET /roles-keycloak/migrations/{id}/errors`, `POST /roles/capability-sets`, `GET /permissions/users/{id}`, `GET /users-keycloak/users/{id}`, `POST /users-keycloak/users`, `GET /users-keycloak/_self`, `POST /users-keycloak/migrations`, `GET /users-keycloak/migrations/{id}`, `POST /users-keycloak/idp-migrations`, `POST /users-keycloak/forgotten/password`, `POST /users-keycloak/forgotten/username`, `POST /users-keycloak/password-reset/link`, `POST /users-keycloak/password-reset/reset`, `POST /users-keycloak/password-reset/validate`, `GET /users-keycloak/users/{id}/permissions`, `GET /users-keycloak/auth-users/{userId}`, `POST /authn/log/events`, `DELETE /authn/log/events/{id}`, `GET /authn/token` … (+2). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 205 spec files in the mapped folders (`cypress/e2e/eureka`, `cypress/e2e/permissions`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-permissions`: `permissions`
+- `mod-users` — users: `user-tenants (optional)`, `users`
+- `mod-configuration`: `configuration`
+- `mod-settings`: `base-url`
+- `mod-notify` — patron-notices: `notify (optional)`
+- `mod-inventory-storage` — inventory: `service-points (optional)`, `service-points-users (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-consortia-keycloak` — consortium-manager: `capability-sets`, `login`, `policies`, `role-capabilities`, `role-capability-sets`, `roles`
+- `mod-users-bl` — users: `authtoken`, `authtoken2`, `login`, `permissions-users`
+- `mod-bulk-operations` — bulk-edit: `login`, `permissions-users`, `users-keycloak`
+- `mod-data-export-worker` — export-manager: `permissions-users`, `users-keycloak`
+- `mod-data-export-spring` — export-manager: `authtoken`, `login`
+- `mod-data-export` — data-export: `permissions-users`, `users-keycloak`
+- `mod-consortia` — consortium-manager: `authtoken`, `login`
+- `mod-lists` — lists: `login`
+- `mod-inn-reach` — inn-reach: `login`
+- `mod-settings`: `authtoken`
+- `mod-dcb` — dcb: `login`
+- `mod-fqm-manager` — lists: `permissions-users`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] `SelectAndDispatchTenant` (tenant select **inside** the native login form) is not referenced from `Login.js` on `stripes-core/main` — confirm whether the in-form tenant selector is still reachable before writing cases against it. Found only in source.

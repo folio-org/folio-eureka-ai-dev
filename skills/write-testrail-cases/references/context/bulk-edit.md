@@ -508,6 +508,42 @@ Logs file links by flow (en.json `logs.actions.*`): identifier flow — `File th
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-bulk-operations`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-bulk-operations`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 8 feature files / 36 scenarios match this area. Endpoints referenced: 10 of 18.
+- **Endpoints with no Karate reference found (8):** `POST /bulk-operations/query`, `GET /bulk-operations/{operationId}/preview/download`, `GET /bulk-operations/{operationId}/errors/download`, `DELETE /bulk-operations/{operationId}/files/{fileName}`, `POST /bulk-operations/{operationId}/cancel`, `GET /bulk-operations/used-tenants/{operationId}`, `GET /bulk-operations/profiles`, `DELETE /bulk-operations/profiles/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 464 spec files in the mapped folders (`cypress/e2e/bulk-edit`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-login-keycloak` — eureka: `login`
+- `mod-inventory-storage` — inventory: `call-number-types`, `classification-types`, `contributor-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-sources`, `holdings-storage`, `holdings-types` …
+- `mod-inventory` — inventory: `inventory`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-data-export-worker` — export-manager: `bulk-edit`
+- `mod-data-export-spring` — export-manager: `data-export-spring`
+- `mod-fqm-manager` — lists: `entity-types`, `fqm-query`
+- `mod-permissions`: `permissions`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage`
+- `mod-source-record-manager` — data-import: `mapping-rules-provider`, `metadata-provider-job-execution-logs`, `source-manager-job-executions`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-batch`, `source-storage-source-records`
+- `mod-search` — inventory-browse: `consortium-search`
+- `mod-data-import` — data-import: `data-import`
+- `mod-settings`: `locale`
+- `mod-users-bl` — users: `users-bl`
+- `mod-users-keycloak` — eureka, users: `users-keycloak`
+- `mod-orders-storage, mod-users` — orders, users: `custom-fields (optional)`
+- `mod-roles-keycloak` — eureka: `permissions-users (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail not queried on 2026-11-24 (bridge disconnected): case IDs added in this refresh come from stripes-testing spec titles; TestRail content of C-ids cited above was not re-read. Re-run the TestRail part (cases updated after 2026-06-18 under section 17140) when the bridge is back.

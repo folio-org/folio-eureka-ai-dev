@@ -635,6 +635,46 @@ Verification patterns observed in actual spec files:
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-inventory`, `mod-inventory-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-inventory`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 7 feature files / 35 scenarios match this area. Endpoints referenced: 13 of 49.
+- **Endpoints with no Karate reference found (36):** `POST /inventory/items/retrieve`, `POST /inventory/items/{id}/mark-withdrawn`, `POST /inventory/items/{id}/mark-in-process`, `POST /inventory/items/{id}/mark-in-process-non-requestable`, `POST /inventory/items/{id}/mark-intellectual-item`, `POST /inventory/items/{id}/mark-long-missing`, `POST /inventory/items/{id}/mark-missing`, `POST /inventory/items/{id}/mark-restricted`, `POST /inventory/items/{id}/mark-unavailable`, `POST /inventory/items/{id}/mark-unknown`, `POST /inventory/tenant-items`, `POST /inventory/instances/batch`, `GET /item-storage-dereferenced/items`, `GET /item-storage-dereferenced/items/{id}`, `GET /item-storage/items`, `GET /item-storage/items/{id}`, `POST /item-storage/items/retrieve`, `POST /item-storage/batch/synchronous`, `POST /item-storage/batch/synchronous-unsafe`, `POST /holdings-storage/holdings/retrieve`, `POST /holdings-storage/batch/synchronous`, `POST /holdings-storage/batch/synchronous-unsafe`, `POST /instance-storage/instances/retrieve`, `GET /instance-storage/instances/{id}/summary`, `GET /instance-storage/instances/{id}/source-record/marc-json` … (+11). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 807 spec files in the mapped folders (`cypress/e2e/inventory`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `staging-users (optional)`, `user-tenants`, `users`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-records`, `source-storage-snapshots`
+- `mod-source-record-manager` — data-import: `mapping-metadata-provider (optional)`, `source-manager-job-executions (optional)`, `source-manager-records (optional)`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`
+- `mod-orders` — claiming, orders, receiving: `order-lines (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-circulation-bff` — requests: `circulation-bff-ecs-request-external (optional)`, `circulation-bff-requests (optional)`
+- `mod-entities-links` — marc-authority: `authority-storage (optional)`, `instance-authority-links (optional)`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `request-storage (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `alternative-title-types`, `call-number-types`, `classification-types`, `contributor-name-types`, `contributor-types`, `electronic-access-relationships`
+- `mod-source-record-manager` — data-import: `alternative-title-types`, `call-number-types`, `classification-types`, `contributor-name-types`, `contributor-types`, `electronic-access-relationships`
+- `mod-data-export-worker` — export-manager: `call-number-types`, `classification-types`, `contributor-name-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-sources`
+- `mod-bulk-operations` — bulk-edit: `call-number-types`, `classification-types`, `contributor-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-sources`
+- `mod-consortia-keycloak` — consortium-manager: `alternative-title-types`, `call-number-types`, `classification-types`, `contributor-name-types`, `contributor-types`, `electronic-access-relationships`
+- `mod-data-export` — data-export: `alternative-title-types`, `call-number-types`, `contributor-name-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-storage`
+- `mod-oai-pmh` — oai-pmh: `alternative-title-types`, `call-number-types`, `contributor-name-types`, `electronic-access-relationships`, `holdings-note-types`, `identifier-types`
+- `mod-inn-reach` — inn-reach: `contributor-name-types`, `holdings-sources`, `holdings-storage`, `hrid-settings-storage`, `instance-iteration`, `instance-storage`
+- `mod-orders` — claiming, orders, receiving: `contributor-name-types`, `holdings-sources`, `holdings-storage`, `identifier-types`, `instance-statuses`, `instance-types`
+- `mod-search` — inventory-browse: `alternative-title-types`, `call-number-types`, `classification-types`, `holdings-storage`, `identifier-types`, `instance-storage`
+- `mod-dcb` — dcb: `holdings-sources`, `holdings-storage`, `instance-types`, `inventory`, `item-storage`, `loan-types`
+- `mod-circulation-bff` — requests: `holdings-storage`, `instance-storage`, `inventory`, `item-storage`, `loan-types`, `location-units`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 > Items below could not be confirmed from two independent sources or require env verification.

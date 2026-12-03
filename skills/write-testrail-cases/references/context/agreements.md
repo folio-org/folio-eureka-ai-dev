@@ -590,6 +590,33 @@ Agreements is **`Other`-heavy (~89%)** with only ~9% `Functional`, median ~8 ste
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-agreements`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `erm`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 2 feature files / 4 scenarios match this area. Endpoints referenced: 11 of 107.
+- **Endpoints with no Karate reference found (96):** `GET /erm/sas/publicLookup`, `GET /erm/sas/{id}/export`, `GET /erm/sas/{id}/export/*`, `GET /erm/sas/linkedLicenses`, `GET /erm/sas/{id}/linkedLicenses`, `GET /erm/sas/usageDataProviders`, `GET /erm/sas/{id}/usageDataProviders`, `GET /erm/sas/{id}/resources/*`, `GET /erm/sas/{id}/resources/export`, `GET /erm/sas/{id}/resources/export/*`, `POST /erm/sas/{id}/clone`, `GET /erm/sas/{id}/can*`, `GET /erm/sas/can*`, `GET /erm/sas/{id}/policies`, `POST /erm/sas/{id}/claim`, `GET /erm/entitlements/{id}/can*`, `GET /erm/entitlements/can*`, `GET /erm/entitlements/{id}/policies`, `POST /erm/entitlements/{id}/claim`, `GET /erm/files`, `GET /erm/files/{id}`, `GET /erm/files/{id}/raw`, `GET /erm/contacts`, `GET /erm/contacts/{id}`, `GET /erm/org` … (+71). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 19 spec files in the mapped folders (`cypress/e2e/agreements`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-licenses` — licenses: `licenses (optional)`
+- `mod-kb-ebsco-java` — eholdings: `eholdings (optional)`
+- `mod-organizations` — organizations: `organizations.organizations (optional)`
+- `mod-orders` — claiming, orders, receiving: `acquisitions-units (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-data-export-worker` — export-manager: `erm`
+- `mod-oa` — open-access: `erm`
+- `mod-licenses` — licenses: `erm`
+- `mod-fqm-manager` — lists: `erm`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail not queried in the 2026-11-24 refresh (bridge disconnected): no new/updated cases since 2026-11-07 were read; case IDs added in this refresh come from stripes-testing spec titles (C757, C761, C405546, C15829, C343340, C1314, C3460, C1329, C1318, C1308–C1312, C1347, C1347108, C1347109, C1347207, C350959, C751, C752, C1295, C471493, C1348672) and the Karate runner (C1348606).

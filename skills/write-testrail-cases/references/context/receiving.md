@@ -440,6 +440,51 @@ Receiving is almost purely `Functional` (~99.6%, 243/244), median ~8 steps, `Use
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-orders`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 72 feature files / 554 scenarios match this area. Endpoints referenced: 11 of 12.
+- **Endpoints with no Karate reference found (1):** `POST /orders/expect`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 113 spec files in the mapped folders (`cypress/e2e/receiving`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-orders-storage` — orders: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`, `orders-storage.acquisition-methods`, `orders-storage.batch-tracking`, `orders-storage.configuration.prefixes`, `orders-storage.configuration.reasons-for-closure`, `orders-storage.configuration.suffixes`, `orders-storage.export-history` …
+- `mod-settings`: `locale`
+- `mod-configuration`: `configuration`
+- `mod-inventory-storage` — inventory: `contributor-name-types`, `holdings-sources`, `holdings-storage`, `identifier-types`, `instance-statuses`, `instance-types`, `item-storage`, `loan-types` …
+- `mod-inventory` — inventory: `inventory`
+- `mod-organizations-storage` — organizations: `organizations-storage.organizations`
+- `mod-finance` — finance: `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`, `finance.funds`, `finance.ledger-rollovers`, `finance.ledger-rollovers-errors`, `finance.ledger-rollovers-progress` …
+- `mod-finance-storage` — finance: `finance-storage.budget-expense-classes`, `finance-storage.ledgers`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation`, `request-move`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-organizations` — organizations: `organizations.organizations`
+- `mod-invoice` — invoices: `invoice (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-data-export-spring` — export-manager: `data-export-spring (optional)`
+- `mod-source-record-manager` — data-import: `source-manager-job-executions (optional)`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `acquisition-methods`, `acquisitions-units`, `orders`, `pieces`, `titles`
+- `mod-invoice` — invoices: `order-lines`, `orders`
+- `mod-agreements` — agreements: `acquisitions-units`
+- `mod-consortia-keycloak` — consortium-manager: `pieces`
+- `mod-data-export-worker` — export-manager: `order-lines`
+- `mod-serials-management` — serials-management: `order-lines`
+- `mod-inventory` — inventory: `order-lines`
+- `mod-finance-storage` — finance: `orders.rollover`
+- `mod-data-export-spring` — export-manager: `orders`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps and Verification Notes
 
 - [ ] TestRail not queried (bridge disconnected) in the 2026-11-24 refresh — no new case IDs beyond the 2026-06-17 build, the 2026-11-07 delta (C1574482-C1574484 bulk edit/delete pieces, C1453676 CSV export) and Cypress spec titles. Re-run Phase 1 when TestRail is reachable.

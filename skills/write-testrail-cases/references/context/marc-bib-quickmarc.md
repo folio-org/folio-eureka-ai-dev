@@ -332,6 +332,40 @@ MARC Bib / quickMARC: **`Func` ~79%** / Other ~21%, median ~8 steps, `User Journ
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-quick-marc`, `mod-source-record-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-quick-marc`, `mod-source-record-storage`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 10 feature files / 45 scenarios match this area. Endpoints referenced: 10 of 14.
+- **Endpoints with no Karate reference found (4):** `POST /records-editor/links/suggestion`, `GET /marc-specifications/{recordType}/{fieldTag}`, `POST /source-storage/records/{id}/un-delete`, `POST /source-storage/records/matching`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 506 spec files in the mapped folders (`cypress/e2e/marc/marc-bibliographic`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`, `field-protection-settings (optional)`
+- `mod-entities-links` — marc-authority: `authorities-config (optional)`, `authority-storage (optional)`, `instance-authority-linking-rules (optional)`, `instance-authority-links (optional)`, `instance-authority-links-suggestions (optional)`
+- `mod-inventory-storage` — inventory: `holdings-storage (optional)`, `instance-preceding-succeeding-titles (optional)`, `instance-storage (optional)`
+- `mod-source-record-manager` — data-import: `mapping-metadata-provider (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-source-record-manager` — data-import: `source-storage-batch`, `source-storage-records`, `source-storage-snapshots`, `source-storage-source-records`
+- `mod-oai-pmh` — oai-pmh: `source-storage-records`, `source-storage-source-records`
+- `mod-inventory` — inventory: `source-storage-records`, `source-storage-snapshots`
+- `mod-entities-links` — marc-authority: `source-storage-batch`, `source-storage-source-records`
+- `mod-data-export` — data-export: `source-storage-source-records`, `source-storage-stream`
+- `mod-bulk-operations` — bulk-edit: `source-storage-batch`, `source-storage-source-records`
+- `mod-inn-reach` — inn-reach: `source-storage-records`
+- `mod-linked-data` — linked-data: `source-storage-records`
+- `mod-data-export-worker` — export-manager: `source-storage-source-records`
+- `mod-fqm-manager` — lists: `source-storage-records`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **Stale Cypress constants**: `quickMarcEditor.js` still holds legacy strings (`Record cannot be saved with more than one field 245.`, `Record cannot be saved. Can only have one MARC 001.`, `Record cannot be saved with more than one 010 field`, `Record cannot be saved without 008 field`) whose bib keys are no longer referenced in ui-quick-marc `src` — confirm in env which wording a bib user sees before reusing them; backend `Field is non-repeatable.` / `Field {tag} is required.` are case-confirmed.

@@ -558,6 +558,37 @@ Data Import is large (~900 cases), ~52% `Functional` / ~47% `Other`, median **~1
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-data-import`, `mod-source-record-manager`, `mod-di-converter-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `data-import`, `mod-di-converter-storage`, `mod-source-record-manager`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 87 feature files / 211 scenarios match this area. Endpoints referenced: 29 of 50.
+- **Endpoints with no Karate reference found (21):** `POST /data-import/uploadDefinitions/{uploadDefinitionId}/files/{fileId}`, `POST /data-import/uploadDefinitions/{uploadDefinitionId}/files/{fileId}/assembleStorageFile`, `GET /data-import/dataTypes`, `GET /data-import/uploadUrl/subsequent`, `GET /data-import/jobExecutions/{id}/downloadUrl`, `DELETE /data-import/jobExecutions/{jobExecutionId}/cancel`, `GET /data-import/testFileSplit`, `GET /metadata-provider/journalRecords/{jobExecutionId}`, `GET /metadata-provider/jobExecutions/jobProfiles`, `GET /metadata-provider/jobLogEntries/{jobExecutionId}/records/{recordId}`, `GET /metadata-provider/jobExecutions/users`, `GET /metadata-provider/incomingRecords/{recordId}`, `GET /data-import-profiles/profileAssociations`, `GET /data-import-profiles/profileAssociations/{id}`, `GET /data-import-profiles/profileAssociations/{masterId}/details`, `GET /data-import-profiles/profileAssociations/{detailId}/masters`, `GET /data-import-profiles/entityTypes`, `GET /data-import-profiles/profileSnapshots/{profileId}`, `POST /data-import-profiles/profileSnapshots`, `GET /field-protection-settings/marc`, `GET /field-protection-settings/marc/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 347 spec files in the mapped folders (`cypress/e2e/data-import`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-inventory-storage` — inventory: `alternative-title-types`, `call-number-types`, `classification-types`, `contributor-name-types`, `contributor-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-types` …
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-batch`, `source-storage-records`, `source-storage-snapshots`, `source-storage-source-records`
+- `mod-settings`: `locale`
+- `mod-entities-links` — marc-authority: `authority-identifier-types (optional)`, `authority-note-types (optional)`, `authority-source-files (optional)`, `instance-authority-linking-rules (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-bulk-operations` — bulk-edit: `data-import`, `data-import-converter-storage`, `mapping-rules-provider`, `metadata-provider-job-execution-logs`, `source-manager-job-executions`
+- `mod-inventory` — inventory: `data-import-converter-storage`, `mapping-metadata-provider`, `source-manager-job-executions`, `source-manager-records`
+- `mod-orders` — claiming, orders, receiving: `data-import-converter-storage`, `source-manager-job-executions`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `data-import-converter-storage`, `mapping-metadata-provider`
+- `mod-quick-marc` — marc-authority, marc-bib-quickmarc, marc-holdings: `field-protection-settings`, `mapping-metadata-provider`
+- `mod-entities-links` — marc-authority: `mapping-metadata-provider`, `mapping-rules-provider`
+- `mod-invoice` — invoices: `data-import-converter-storage`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 > Strings or rules that could not be confirmed from two independent sources. Verify in env before relying on them.

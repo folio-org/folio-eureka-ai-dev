@@ -217,6 +217,54 @@ Runner `data-export-spring.feature` (Java: `DataExportSpringApiTest`, `DataExpor
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-data-export-spring`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects (none mapped); a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 0 feature files / 0 scenarios match this area. Endpoints referenced: 0 of 11.
+- **Endpoints with no Karate reference found (11):** `GET /data-export-spring/jobs`, `GET /data-export-spring/jobs/{id}`, `GET /data-export-spring/jobs/{id}/download`, `POST /data-export-spring/jobs/{id}/resend`, `POST /data-export-spring/configs/{id}/execute`, `GET /data-export-spring/configs`, `GET /data-export-spring/effective-configs`, `GET /data-export-spring/configs/{id}`, `POST /data-export-spring/jobs/send`, `GET /data-export-spring/job-deletion-intervals`, `GET /data-export-spring/job-deletion-intervals/{exportType}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 31 spec files in the mapped folders (`cypress/e2e/export-manager`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-login-keycloak` — eureka: `authtoken`, `login`
+- `mod-configuration`: `configuration`
+- `mod-permissions`: `permissions`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-inventory` — inventory: `inventory`
+- `mod-audit` — circulation-log: `audit`, `circulation-logs`
+- `mod-orders` — claiming, orders, receiving: `order-lines (optional)`, `orders (optional)`
+- `mod-finance` — finance: `finance.expense-classes (optional)`
+- `mod-feesfines` — fees-fines: `feesfines`
+- `mod-inventory-storage` — inventory: `call-number-types`, `classification-types`, `contributor-name-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-sources`, `holdings-storage`, `holdings-types` …
+- `mod-notes`: `notes`
+- `mod-search` — inventory-browse: `consortium-search`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-source-records`
+- `mod-settings`: `locale`, `tenant-addresses`
+- `mod-email` — patron-notices: `email (optional)`
+- `mod-template-engine` — patron-notices: `template-engine (optional)`
+- `mod-users-keycloak` — eureka, users: `users-keycloak (optional)`
+- `mod-roles-keycloak` — eureka: `permissions-users (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-orders-storage, mod-users` — orders, users: `custom-fields (optional)`
+- `mod-agreements` — agreements: `erm (optional)`
+- `mod-orders-storage` — orders: `orders-storage.pieces (optional)`, `orders-storage.po-lines (optional)`, `orders-storage.purchase-orders (optional)`
+- `mod-organizations-storage` — organizations: `organizations-storage.organizations (optional)`
+- `mod-organizations` — organizations: `organizations.organizations (optional)`
+- `mod-finance-storage` — finance: `finance-storage.expense-classes (optional)`
+- `mod-kb-ebsco-java` — eholdings: `eholdings (optional)`
+- `mod-entities-links` — marc-authority: `instance-authority-links-statistics (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-bulk-operations` — bulk-edit: `bulk-edit`, `data-export-spring`
+- `mod-orders` — claiming, orders, receiving: `data-export-spring`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] C813000 (and C784505 steps 2–3) name the 730-day settings rows "Orders (EDI)" / "Orders (csv)" and the subheader "Jobs deletion interval (days)"; code, Cypress constants, docs and UIEXPMGR-129 comment use "Claims" and "EDIFACT orders export" and en.json has "Job deletion intervals (days)". Use the code labels; the cases need a fix.

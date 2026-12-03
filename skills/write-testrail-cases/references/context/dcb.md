@@ -635,6 +635,34 @@ Title, Keyword, Author, ISSN, ISBN, Subject, Language, Publisher, Format, Cluste
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-dcb`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-dcb`, `edge-dcb`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 52 feature files / 244 scenarios match this area. Endpoints referenced: 7 of 10.
+- **Endpoints with no Karate reference found (3):** `POST /ecs-request-transactions/{ecsRequestTransactionId}`, `GET /dcb/settings`, `GET /dcb/settings/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 1 spec files in the mapped folders (`cypress/e2e/dcb`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `cancellation-reason-storage`, `loan-policy-storage`, `request-storage`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation`
+- `mod-users` — users: `users`
+- `mod-inventory` — inventory: `inventory`
+- `mod-login-keycloak` — eureka: `login`
+- `mod-permissions`: `permissions`
+- `mod-inventory-storage` — inventory: `holdings-sources`, `holdings-storage`, `instance-types`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types` …
+- `mod-calendar` — circulation-settings: `calendar`
+
+**Called by (other modules that depend on this area):**
+- `mod-tlr` — requests: `ecs-request-transactions`, `transactions`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] DCB Admin for Libraries UI — no FOLIO Stripes test cases found; this is a separate app (not in FOLIO UI); exclude from FOLIO TestRail scope

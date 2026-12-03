@@ -552,6 +552,34 @@ Data Export: **`Other` ~93%**, median ~6 steps, `User Journey` ~0%. Cases run an
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-data-export`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-data-export`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 39 feature files / 153 scenarios match this area. Endpoints referenced: 17 of 22.
+- **Endpoints with no Karate reference found (5):** `GET /data-export/job-executions/{jobId}/download/{fileId}`, `POST /data-export/expire-jobs`, `POST /data-export/export-all`, `GET /data-export/related-users`, `GET /data-export/download-record/{recordId}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 109 spec files in the mapped folders (`cypress/e2e/data-export`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-source-records`, `source-storage-stream`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-inventory-storage` — inventory: `alternative-title-types`, `call-number-types`, `contributor-name-types`, `electronic-access-relationships`, `holdings-note-types`, `holdings-storage`, `identifier-types`, `instance-formats` …
+- `mod-entities-links` — marc-authority: `authority-storage`
+- `mod-search` — inventory-browse: `consortium-search`, `resource-ids-streaming`
+- `mod-permissions`: `permissions`
+- `mod-settings`: `base-url`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-roles-keycloak` — eureka: `permissions-users (optional)`
+- `mod-users-keycloak` — eureka, users: `users-keycloak (optional)`
+- `mod-fqm-manager` — lists: `fqm-query (optional)`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **TestRail not queried on 2026-11-24 (bridge disconnected)** — case IDs added in this refresh (C1003543, C1030053, C1030056, C1030057, C1045406–C1045408, C1045995, C1046001–C1046005, C1046010, C1273176, C831974, C805755, C958465, C958466 …) come from stripes-testing spec titles; their TestRail steps were not read.

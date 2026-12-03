@@ -565,6 +565,53 @@ Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/creat
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-orders`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 303 feature files / 1510 scenarios match this area. Endpoints referenced: 13 of 21.
+- **Endpoints with no Karate reference found (8):** `PUT /orders/order-lines/fund-distributions/validate`, `GET /orders/configuration/reasons-for-closure`, `GET /orders/configuration/reasons-for-closure/{id}`, `GET /orders/configuration/prefixes`, `GET /orders/configuration/prefixes/{id}`, `GET /orders/configuration/suffixes`, `GET /orders/configuration/suffixes/{id}`, `POST /orders/rollover`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 396 spec files in the mapped folders (`cypress/e2e/orders`, `cypress/e2e/acquisition-units`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-settings`: `locale`
+- `mod-configuration`: `configuration`
+- `mod-inventory-storage` — inventory: `contributor-name-types`, `holdings-sources`, `holdings-storage`, `holdings-storage-batch-sync`, `identifier-types`, `instance-statuses`, `instance-storage`, `instance-types` …
+- `mod-inventory` — inventory: `inventory`
+- `mod-organizations-storage` — organizations: `organizations-storage.organizations`
+- `mod-finance` — finance: `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`, `finance.funds`, `finance.ledger-rollovers`, `finance.ledger-rollovers-errors`, `finance.ledger-rollovers-progress` …
+- `mod-finance-storage` — finance: `finance-storage.budget-expense-classes`, `finance-storage.fiscal-years`, `finance-storage.ledgers`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation`, `request-move`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-organizations` — organizations: `organizations.organizations`
+- `mod-invoice` — invoices: `invoice (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-data-export-spring` — export-manager: `data-export-spring (optional)`
+- `mod-source-record-manager` — data-import: `source-manager-job-executions (optional)`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `acquisition-methods`, `acquisitions-units`, `acquisitions-units-storage.units`, `orders`, `orders-storage.pieces`, `orders-storage.po-lines`
+- `mod-invoice` — invoices: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`, `order-lines`, `orders`, `orders-storage.order-invoice-relationships`
+- `mod-data-export-worker` — export-manager: `custom-fields`, `order-lines`, `orders-storage.pieces`, `orders-storage.po-lines`, `orders-storage.purchase-orders`
+- `mod-organizations` — organizations: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`
+- `mod-finance` — finance: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`
+- `mod-consortia-keycloak` — consortium-manager: `custom-fields`, `pieces`
+- `mod-agreements` — agreements: `acquisitions-units`
+- `mod-serials-management` — serials-management: `order-lines`
+- `mod-inventory` — inventory: `order-lines`
+- `mod-finance-storage` — finance: `orders.rollover`
+- `mod-data-export-spring` — export-manager: `orders`
+- `mod-bulk-operations` — bulk-edit: `custom-fields`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 > Verify these in environment before writing strict assertions.

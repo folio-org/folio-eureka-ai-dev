@@ -308,6 +308,35 @@ Mediated Requests: strongly **`Func` ~94%**, median ~6 steps, `User Journey` ~0%
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-requests-mediated`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects (none mapped); a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 0 feature files / 0 scenarios match this area. Endpoints referenced: 0 of 15.
+- **Endpoints with no Karate reference found (15):** `GET /requests-mediated/mediated-requests`, `GET /requests-mediated/mediated-requests/{requestId}`, `POST /requests-mediated/confirm-item-arrival`, `POST /requests-mediated/send-item-in-transit`, `POST /requests-mediated/mediated-requests/{requestId}/confirm`, `POST /requests-mediated/mediated-requests/{requestId}/decline`, `POST /requests-mediated/loans/check-out-by-barcode`, `POST /requests-mediated/loans/check-in-by-barcode`, `POST /requests-mediated/loans/{loanId}/declare-item-lost`, `POST /requests-mediated/loans/{loanId}/claim-item-returned`, `POST /requests-mediated/loans/{loanId}/declare-claimed-returned-item-as-missing`, `POST /requests-mediated/batch-mediated-requests`, `GET /requests-mediated/batch-mediated-requests/{batchId}`, `GET /requests-mediated/batch-mediated-requests/{batchId}/details`, `GET /requests-mediated/batch-mediated-requests/details`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 1 spec files in the mapped folders (`cypress/e2e/fse/api/mediated-requests-api`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-login-keycloak` — eureka: `login`
+- `mod-permissions`: `permissions`
+- `mod-inventory-storage` — inventory: `holdings-storage`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types`, `service-points`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-search` — inventory-browse: `consortium-search`, `search-inventory`
+- `mod-settings`: `settings`
+- `mod-tlr` — requests: `ecs-loans (optional)`, `ecs-request-external (optional)`, `ecs-tlr (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-circulation-bff` — requests: `requests-mediated`, `requests-mediated-actions`, `requests-mediated-batch`, `requests-mediated-loans`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [x] TestRail case coverage — **corrected**: section 32570 + subsections have substantial 2025 coverage (15+ cases just in the top section); pull more as new scenarios are needed, but do not assume thin coverage going forward.

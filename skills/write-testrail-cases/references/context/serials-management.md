@@ -186,6 +186,24 @@ Source: `service/src/main/okapi/ModuleDescriptor-template.json`. No PUT exists f
 - Cypress (stripes-testing): `cypress/e2e/fse/ui/serials-ui.cy.js` (TC195636 app opens), `cypress/e2e/fse/api/serials-api.cy.js` (TC195523 GET serials by status), `cypress/support/fragments/serials/serials.js`, `cypress/support/api/serials.js`. `cypress/e2e/orders/receiving-and-check-in/serials-receiving.cy.js` is an Orders/Receiving spec, not the Serials app.
 - Karate (folio-integration-tests): no serials-management project exists. Backend has its own integration tests (MODSER-83, MODSER-125).
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-serials-management`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects (none mapped); a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 0 feature files / 0 scenarios match this area. Endpoints referenced: 0 of 20.
+- **Endpoints with no Karate reference found (20):** `GET /serials-management/refdata`, `GET /serials-management/refdata/{domain}/{property}`, `GET /serials-management/refdata/{id}`, `GET /serials-management/serials`, `GET /serials-management/serials/{id}`, `GET /serials-management/rulesets`, `GET /serials-management/rulesets/{id}`, `POST /serials-management/rulesets/{id}/active`, `POST /serials-management/rulesets/{id}/deprecated`, `POST /serials-management/rulesets/{id}/draft`, `POST /serials-management/rulesets/{id}/replaceAndDeprecate`, `POST /serials-management/rulesets/{id}/replaceAndDelete`, `GET /serials-management/predictedPieces`, `GET /serials-management/predictedPieces/{id}`, `POST /serials-management/predictedPieces/generate`, `POST /serials-management/predictedPieces/create`, `GET /serials-management/locales`, `GET /serials-management/modelRulesets`, `GET /serials-management/modelRulesets/{id}`, `POST /serials-management/modelRulesets/{id}/replaceAndDelete`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 3 spec files in the mapped folders (`cypress/e2e/fse/api/serials-api`, `cypress/e2e/fse/ui/serials-ui`, `cypress/e2e/orders/receiving-and-check-in/serials-receiving`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-orders` — claiming, orders, receiving: `order-lines (optional)`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Orders pieces capability for receiving piece creation: C451603 "Data - Orders Pieces Collection - create" vs C553044 / UISER-241 "Procedural - Orders Pieces Collection - Execute" — confirm on Eureka env.

@@ -742,6 +742,36 @@ Enabled on Budget, Budget+Expense class, Fund, Fiscal year, Fund type, Ledger, G
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-finance`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 195 feature files / 1297 scenarios match this area. Endpoints referenced: 36 of 39.
+- **Endpoints with no Karate reference found (3):** `GET /finance/ledgers/{id}/planned-fiscal-year`, `POST /finance/allocations`, `POST /finance/transfers`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 177 spec files in the mapped folders (`cypress/e2e/finance`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-settings`: `base-url`, `locale`
+- `mod-orders-storage` — orders: `acquisitions-units-storage.memberships (optional)`, `acquisitions-units-storage.units (optional)`
+- `mod-users` — users: `users`
+- `mod-email` — patron-notices: `email`
+- `mod-orders` — claiming, orders, receiving: `orders.rollover (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-orders` — claiming, orders, receiving: `finance-storage.budget-expense-classes`, `finance-storage.ledgers`, `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`
+- `mod-fqm-manager` — lists: `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`, `finance.fund-types`, `finance.funds`
+- `mod-invoice` — invoices: `finance-storage.budget-expense-classes`, `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`, `finance.funds`
+- `mod-orders-storage` — orders: `finance-storage.fiscal-years`
+- `mod-data-export-worker` — export-manager: `finance-storage.expense-classes`
+- `mod-data-export-spring` — export-manager: `finance.expense-classes`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Jira scope: no fixVersion exists for Umbrellaleaf R2 2026 on UIF/MODFIN/MODFISTO yet (latest seen: UIF 9.0.0, MODFIN 5.2.0, MODFISTO 8.9.0 = Trillium R1 2026; master is UIF 9.1.0 / MODFIN 6.0.0-SNAPSHOT); items after 2026-04 were scoped by resolution date (UIF-544, UIF-666, MODFIN-465, MODFISTO-565).

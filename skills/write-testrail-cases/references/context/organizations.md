@@ -324,6 +324,32 @@ Organizations: **`Func` ~85%** / Other ~15%, median ~8 steps, `User Journey` ~15
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-organizations`, `mod-organizations-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 14 feature files / 206 scenarios match this area. Endpoints referenced: 2 of 23.
+- **Endpoints with no Karate reference found (21):** `GET /organizations/banking-information`, `GET /organizations/banking-information/{id}`, `GET /organizations-storage/categories`, `GET /organizations-storage/categories/{id}`, `GET /organizations-storage/contacts`, `GET /organizations-storage/contacts/{id}`, `GET /organizations-storage/privileged-contacts`, `GET /organizations-storage/privileged-contacts/{id}`, `GET /organizations-storage/interfaces`, `GET /organizations-storage/interfaces/{id}`, `POST /organizations-storage/interfaces/{id}/credentials`, `GET /organizations-storage/organization-types`, `GET /organizations-storage/organization-types/{id}`, `GET /organizations-storage/banking-account-types`, `GET /organizations-storage/banking-account-types/{id}`, `GET /organizations-storage/banking-information`, `GET /organizations-storage/banking-information/{id}`, `GET /organizations-storage/settings`, `GET /organizations-storage/settings/{id}`, `GET /organizations-storage/organizations`, `GET /organizations-storage/organizations/{organizations_id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 75 spec files in the mapped folders (`cypress/e2e/organizations`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-orders-storage` — orders: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `organizations-storage.organization-types`, `organizations-storage.organizations`, `organizations.organizations`
+- `mod-orders` — claiming, orders, receiving: `organizations-storage.organizations`, `organizations.organizations`
+- `mod-data-export-worker` — export-manager: `organizations-storage.organizations`, `organizations.organizations`
+- `mod-agreements` — agreements: `organizations.organizations`
+- `mod-invoice` — invoices: `organizations-storage.organizations`
+- `mod-licenses` — licenses: `organizations.organizations`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] C688767 step 19 expects the duplicate's account number "NOT displayed" in Edit — outdated after UIORGS-481 (7.1.0): the stored number is now shown with the in-use warning. Case needs an update.

@@ -175,6 +175,50 @@ Not covered yet: acquisition-method routing of claim integrations (MODORDERS-149
 - Karate (folio-integration-tests, `acquisitions/src/main/resources/thunderjet/`): `mod-orders/features/piece-status-transitions-claiming.feature`, `piece-batch-job.feature`, `pieces-batch-update-status.feature`, `poline-claiming-interval-checks.feature`, reusables `mod-orders/reusable/claim-pieces.feature`, `update-pieces-batch-status.feature`; `mod-data-export-spring/features/claims-export.feature` (CSV/EDI to FTP/SFTP, no-config case, 500 pieces), `claims-export-acquisition-method.feature`.
 - Cypress (stripes-testing): `cypress/e2e/claiming/*.cy.js` — C692237, C692126, C1322902, C692167, C692165; fragment `cypress/support/fragments/claiming/claiming.js`; receiving claim specs in `cypress/e2e/receiving/*claim*.cy.js`; modals `cypress/support/fragments/receiving/modals/sendClaimModal.js`, `delayClaimModal.js`.
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-orders`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 7 feature files / 143 scenarios match this area. Endpoints referenced: 6 of 6.
+- **Cypress today:** 5 spec files in the mapped folders (`cypress/e2e/claiming`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-orders-storage` — orders: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`, `orders-storage.acquisition-methods`, `orders-storage.batch-tracking`, `orders-storage.configuration.prefixes`, `orders-storage.configuration.reasons-for-closure`, `orders-storage.configuration.suffixes`, `orders-storage.export-history` …
+- `mod-settings`: `locale`
+- `mod-configuration`: `configuration`
+- `mod-inventory-storage` — inventory: `contributor-name-types`, `holdings-sources`, `holdings-storage`, `identifier-types`, `instance-statuses`, `instance-types`, `item-storage`, `loan-types` …
+- `mod-inventory` — inventory: `inventory`
+- `mod-organizations-storage` — organizations: `organizations-storage.organizations`
+- `mod-finance` — finance: `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`, `finance.funds`, `finance.ledger-rollovers`, `finance.ledger-rollovers-errors`, `finance.ledger-rollovers-progress` …
+- `mod-finance-storage` — finance: `finance-storage.budget-expense-classes`, `finance-storage.ledgers`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation`, `request-move`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-organizations` — organizations: `organizations.organizations`
+- `mod-invoice` — invoices: `invoice (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-data-export-spring` — export-manager: `data-export-spring (optional)`
+- `mod-source-record-manager` — data-import: `source-manager-job-executions (optional)`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `acquisition-methods`, `acquisitions-units`, `orders`, `pieces`, `titles`
+- `mod-invoice` — invoices: `order-lines`, `orders`
+- `mod-agreements` — agreements: `acquisitions-units`
+- `mod-consortia-keycloak` — consortium-manager: `pieces`
+- `mod-data-export-worker` — export-manager: `order-lines`
+- `mod-serials-management` — serials-management: `order-lines`
+- `mod-inventory` — inventory: `order-lines`
+- `mod-finance-storage` — finance: `orders.rollover`
+- `mod-data-export-spring` — export-manager: `orders`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps
 
 - **Partial claiming conflict:** UICLAIM-3 test table and UIEXPMGR-114 expect jobs for organizations with integrations (or a default CSV/download claim) when another selected organization has none; current mod-orders rejects the whole request (MODORDERS-1491 "unchanged behaviour", C692111 step 13). Follow BE/C692111.

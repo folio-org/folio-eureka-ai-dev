@@ -737,6 +737,35 @@ Invoices is strongly **`Functional` (~95%)**, median ~8 steps, `User Journey` ~1
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-invoice`, `mod-invoice-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `acquisitions`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 129 feature files / 607 scenarios match this area. Endpoints referenced: 18 of 26.
+- **Endpoints with no Karate reference found (8):** `GET /invoice/invoice-number`, `GET /invoice/invoices/{id}/documents/{documentId}`, `PUT /invoice/invoice-lines/fund-distributions/validate`, `GET /voucher-storage/voucher-number`, `GET /voucher-storage/voucher-number/start`, `POST /voucher-storage/voucher-number/start/{value}`, `GET /batch-group-storage/batch-groups`, `GET /batch-group-storage/batch-groups/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 178 spec files in the mapped folders (`cypress/e2e/invoices`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-settings`: `locale`
+- `mod-finance` — finance: `finance.budgets`, `finance.exchange-rate`, `finance.expense-classes`, `finance.fiscal-years`, `finance.funds`, `finance.ledgers`, `finance.transactions`
+- `mod-orders` — claiming, orders, receiving: `order-lines`, `orders (optional)`
+- `mod-orders-storage` — orders: `acquisitions-units-storage.memberships`, `acquisitions-units-storage.units`, `orders-storage.order-invoice-relationships`
+- `mod-organizations-storage` — organizations: `organizations-storage.organizations`
+- `mod-finance-storage` — finance: `finance-storage.budget-expense-classes`
+- `mod-di-converter-storage` — data-import: `data-import-converter-storage (optional)`
+- `mod-configuration`: `configuration`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `batch-group`, `invoice`, `voucher`, `voucher-storage.voucher-lines`, `voucher-storage.voucher-number`, `voucher-storage.vouchers`
+- `mod-orders` — claiming, orders, receiving: `invoice`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **"Included in" adjustment calculation — docs vs code.** Docs "Invoice adjustments" (dated 2024-12) and Settings docs describe Included-in as reducing the subtotal ($10 + 10% -> subtotal $9.09). MODINVOICE-639/640 (Done 2026-03, mod-invoice 6.1.0) reverted that and says Included-in is excluded from sub-total, Total adjustments and Calculated total. TestRail cases C589259, C589504, C589508, C589510 and C1273170, C1273172, C1282774, C1282775, C1282776 are still marked (DRAFT) and C376007 predates the revert. Verify on a live Umbrellaleaf environment before writing expected totals.

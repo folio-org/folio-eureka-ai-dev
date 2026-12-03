@@ -176,6 +176,38 @@ Eureka capabilities seen in cases: `data - UI-Inventory - manage` for `Inventory
 
 Types `Functional`/`Smoke` (type_id 6/7 sampled), Priority Medium–High. Recent cases (C627455, C805746) use the Okapi/Eureka permission table with `Capabilities/Sets for Eureka env. (type/table - resource - action)`; older ones list Okapi permission names only (C347902, C375064). Preconditions: permissions table, test records with specific call numbers/classifications/subjects (often a MARC file imported with the default job profile), `"Browse" tab is selected in "Search|Browse" toggle`, the browse option selected. Steps are short (2–11), each with an example query value (`ex.: PS153.N5 P443 2025`) and the exact expected row content.
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-search`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-search`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 4 feature files / 41 scenarios match this area. Endpoints referenced: 5 of 12.
+- **Endpoints with no Karate reference found (7):** `GET /browse/classification-numbers/{browseOptionId}/instances`, `GET /browse/config/{browseType}`, `PUT /browse/config/{browseType}/{browseConfigId}`, `POST /search/config/languages`, `PUT /search/config/languages/{id}`, `GET /search/config/features`, `PUT /search/config/features/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 160 spec files in the mapped folders (`cypress/e2e/inventory/call-number-browse`, `cypress/e2e/inventory/subject-browse`, `cypress/e2e/inventory/contributors-browse`, `cypress/e2e/inventory/classification-browse`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `user-tenants (optional)`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-inventory-storage` — inventory: `alternative-title-types (optional)`, `call-number-types (optional)`, `classification-types (optional)`, `holdings-storage (optional)`, `identifier-types (optional)`, `instance-storage (optional)`, `inventory-reindex-records (optional)`, `item-storage (optional)` …
+- `mod-entities-links` — marc-authority: `authority-identifier-types (optional)`, `authority-reindex (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-linked-data` — linked-data: `search-authorities`, `search-inventory`
+- `mod-data-export` — data-export: `consortium-search`, `resource-ids-streaming`
+- `mod-tlr` — requests: `consortium-search`, `search-inventory`
+- `mod-circulation-bff` — requests: `consortium-search`, `search-inventory`
+- `mod-requests-mediated` — mediated-requests: `consortium-search`, `search-inventory`
+- `mod-data-export-worker` — export-manager: `consortium-search`
+- `mod-fqm-manager` — lists: `search-facets`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `search-inventory`
+- `mod-bulk-operations` — bulk-edit: `consortium-search`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Eureka capability names for `Call number browse: View permissions`, `Subject browse: View permissions` and `Settings (Inventory): Configure classification browse` — not found in sampled cases.

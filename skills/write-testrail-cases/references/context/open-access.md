@@ -204,6 +204,27 @@ Request status has no enforced transition rules in mod-oa; status changes are fr
 - Karate (folio-integration-tests): none — no mod-oa project (checked repo tree 2026-11-24).
 - Cypress (stripes-testing): `cypress/e2e/fse/ui/oa-ui.cy.js` (TC196024 — app opens, "New publication request" pane), `cypress/e2e/fse/api/oa-api.cy.js` (TC196025 — GET publication requests 200); fragments `cypress/support/fragments/oa/oaSearchAndFilter.js`, `oaNewPublicationRequest.js`. FSE smoke only; no functional e2e.
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-oa`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects (none mapped); a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 0 feature files / 0 scenarios match this area. Endpoints referenced: 0 of 23.
+- **Endpoints with no Karate reference found (23):** `GET /oa/settings*`, `GET /oa/refdata`, `GET /oa/refdata/{domain}/{property}`, `GET /oa/refdata/{id}`, `GET /oa/scholarlyWork`, `GET /oa/scholarlyWork/{id}`, `GET /oa/publicationRequest`, `GET /oa/publicationRequest/{id}`, `GET /oa/titleInstances`, `GET /oa/titleInstances/{id}`, `GET /oa/works`, `GET /oa/works/{id}`, `POST /oa/works/citation`, `GET /oa/party`, `GET /oa/party/{id}`, `GET /oa/correspondence`, `GET /oa/correspondence/{id}`, `DELETE/GET/POST/PUT /oa/externalApi/*`, `GET /oa/charges`, `GET /oa/charges/{id}`, `GET /oa/checklistItems`, `GET /oa/checklistItems/{id}`, `GET /oa/reports/{reportname}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 0 spec files in the mapped folders (none mapped).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-agreements` — agreements: `erm (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `oa`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Eureka capability sets for the visible "all" sets (`ui-oa.all-open-access.*`, `ui-oa.allSettings.manage`) — not used in any case; names inferred.

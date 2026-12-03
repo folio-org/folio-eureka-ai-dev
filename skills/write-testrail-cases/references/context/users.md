@@ -602,6 +602,50 @@ Users is the project's most **Type-balanced** area: ~52% `Functional` / ~46% `Ot
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-users`, `mod-users-bl`, `mod-users-keycloak`, `mod-patron`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-users`, `mod-users-bl`, `mod-users-keycloak`, `mod-user-import`, `edge-patron`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 21 feature files / 113 scenarios match this area. Endpoints referenced: 33 of 69.
+- **Endpoints with no Karate reference found (36):** `PUT /users/configurations/entry/{configId}`, `GET /users/configurations/entry`, `POST /groups*`, `GET /custom-fields/{id}/stats`, `GET /custom-fields/{id}/options/{optId}/stats`, `POST /patron-pin`, `POST /patron-pin/verify`, `POST /bl-users/login-with-expiry`, `POST /bl-users/forgotten/password`, `POST /bl-users/forgotten/username`, `POST /bl-users/password-reset/link`, `POST /bl-users/password-reset/reset`, `POST /bl-users/password-reset/validate`, `GET /users-keycloak/users/{id}`, `POST /users-keycloak/users`, `GET /users-keycloak/_self`, `POST /users-keycloak/migrations`, `GET /users-keycloak/migrations/{id}`, `POST /users-keycloak/idp-migrations`, `POST /users-keycloak/forgotten/password`, `POST /users-keycloak/forgotten/username`, `POST /users-keycloak/password-reset/link`, `POST /users-keycloak/password-reset/reset`, `POST /users-keycloak/password-reset/validate`, `GET /users-keycloak/users/{id}/permissions` … (+11). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 82 spec files in the mapped folders (`cypress/e2e/users`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-feesfines` — fees-fines: `feesfines (optional)`
+- `mod-configuration`: `configuration (optional)`
+- `mod-permissions`: `permissions`
+- `mod-login-keycloak` — eureka: `authtoken`, `authtoken2`, `login`
+- `mod-settings`: `base-url`, `locale`, `settings`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `circulation-settings-storage (optional)`, `loan-storage (optional)`, `request-policy-storage`, `request-preference-storage (optional)`, `request-storage (optional)`
+- `mod-inventory-storage` — inventory: `holdings-storage`, `service-points (optional)`, `service-points-users (optional)`
+- `mod-notify` — patron-notices: `notify (optional)`
+- `mod-roles-keycloak` — eureka: `capabilities`, `loadable-roles`, `permissions-users (optional)`, `policies`, `roles-user`, `user-capabilities`, `user-capability-sets`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `allowed-service-points (optional)`, `circulation`, `circulation-rules`
+- `mod-inventory` — inventory: `inventory`
+- `mod-tlr` — requests: `tlr-settings (optional)`
+- `mod-circulation-bff` — requests: `circulation-bff-ecs-request-external (optional)`, `circulation-bff-requests (optional)`, `circulation-bff-requests-batch (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-consortia-keycloak` — consortium-manager: `custom-fields`, `user-tenants`, `users`, `users-bl`, `users-keycloak`
+- `mod-bulk-operations` — bulk-edit: `custom-fields`, `user-tenants`, `users`, `users-bl`, `users-keycloak`
+- `mod-data-export-worker` — export-manager: `custom-fields`, `user-tenants`, `users`, `users-keycloak`
+- `mod-inventory` — inventory: `staging-users`, `user-tenants`, `users`
+- `mod-fqm-manager` — lists: `user-tenants`, `users`, `users-bl`
+- `mod-data-export` — data-export: `user-tenants`, `users`, `users-keycloak`
+- `mod-orders` — claiming, orders, receiving: `user-tenants`, `users`
+- `mod-inn-reach` — inn-reach: `patron`, `users`
+- `mod-source-record-manager` — data-import: `user-tenants`, `users`
+- `mod-quick-marc` — marc-authority, marc-bib-quickmarc, marc-holdings: `user-tenants`, `users`
+- `mod-entities-links` — marc-authority: `user-tenants`, `users`
+- `mod-login-keycloak` — eureka: `users`, `users-keycloak`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **TestRail not queried in the 2026-11-24 refresh (bridge disconnected).** Umbrellaleaf-tagged case counts, new cases since 2026-11-07 and case-level wording for Send text message, Version history, Anonymize closed loans, number generator and role selection filters are unverified. Case IDs in this file come from the 2026-06-17 build, the 2026-11-07 delta and stripes-testing spec titles.

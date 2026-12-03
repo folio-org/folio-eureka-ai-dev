@@ -649,6 +649,44 @@ Check-out is small (~34 cases), **mixed Type (~51% `Functional` / 43% `Other`)**
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-circulation`, `mod-patron-blocks`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-circulation`, `mod-patron-blocks`, `folio-ecs-circulation`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 7 feature files / 93 scenarios match this area. Endpoints referenced: 10 of 17.
+- **Endpoints with no Karate reference found (7):** `POST /circulation/loans/{id}/change-due-date`, `POST /circulation/loans/{id}/declare-claimed-returned-item-as-missing`, `POST /circulation/loans/{id}/add-info`, `POST /circulation/check-out-by-barcode-dry-run`, `POST /automated-patron-blocks/batch`, `POST /automated-patron-blocks/synchronization/job`, `GET /automated-patron-blocks/synchronization/job/{syncJobId}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 20 spec files in the mapped folders (`cypress/e2e/checkout`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `actual-cost-record-storage`, `anonymize-storage-loans`, `cancellation-reason-storage`, `check-in-storage`, `checkout-lock-storage`, `circulation-rules-storage`, `circulation-settings-storage`, `fixed-due-date-schedules-storage` …
+- `mod-inventory-storage` — inventory: `holdings-storage`, `identifier-types`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types` …
+- `mod-users` — users: `users`
+- `mod-calendar` — circulation-settings: `calendar`
+- `mod-notify` — patron-notices: `patron-notice`
+- `mod-feesfines` — fees-fines: `actual-cost-fee-fine`, `feesfines`
+- `mod-notes`: `notes`
+- `mod-settings`: `locale`, `settings`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-search` — inventory-browse: `search-inventory`
+
+**Called by (other modules that depend on this area):**
+- `mod-circulation-bff` — requests: `allowed-service-points`, `circulation`, `circulation-settings`, `claim-item-returned`, `declare-item-lost`, `pick-slips`
+- `mod-tlr` — requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`
+- `mod-requests-mediated` — mediated-requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`
+- `mod-inn-reach` — inn-reach: `automated-patron-blocks`, `circulation`, `circulation-settings`
+- `mod-fqm-manager` — lists: `automated-patron-blocks`, `circulation`, `user-summary`
+- `mod-patron` — users: `allowed-service-points`, `circulation`, `circulation-rules`
+- `mod-orders` — claiming, orders, receiving: `circulation`, `request-move`
+- `mod-consortia-keycloak` — consortium-manager: `circulation-settings`
+- `mod-dcb` — dcb: `circulation`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 > Verify in env before asserting in test cases.

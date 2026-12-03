@@ -249,6 +249,46 @@ Circulation Settings: **`Other` ~69%** / Func ~31%, median **~3 steps** (short),
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-circulation-storage`, `mod-circulation`, `mod-calendar`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-circulation`, `mod-circulation-storage`, `mod-calendar`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 11 feature files / 104 scenarios match this area. Endpoints referenced: 16 of 30.
+- **Endpoints with no Karate reference found (14):** `GET /staff-slips-storage/staff-slips`, `GET /staff-slips-storage/staff-slips/{id}`, `GET /cancellation-reason-storage/cancellation-reasons`, `GET /cancellation-reason-storage/cancellation-reasons/{id}`, `GET /circulation/rules/loan-policy`, `GET /circulation/rules/loan-policy-all`, `GET /circulation/rules/overdue-fine-policy`, `GET /circulation/rules/overdue-fine-policy-all`, `GET /circulation/rules/lost-item-policy`, `GET /circulation/rules/lost-item-policy-all`, `GET /circulation/rules/request-policy`, `GET /circulation/rules/request-policy-all`, `GET /circulation/rules/notice-policy`, `GET /circulation/rules/notice-policy-all`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 49 spec files in the mapped folders (`cypress/e2e/settings/circulation`, `cypress/e2e/calendar`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-inventory-storage` — inventory: `holdings-storage`, `identifier-types`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types` …
+- `mod-users` — users: `users`
+- `mod-notify` — patron-notices: `patron-notice`
+- `mod-feesfines` — fees-fines: `actual-cost-fee-fine`, `feesfines`
+- `mod-patron-blocks` — check-out: `automated-patron-blocks`
+- `mod-notes`: `notes`
+- `mod-settings`: `locale`, `settings`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-search` — inventory-browse: `search-inventory`
+
+**Called by (other modules that depend on this area):**
+- `mod-tlr` — requests: `allowed-service-points`, `cancellation-reason-storage`, `circulation`, `claim-item-returned`, `declare-item-lost`, `loan-policy-storage`
+- `mod-circulation-bff` — requests: `allowed-service-points`, `circulation`, `circulation-settings`, `claim-item-returned`, `declare-item-lost`, `loan-storage`
+- `mod-requests-mediated` — mediated-requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`, `loan-policy-storage`, `loan-storage`
+- `mod-fqm-manager` — lists: `actual-cost-record-storage`, `cancellation-reason-storage`, `circulation`, `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-dcb` — dcb: `calendar`, `cancellation-reason-storage`, `circulation`, `loan-policy-storage`, `request-storage`
+- `mod-patron` — users: `allowed-service-points`, `circulation`, `circulation-rules`, `circulation-settings-storage`, `request-policy-storage`
+- `mod-inn-reach` — inn-reach: `cancellation-reason-storage`, `circulation`, `circulation-settings`, `request-preference-storage`
+- `mod-users-bl` — users: `loan-storage`, `request-preference-storage`, `request-storage`
+- `mod-feesfines` — fees-fines: `actual-cost-record-storage`, `loan-policy-storage`, `loan-storage`
+- `mod-orders` — claiming, orders, receiving: `circulation`, `request-move`
+- `mod-consortia-keycloak` — consortium-manager: `cancellation-reason-storage`, `circulation-settings`
+- `mod-template-engine` — patron-notices: `patron-notice-policy-storage`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Release label: Jira names the next release "Umbrellaleaf 2027" in epics (FOLIO-4565, FOLIO-4577) while the module work is in progress (ui-circulation 13.0.0 IN_PROGRESS). Confirm the official label before tagging cases.

@@ -275,6 +275,25 @@ Course Reserves: **`Other` ~61%** / Func ~39%, median **~3 steps** (short), `Use
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-courses`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects (none mapped); a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 0 feature files / 0 scenarios match this area. Endpoints referenced: 0 of 24.
+- **Endpoints with no Karate reference found (24):** `GET /coursereserves/courselistings`, `GET /coursereserves/courselistings/{id}`, `GET /coursereserves/courselistings/{id}/courses`, `GET /coursereserves/courselistings/{id}/courses/{c_id}`, `GET /coursereserves/courselistings/{id}/instructors`, `GET /coursereserves/courselistings/{id}/instructors/{i_id}`, `GET /coursereserves/courselistings/{id}/reserves`, `GET /coursereserves/courselistings/{id}/reserves/{r_id}`, `GET /coursereserves/terms`, `GET /coursereserves/terms/{id}`, `GET /coursereserves/departments`, `GET /coursereserves/departments/{id}`, `GET /coursereserves/coursetypes`, `PUT /coursereserves/coursetypes/{id}`, `GET /coursereserves/processingstatuses`, `PUT /coursereserves/processingstatuses/{id}`, `GET /coursereserves/copyrightstatuses`, `GET /coursereserves/copyrightstatuses/{id}`, `GET /coursereserves/roles`, `GET /coursereserves/roles/{id}`, `GET /coursereserves/courses`, `GET /coursereserves/courses/{id}`, `GET /coursereserves/reserves`, `GET /coursereserves/reserves/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 1 spec files in the mapped folders (`cypress/e2e/courses`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-inventory-storage` — inventory: `holdings-storage`, `instance-storage`, `item-storage`, `loan-types`, `locations`, `service-points`
+- `mod-users` — users: `users`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **Course create required fields conflict**: C9171 lists "Course Name, Term, and Service Desk"; docs courses.md says only Course Name + Term; code (CourseFormInfo.js, UICR-93) and `course.json` require Department as well, and there is no Service desk field in v7.1.x. Update C9171 when touched.

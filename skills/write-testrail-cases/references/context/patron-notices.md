@@ -261,6 +261,41 @@ Patron Notices: mixed **`Other` ~53% / `Func` ~40%**, median **~12 steps**, `Use
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-circulation-storage`, `mod-template-engine`, `mod-email`, `mod-sender`, `mod-notify`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-template-engine`, `mod-email`, `mod-sender`, `mod-notify`, `mod-circulation`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 9 feature files / 35 scenarios match this area. Endpoints referenced: 9 of 16.
+- **Endpoints with no Karate reference found (7):** `GET /scheduled-notice-storage/scheduled-notices`, `GET /scheduled-notice-storage/scheduled-notices/{id}`, `POST /template-request/preview`, `GET /email/settings`, `GET /email/settings/{id}`, `POST /notify/_username/{uid}`, `GET /notify/user/_self`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 21 spec files in the mapped folders (`cypress/e2e/patron-notices`, `cypress/e2e/recieve-notice`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-inventory-storage` — inventory: `holdings-storage`, `item-storage`, `locations`, `service-points`
+- `mod-settings`: `locale`
+- `mod-configuration`: `configuration`
+- `mod-users` — users: `users`
+
+**Called by (other modules that depend on this area):**
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `actual-cost-record-storage`, `anonymize-storage-loans`, `cancellation-reason-storage`, `check-in-storage`, `checkout-lock-storage`, `circulation-rules-storage`
+- `mod-fqm-manager` — lists: `actual-cost-record-storage`, `cancellation-reason-storage`, `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-users-bl` — users: `loan-storage`, `notify`, `request-preference-storage`, `request-storage`
+- `mod-feesfines` — fees-fines: `actual-cost-record-storage`, `loan-policy-storage`, `loan-storage`, `patron-notice`
+- `mod-tlr` — requests: `cancellation-reason-storage`, `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-dcb` — dcb: `cancellation-reason-storage`, `loan-policy-storage`, `request-storage`
+- `mod-requests-mediated` — mediated-requests: `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-inn-reach` — inn-reach: `cancellation-reason-storage`, `request-preference-storage`
+- `mod-data-export-worker` — export-manager: `email`, `template-engine`
+- `mod-audit` — circulation-log: `cancellation-reason-storage`, `template-engine`
+- `mod-patron` — users: `circulation-settings-storage`, `request-policy-storage`
+- `mod-orders` — claiming, orders, receiving: `template-engine`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] **Token name mismatch — likely defect.** UI inserts `{{item.titleShort}}` (`tokens.js`, UICIRC-1353, C1453636/C1453637 check only the Preview), but mod-template-engine generates `item.shortTitle` (`TemplateContextPreProcessor.java`, MODTEMPENG-137, Postman C1538649–C1538651); mod-circulation supplies neither key. A real notice with `{{item.titleShort}}` probably renders empty. Not verified end-to-end in any source — verify at the mailbox before asserting a value.

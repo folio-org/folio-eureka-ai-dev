@@ -702,6 +702,45 @@ So for check-in, prefer a `User Journey = Yes` case bundling all branches when a
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-circulation`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-circulation`, `folio-ecs-circulation`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 2 feature files / 45 scenarios match this area. Endpoints referenced: 5 of 7.
+- **Endpoints with no Karate reference found (2):** `GET /circulation/check-ins`, `GET /circulation/check-ins/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 30 spec files in the mapped folders (`cypress/e2e/checkin`, `cypress/e2e/staff-slips`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `actual-cost-record-storage`, `anonymize-storage-loans`, `cancellation-reason-storage`, `check-in-storage`, `checkout-lock-storage`, `circulation-rules-storage`, `circulation-settings-storage`, `fixed-due-date-schedules-storage` …
+- `mod-inventory-storage` — inventory: `holdings-storage`, `identifier-types`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types` …
+- `mod-users` — users: `users`
+- `mod-calendar` — circulation-settings: `calendar`
+- `mod-notify` — patron-notices: `patron-notice`
+- `mod-feesfines` — fees-fines: `actual-cost-fee-fine`, `feesfines`
+- `mod-patron-blocks` — check-out: `automated-patron-blocks`
+- `mod-notes`: `notes`
+- `mod-settings`: `locale`, `settings`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-search` — inventory-browse: `search-inventory`
+
+**Called by (other modules that depend on this area):**
+- `mod-circulation-bff` — requests: `allowed-service-points`, `circulation`, `circulation-settings`, `claim-item-returned`, `declare-item-lost`, `pick-slips`
+- `mod-tlr` — requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`
+- `mod-requests-mediated` — mediated-requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`
+- `mod-patron` — users: `allowed-service-points`, `circulation`, `circulation-rules`
+- `mod-orders` — claiming, orders, receiving: `circulation`, `request-move`
+- `mod-inn-reach` — inn-reach: `circulation`, `circulation-settings`
+- `mod-consortia-keycloak` — consortium-manager: `circulation-settings`
+- `mod-dcb` — dcb: `circulation`
+- `mod-fqm-manager` — lists: `circulation`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 > ✅ **Resolved 2026-07-21.** Every string previously listed here as "[from source] only" was confirmed verbatim against `folio-org/ui-checkin/translations/ui-checkin/en_US.json` — they are the exact rendered strings and are safe to assert. Exact keys for reference:

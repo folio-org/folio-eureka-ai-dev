@@ -263,6 +263,32 @@ Circulation Log: **`Other` ~82%** / Func ~18%, median **~5 steps**, `User Journe
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-audit`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-audit`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 1 feature files / 3 scenarios match this area. Endpoints referenced: 8 of 16.
+- **Endpoints with no Karate reference found (8):** `GET /audit-data/acquisition/order/{id}`, `GET /audit-data/acquisition/order-line/{id}`, `GET /audit-data/acquisition/piece/{id}`, `GET /audit-data/acquisition/piece/{id}/status-change-history`, `GET /audit-data/acquisition/invoice/{id}`, `GET /audit-data/acquisition/invoice-line/{id}`, `GET /audit-data/acquisition/organization/{id}`, `GET /audit-data/user/{userId}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 27 spec files in the mapped folders (`cypress/e2e/circulation-log`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `users`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-inventory` — inventory: `inventory`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `cancellation-reason-storage`
+- `mod-inventory-storage` — inventory: `holdings-storage (optional)`, `instance-storage (optional)`, `item-storage (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-data-export-worker` — export-manager: `audit`, `circulation-logs`
+- `mod-data-export-spring` — export-manager: `circulation-logs`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Eureka capability-set spelling: most cases use `data - UI-Circulation-Log Log-Event - view|manage` (C1282809, C411752, C380404) but C1621493 uses `data - UI-Circulation-Log - View`. Verify in Settings > Authorization roles.

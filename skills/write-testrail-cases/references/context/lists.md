@@ -415,6 +415,53 @@ Lists (FQM): **`Other` ~65%** / Func ~35%, median ~6 steps, `User Journey` ~0%. 
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-lists`, `mod-fqm-manager`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-lists`, `mod-fqm-manager`, `edge-fqm`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 43 feature files / 198 scenarios match this area. Endpoints referenced: 15 of 28.
+- **Endpoints with no Karate reference found (13):** `GET /lists/{id}/versions/{versionNumber}`, `GET /lists/{id}/exports/{exportId}/download`, `POST /lists/{id}/exports/{exportId}/cancel`, `GET /lists/{id}/exports/{exportId}`, `GET /lists/configuration`, `GET /lists/related-users`, `GET /entity-types/{entity-type-id}/columns/{column-name}/values`, `POST /entity-types/materialized-views/refresh`, `PATCH /entity-types/{entity-type-id}/used-by`, `POST /entity-types/install`, `GET /query/{query-id}/sortedIds`, `POST /query/contents`, `POST /query/contents/privileged`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 256 spec files in the mapped folders (`cypress/e2e/lists`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-login-keycloak` — eureka: `login`
+- `mod-permissions`: `permissions`
+- `mod-users` — users: `user-tenants`, `users`
+- `mod-settings`: `settings`
+- `mod-consortia, mod-consortia-keycloak` — consortium-manager: `consortia (optional)`
+- `mod-roles-keycloak` — eureka: `permissions-users (optional)`
+- `mod-finance` — finance: `finance.budgets (optional)`, `finance.exchange-rate (optional)`, `finance.expense-classes (optional)`, `finance.fiscal-years (optional)`, `finance.fund-types (optional)`, `finance.funds (optional)`, `finance.groups (optional)`, `finance.ledgers (optional)` …
+- `mod-search` — inventory-browse: `search-facets (optional)`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `actual-cost-record-storage (optional)`, `cancellation-reason-storage (optional)`, `loan-policy-storage (optional)`, `loan-storage (optional)`, `request-storage (optional)`
+- `mod-orders` — claiming, orders, receiving: `acquisition-methods (optional)`, `acquisitions-units (optional)`, `orders (optional)`, `pieces (optional)`, `titles (optional)`
+- `mod-orders-storage` — orders: `acquisitions-units-storage.units (optional)`, `orders-storage.pieces (optional)`, `orders-storage.po-lines (optional)`, `orders-storage.purchase-orders (optional)`, `orders-storage.titles (optional)`
+- `mod-entities-links` — marc-authority: `authority-note-types (optional)`, `authority-source-files (optional)`, `authority-storage (optional)`
+- `mod-patron-blocks` — check-out: `automated-patron-blocks (optional)`, `user-summary (optional)`
+- `mod-inventory-storage` — inventory: `alternative-title-types (optional)`, `call-number-types (optional)`, `classification-types (optional)`, `contributor-name-types (optional)`, `contributor-types (optional)`, `electronic-access-relationships (optional)`, `holdings-note-types (optional)`, `holdings-storage (optional)` …
+- `mod-invoice` — invoices: `batch-group (optional)`, `invoice (optional)`, `voucher (optional)`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation (optional)`
+- `mod-configuration`: `configuration (optional)`
+- `mod-feesfines` — fees-fines: `feesfines (optional)`
+- `mod-linked-data` — linked-data: `linked-data (optional)`
+- `mod-oa` — open-access: `oa (optional)`
+- `mod-organizations-storage` — organizations: `organizations-storage.organization-types (optional)`, `organizations-storage.organizations (optional)`
+- `mod-organizations` — organizations: `organizations.organizations (optional)`
+- `mod-agreements` — agreements: `erm (optional)`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-records (optional)`
+- `mod-users-bl` — users: `users-bl (optional)`
+- `mod-invoice-storage` — invoices: `voucher-storage.voucher-lines (optional)`, `voucher-storage.voucher-number (optional)`, `voucher-storage.vouchers (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-bulk-operations` — bulk-edit: `entity-types`, `fqm-query`
+- `mod-data-export` — data-export: `fqm-query`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail (project 14, suite 21, section 29149) was not reachable on 2026-11-24 (MCP bridge offline, no API credentials). Cases created/updated after 2026-11-07 were not read; case-based rules come from earlier builds and from C-ids in stripes-testing spec titles. Re-run the TestRail pass.

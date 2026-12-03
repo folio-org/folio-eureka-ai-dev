@@ -617,6 +617,29 @@ eHoldings leans **`Functional` (~62%)** with ~35% `Other`, median ~6 steps, `Use
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-kb-ebsco-java`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-kb-ebsco-java`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 12 feature files / 180 scenarios match this area. Endpoints referenced: 31 of 51.
+- **Endpoints with no Karate reference found (20):** `GET /eholdings/user-kb-credential`, `DELETE /eholdings/kb-credentials/{credentialsId}/users/{userId}`, `GET /eholdings/kb-credentials/{credentialsId}/custom-labels`, `GET /eholdings/packages/{packageId}/resources/costperuse/export`, `GET /eholdings/resources/{resourceId}/costperuse`, `GET /eholdings/titles/{titleId}/costperuse`, `GET /eholdings/packages/{packageId}/costperuse`, `GET /eholdings/packages/{packageId}/resources/costperuse`, `GET /eholdings/configuration`, `GET /eholdings/status`, `DELETE /eholdings/cache`, `POST /eholdings/loading/kb-credentials`, `POST /eholdings/loading/kb-credentials/{id}`, `GET /eholdings/loading/kb-credentials/{credentialsId}/status`, `GET /eholdings/custom-labels`, `GET /eholdings/kb-credentials/{credentialsId}/access-types/{accessTypeId}`, `GET /eholdings/currencies`, `GET /eholdings/uc-credentials/clientId`, `GET /eholdings/uc-credentials/clientSecret`, `GET /eholdings/kb-credentials/{id}/uc/key`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 110 spec files in the mapped folders (`cypress/e2e/eholdings`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-users` — users: `users`
+- `mod-settings`: `locale (optional)`
+
+**Called by (other modules that depend on this area):**
+- `mod-agreements` — agreements: `eholdings`
+- `mod-data-export-worker` — export-manager: `eholdings`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 > Strings or rules that could not be confirmed from two independent sources. Verify in env before relying on them in test cases.

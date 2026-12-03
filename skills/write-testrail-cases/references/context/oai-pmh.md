@@ -458,6 +458,27 @@ OAI-PMH: **`Other` ~84%** / Func ~16%, median ~8 steps, `User Journey` ~0%. This
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-oai-pmh`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-oai-pmh`, `edge-oai-pmh`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 69 feature files / 176 scenarios match this area. Endpoints referenced: 4 of 14.
+- **Endpoints with no Karate reference found (10):** `GET /oai-pmh/sets/{id}`, `POST /oai-pmh/sets`, `GET /oai/request-metadata`, `GET /oai/request-metadata/{requestId}/failed-to-save-instances`, `GET /oai/request-metadata/{requestId}/failed-instances`, `GET /oai/request-metadata/{requestId}/skipped-instances`, `GET /oai/request-metadata/{requestId}/suppressed-from-discovery-instances`, `GET /oai/request-metadata/{requestId}/logs`, `POST /oai-pmh/clean-up-instances`, `POST /oai-pmh/clean-up-error-logs`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 83 spec files in the mapped folders (`cypress/e2e/oai-pmh`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-inventory-storage` — inventory: `alternative-title-types`, `call-number-types`, `contributor-name-types`, `electronic-access-relationships`, `holdings-note-types`, `identifier-types`, `instance-formats`, `instance-storage` …
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-records`, `source-storage-source-records`
+- `mod-configuration`: `configuration`
+- `mod-users` — users: `user-tenants`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Exact save/run toast strings for current Umbrellaleaf and Trillium environments (settings toast is source-confirmed; "run" toasts belong to supporting apps).

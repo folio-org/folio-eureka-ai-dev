@@ -184,6 +184,35 @@ INN-Reach is not part of ECS setups; INN-Reach cases are marked "ECS unsupported
 - Settings save with only the settings-manage capability failed on Sunflower BF (MODINREACH-542, environment issue).
 - Mock-server environments cannot test contribution; do not click "Initiate contribution" there (wiki Setup INN-Reach API connection with mock-server).
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-inn-reach`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-inn-reach`, `edge-inn-reach`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 40 feature files / 223 scenarios match this area. Endpoints referenced: 20 of 50.
+- **Endpoints with no Karate reference found (30):** `GET /inn-reach/central-servers/{centralServerId}/material-type-mappings/{mappingId}`, `GET /inn-reach/central-servers/{centralServerId}/libraries/location-mappings`, `GET /inn-reach/central-servers/{centralServerId}/libraries/{libraryId}/locations/location-mappings`, `GET /inn-reach/central-servers/{centralServerId}/libraries/locations/location-mappings`, `GET /inn-reach/central-servers/{centralServerId}/d2r/*`, `GET /inn-reach/central-servers/{centralServerId}/contributions/current`, `GET /inn-reach/central-servers/{centralServerId}/contributions/history`, `POST /inn-reach/d2ir/getbibrecord/{bibId}/{centralCode}`, `POST /inn-reach/d2ir/circ/verifypatron`, `GET /inn-reach/central-servers/agencies`, `GET /inn-reach/central-servers/item-types`, `GET /inn-reach/central-servers/patron-types`, `POST /inn-reach/transactions/{id}/receive-item/{servicePointId}`, `POST /inn-reach/transactions/{id}/receive-unshipped-item/{servicePointId}/{itemBarcode}`, `POST /inn-reach/transactions/{itemBarcode}/check-out-item/{servicePointId}`, `POST /inn-reach/transactions/{id}/patronhold/check-out-item/{servicePointId}`, `POST /inn-reach/transactions/{id}/localhold/check-out-item/{servicePointId}`, `POST /inn-reach/transactions/{id}/patronhold/cancel`, `POST /inn-reach/transactions/{id}/patronhold/remove`, `POST /inn-reach/transactions/{id}/itemhold/cancel`, `POST /inn-reach/transactions/{id}/localhold/cancel`, `POST /inn-reach/transactions/{id}/itemhold/recall`, `POST /inn-reach/transactions/{id}/patronhold/return-item/{servicePointId}`, `POST /inn-reach/transactions/{id}/itemhold/finalcheckin/{servicePointId}`, `POST /inn-reach/transactions/{id}/itemhold/transfer-item/{itemId}` … (+5). A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 1 spec files in the mapped folders (`cypress/e2e/inn-reach-integration`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-login-keycloak` — eureka: `login`
+- `mod-inventory-storage` — inventory: `contributor-name-types`, `holdings-sources`, `holdings-storage`, `hrid-settings-storage`, `instance-iteration`, `instance-storage`, `instance-types`, `inventory-view` …
+- `mod-permissions`: `permissions`
+- `mod-users` — users: `users`
+- `mod-inventory` — inventory: `inventory`
+- `mod-patron-blocks` — check-out: `automated-patron-blocks`
+- `mod-patron` — users: `patron`
+- `mod-circulation` — check-in, check-out, circulation-settings, loans, requests: `circulation`, `circulation-settings`
+- `mod-configuration`: `configuration`
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-records`
+- `mod-feesfines` — fees-fines: `feesfines`
+- `mod-circulation-storage` — circulation-settings, loans, patron-notices, requests: `cancellation-reason-storage`, `request-preference-storage`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Capability set names for `ui-inn-reach.settings.view` / `.edit` are derived from the naming convention (UIINREACH-259), not seen in a case. C1395025 writes the app set as "Data - UI - Inn-Reach - Manage" while C844853/C1543961 use "data - UI-Inn-Reach App - manage" — verify on a Eureka env.

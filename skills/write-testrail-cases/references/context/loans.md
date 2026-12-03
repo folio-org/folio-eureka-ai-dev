@@ -301,6 +301,47 @@ Loans skews **`Other` (~85%, 59/69)** with only ~15% `Functional` — median ~6 
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-circulation`, `mod-circulation-storage`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-circulation`, `mod-circulation-storage`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 4 feature files / 84 scenarios match this area. Endpoints referenced: 5 of 16.
+- **Endpoints with no Karate reference found (11):** `POST /loan-anonymization/by-user/{userId}`, `POST /circulation/loans/{id}/change-due-date`, `POST /circulation/loans/{id}/declare-claimed-returned-item-as-missing`, `POST /circulation/loans/{id}/add-info`, `POST /circulation/renew-by-id`, `GET /loan-storage/loans`, `GET /loan-storage/loans/{id}`, `GET /loan-storage/loan-history`, `POST /loan-storage/loans/anonymize/{userId}`, `GET /loan-storage/anonymization-candidates`, `PUT /loan-anonymization-preference-storage/loan-anonymization-preferences`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 27 spec files in the mapped folders (`cypress/e2e/loans`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-inventory-storage` — inventory: `holdings-storage`, `identifier-types`, `instance-storage`, `item-storage`, `loan-types`, `location-units`, `locations`, `material-types` …
+- `mod-users` — users: `users`
+- `mod-calendar` — circulation-settings: `calendar`
+- `mod-notify` — patron-notices: `patron-notice`
+- `mod-feesfines` — fees-fines: `actual-cost-fee-fine`, `feesfines`
+- `mod-patron-blocks` — check-out: `automated-patron-blocks`
+- `mod-notes`: `notes`
+- `mod-settings`: `locale`, `settings`
+- `mod-template-engine` — patron-notices: `template-engine`
+- `mod-search` — inventory-browse: `search-inventory`
+
+**Called by (other modules that depend on this area):**
+- `mod-tlr` — requests: `allowed-service-points`, `cancellation-reason-storage`, `circulation`, `claim-item-returned`, `declare-item-lost`, `loan-policy-storage`
+- `mod-circulation-bff` — requests: `allowed-service-points`, `circulation`, `circulation-settings`, `claim-item-returned`, `declare-item-lost`, `loan-storage`
+- `mod-requests-mediated` — mediated-requests: `allowed-service-points`, `circulation`, `claim-item-returned`, `declare-item-lost`, `loan-policy-storage`, `loan-storage`
+- `mod-fqm-manager` — lists: `actual-cost-record-storage`, `cancellation-reason-storage`, `circulation`, `loan-policy-storage`, `loan-storage`, `request-storage`
+- `mod-patron` — users: `allowed-service-points`, `circulation`, `circulation-rules`, `circulation-settings-storage`, `request-policy-storage`
+- `mod-inn-reach` — inn-reach: `cancellation-reason-storage`, `circulation`, `circulation-settings`, `request-preference-storage`
+- `mod-dcb` — dcb: `cancellation-reason-storage`, `circulation`, `loan-policy-storage`, `request-storage`
+- `mod-users-bl` — users: `loan-storage`, `request-preference-storage`, `request-storage`
+- `mod-feesfines` — fees-fines: `actual-cost-record-storage`, `loan-policy-storage`, `loan-storage`
+- `mod-orders` — claiming, orders, receiving: `circulation`, `request-move`
+- `mod-consortia-keycloak` — consortium-manager: `cancellation-reason-storage`, `circulation-settings`
+- `mod-template-engine` — patron-notices: `patron-notice-policy-storage`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Declared-lost warning casing: C9192 asserts `Item is declared lost`; ssc `cddd.itemDeclaredLostWarning` = `Item is Declared lost`. Use the translation.

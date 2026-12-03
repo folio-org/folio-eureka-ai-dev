@@ -303,6 +303,30 @@ Inventory (ui-inventory en.json): `editInMarigold` "Edit resource in Marigold"; 
 
 ---
 
+<!-- context-deepen:coverage-and-deps:start -->
+## Karate-first Coverage Map
+
+> Built 2026-12-03. Endpoints: **Confirmed** from the ModuleDescriptors of `mod-linked-data`. Karate presence: **Inferred** — literal path search in `folio-integration-tests` (0b76177) projects `mod-linked-data`; a path built from variables can be missed. Cypress: `stripes-testing` (91d4675).
+
+- **Karate today:** 33 feature files / 97 scenarios match this area. Endpoints referenced: 23 of 25.
+- **Endpoints with no Karate reference found (2):** `POST /linked-data/import/url`, `GET /linked-data/profile/{profileId}/settings/{id}`. A business rule enforced only by these endpoints is a Karate candidate; check `karate-context.py coverage` before writing (the search above can miss variable paths).
+- **Cypress today:** 33 spec files in the mapped folders (`cypress/e2e/linked-data`).
+- **Split rule for this area:** a rule decided by the response or a follow-up GET of the endpoints above goes to Karate; screen rendering, exact UI texts, navigation and UI-only validation stay in Cypress/manual; the UI case must not re-assert values the Karate case already checks.
+
+## Cross-Area Dependencies (module interfaces)
+
+> **Confirmed** from `requires` / `optional` / `provides` of the ModuleDescriptors (58 backend modules scanned). A dependency means the area calls that interface at runtime: data or rules owned by the other area can change the outcome here.
+
+**This area calls:**
+- `mod-source-record-storage` — marc-bib-quickmarc, marc-holdings: `source-storage-records`
+- `mod-search` — inventory-browse: `search-authorities`, `search-inventory`
+- `mod-settings`: `base-url`, `settings`
+- `mod-entities-links` — marc-authority: `authority-source-files`
+
+**Called by (other modules that depend on this area):**
+- `mod-fqm-manager` — lists: `linked-data`
+<!-- context-deepen:coverage-and-deps:end -->
+
 ## Known Gaps / Items to Verify
 
 - [ ] Current release naming: UILD/MODLD Jira versions are labelled by number only (2.0.5 = "Trillium R1 2025 SP#1" in UILD, 2.0.4 in MODLD) — "2025" in that description looks like a typo for 2026; ui-linked-data package.json still says 2.0.4 while Jira UILD 2.0.5 is released (2026-08-29). Release label "Umbrellaleaf R2 2026" for master is inferred from MODLD NEWS v3.0.0 in progress and MODLD-1057 ("Umbrellaleaf - Authorities creation and editing").
