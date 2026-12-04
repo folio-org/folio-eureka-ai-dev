@@ -583,8 +583,8 @@ Data Export: **`Other` ~93%**, median ~6 steps, `User Journey` ~0%. Cases run an
 
 ## Known Gaps / Items to Verify
 
-- [ ] **TestRail not queried on 2026-11-24 (bridge disconnected)** — case IDs added in this refresh (C1003543, C1030053, C1030056, C1030057, C1045406–C1045408, C1045995, C1046001–C1046005, C1046010, C1273176, C831974, C805755, C958465, C958466 …) come from stripes-testing spec titles; their TestRail steps were not read.
-- [ ] **"Data Export: Consortia" section (id 27637, 56 cases) — 55 of 56 still unread in TestRail**; ECS behaviour above is from Jira + Cypress titles/specs.
+- [x] **TestRail not queried on 2026-11-24 (bridge disconnected)** — case IDs added in this refresh (C1003543, C1030053, C1030056, C1030057, C1045406–C1045408, C1045995, C1046001–C1046005, C1046010, C1273176, C831974, C805755, C958465, C958466 …) come from stripes-testing spec titles; their TestRail steps were not read. — **Resolved 2026-12-04:** all cases in this area's sections (incl. this one) were read in full; new texts and capability sets are in "TestRail full read (2026-12-04)". Rules in those cases that are not listed there were not re-derived.
+- [x] **"Data Export: Consortia" section (id 27637, 56 cases) — 55 of 56 still unread in TestRail**; ECS behaviour above is from Jira + Cypress titles/specs. — **Resolved 2026-12-04:** all cases in this area's sections (incl. this one) were read in full; new texts and capability sets are in "TestRail full read (2026-12-04)". Rules in those cases that are not listed there were not re-derived.
 - [ ] C350518 (old context) says holdings export uses on-the-fly MFHD "regardless of the Holdings record's underlying source"; MDEXP-816 QA comment and Cypress C446037 say MARC holdings export their SRS MFHD. Treat MARC-source holdings as SRS export until C350518 is re-read.
 - [ ] Linked Data export with not-found / non-LD UUIDs: MDEXP-885 says status "Partial success" (no such UI status in en.json); MDEXP-921 says "Completed with errors or fails" with Failed counts — assert the en.json statuses and verify in env.
 - [ ] Holdings / authority file restrictions: ErrorCode.java still has "Only csv format is supported for holdings export" / "… for authority export" and "For exporting holding records only the default holding job profile is supported", but MDEXP-836 enables authority CQL and Cypress C423570–C423586 export holdings with custom profiles. Verify which restrictions are still enforced.
@@ -611,3 +611,57 @@ Data Export: **`Other` ~93%**, median ~6 steps, `User Journey` ~0%. Cases run an
 - After Trillium: download-record no longer returns a stale cached file (MDEXP-936); ECS retries for big exports (MDEXP-935, 5.4.8); export-deleted timeout fix from member tenant (MDEXP-919, 5.4.4); error-log de-duplication (MDEXP-924).
 - Corrected: rule 1 (used job profile is deletable if unlocked), rule 2 (referenced unlocked mapping profile is editable), rule 4 (Linked Data output), rule 8 (record type only for custom profiles), rule 25 (`deleted` flag), default instance mapping profile name (`Default instance mapping profile`), quick-export / export file names.
 - TestRail — cases created since 2026-06-16 (from 2026-11-07 delta): C1504482 Load testing - Export 10.000 deleted Authority records — refs MDEXP-680, MDEXP-687, MDEXP-723, UIDEXP-387, UIDEXP-413.
+
+## TestRail full read (2026-12-04)
+> Source: all 266 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (13)
+| Text (as written in cases) | Cases |
+|---|---|
+| 1 transformation has been successfully added | 3 (C15819, C345342, C543742) |
+| The field mapping profile name has been successfully created | 3 (C10984, C15819, C1046001) |
+| This record has successfully saved and is in process. Changes may not appear immediately | 3 (C446023, C446037, C446040) |
+| Please enter a value | 2 (C10953, C468217) |
+| The mapping profile name of the profile will be deleted | 2 (C15828, C1046010) |
+| 2 transformations have been successfully added | 1 (C543742) |
+| MARC authority record <<1XX value>> has been deleted | 1 (C353209) |
+| Mapping profile field mapping profile name has been successfully deleted | 1 (C410768) |
+| Slice size is not a number: 2.5 | 1 (C432315) |
+| Slice size is not a number: text | 1 (C432315) |
+| Slice size value cannot be less than 1: 0 | 1 (C432315) |
+| The field mapping profile Edited field mapping profile name has been successfully saved | 1 (C410768) |
+| The field mapping profile Field mapping profile name has been successfully created | 1 (C410768) |
+
+### Capability sets used in case preconditions (21, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Marc-Authorities Authority-Record - view` | 34 (C350971, C350972, C350973, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Editor - view` | 17 (C405556, C405557, C407645, …) |
+| `Data - UI-Data-Import - manage` | 11 (C369080, C407646, C407647, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Editor - manage` | 8 (C369080, C410766, C410769, …) |
+| `Data - UI-Inventory Instance - view` | 6 (C468204, C468210, C468211, …) |
+| `Data - UI-Consortia-Settings Consortium-Manager - view` | 5 (C411286, C413344, C468248, …) |
+| `Procedural - Consortia Inventory Local Sharing-Instances - execute` | 5 (C407645, C407646, C407648, …) |
+| `Data - UI-Marc-Authorities Authority-Record - create` | 4 (C423563, C436898, C436899, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Authorities-Editor - create` | 4 (C423563, C436898, C436899, …) |
+| `Data - Data-Export Download-Record Item - view` | 3 (C895649, C895650, C958466) |
+| `Data - UI-Inventory Holdings - create` | 3 (C405557, C407650, C407651) |
+| `Data - UI-Quick-Marc Quick-Marc-Holdings-Editor - create` | 3 (C405557, C407650, C407651) |
+| `Data - UI-Users - view` | 3 (C350717, C446043, C1273176) |
+| `Data - UI-Inventory Instance Staff-Suppressed-Records - view` | 2 (C543847, C958465) |
+| `Data - UI-Users - edit` | 2 (C350717, C1273176) |
+| `Data - UI-Inventory Instance - create` | 1 (C468204) |
+| `Data - UI-Marc-Authorities Authority-Record - delete` | 1 (C523614) |
+| `Data - UI-Quick-Marc Quick-Marc-Authorities-Editor - manage` | 1 (C446040) |
+| `Data - UI-Quick-Marc Quick-Marc-Holdings-Editor - manage` | 1 (C446037) |
+| `Procedural - UI-Inventory Instance Set-Records-For-Deletion - execute` | 1 (C494361) |
+| `Settings - UI-Data-Export App Enabled - view` | 1 (C523614) |
+
+### Capability names in cases that Eureka does not generate (1) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Settings - UI-Data-Export App Enabled -view data - UI-Marc-Authorities Authority-Record - delete` | C523611 |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 266 cases (steps + expected results); added 13 UI messages, 21 verified capability sets, 1 invalid capability names found in cases.

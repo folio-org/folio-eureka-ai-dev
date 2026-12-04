@@ -675,7 +675,35 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ---
 
+## TestRail full read (2026-12-04)
+> Source: all 66 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (1)
+| Text (as written in cases) | Cases |
+|---|---|
+| Error 404: Not Found | 1 (C1347207) |
+
+### Capability sets used in case preconditions (9, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Agreements Agreements - edit` | 4 (C760, C357008, C1347108, …) |
+| `Data - UI-Eholdings App - view` | 4 (C1030063, C1347108, C1347109, …) |
+| `Settings - Module Eholdings Enabled - view` | 4 (C357008, C359002, C418592, …) |
+| `Data - Locale Item - edit` | 1 (C1030063) |
+| `Data - Locale Item - view` | 1 (C1030063) |
+| `Data - UI-Agreements GeneralSettings - manage` | 1 (C760) |
+| `Data - UI-Agreements GeneralSettings - view` | 1 (C760) |
+| `Data - UI-Notes Item - view` | 1 (C357008) |
+| `Procedural - UI-Notes Item Assign-Unassign - execute` | 1 (C357008) |
+
+### Capability names in cases that Eureka does not generate (1) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - UI-Plugin-Find-Agreement - view` | C357008 |
+
+
 ## Change log (merged into the sections above on 2026-11-07)
+- 2026-12-04: TestRail full read of 66 cases (steps + expected results); added 1 UI messages, 9 verified capability sets, 1 invalid capability names found in cases.
 
 Jira Done since 2026-06-16 (UIEH, MODKBEKBJ; first 50):
 

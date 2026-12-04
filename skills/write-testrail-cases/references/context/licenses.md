@@ -434,3 +434,24 @@ License is the project's **most `Other`-pure area (~98%)**, median ~7 steps, `Us
 - Connected tasks/jobs 4th pane on license view (ERM-4156, in progress) → Record Hierarchy, Known Gaps.
 - Kafka domain events for licenses and amendments (ERM-4124, ERM-4125, ERM-4127) → API surface.
 - TestRail case created since build: C1385636 (refs ERM-4101).
+
+## TestRail full read (2026-12-04)
+> Source: all 95 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (1)
+| Text (as written in cases) | Cases |
+|---|---|
+| This Label cannot be deleted, as it is in use by one or more records | 4 (C9260, C343253, C464328, …) |
+
+### Capability sets used in case preconditions (5, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Agreements Agreements - edit` | 1 (C170381) |
+| `Data - UI-Licenses AppSettings - manage` | 1 (C1346392) |
+| `Data - UI-Notes Item - view` | 1 (C170381) |
+| `Data - UI-Organizations Creds - view` | 1 (C170381) |
+| `Procedural - Licenses Admin Action - execute` | 1 (C1346392) |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 95 cases (steps + expected results); added 1 UI messages, 5 verified capability sets, 0 invalid capability names found in cases.

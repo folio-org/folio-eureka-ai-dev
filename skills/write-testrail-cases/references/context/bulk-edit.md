@@ -632,3 +632,78 @@ Logs file links by flow (en.json `logs.actions.*`): identifier flow — `File th
 - C1395082 Verify uploading file with a large  Items barcodes (10.000) — refs UIBULKED-144,MODEXPW-198,UIBULKED-162,MODEXPW-197,MODEXPW-238,MODBULKOPS-36,UIBULKED-319,MODEXPS-167,STCOR-754
 - C1395080 ECS \| Verify bulk edit for large number of Items records (100.000) in Member tenant — refs MODBULKOPS-276,MODBULKOPS-460,UIBULKED-597
 - C1395079 ECS \| Verify bulk edit for large number of Holding records (100.000)  in Member tenant — refs MODBULKOPS-276
+
+## TestRail full read (2026-12-04)
+> Source: all 742 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (39)
+| Text (as written in cases) | Cases |
+|---|---|
+| Reason for error | 39 (C347883, C350928, C353232, …) |
+| We encountered an internal error. Please try again. (Service: S3) | 18 (C380597, C380598, C380599, …) |
+| The holdings - HRID has been successfully saved | 4 (C367975, C367977, C368479, …) |
+| Warning: Item is marked suppressed from discovery | 4 (C380641, C402321, C402323, …) |
+| No results found. Please check your filters | 2 (C368015, C368017) |
+| Note type not found by id= | 2 (C368479, C368480) |
+| Please enter a start date | 2 (C368017, C368035) |
+| Please enter an end date | 2 (C368017, C368035) |
+| The item - HRID has been successfully saved | 2 (C368480, C378102) |
+| This barcode has already been taken | 2 (C347884, C388567) |
+| Warning: Holdings is marked suppressed from discovery | 2 (C402323, C466271) |
+| Warning: Instance is marked staff suppress | 2 (C423979, C423988) |
+| Address for accessing the journal using authorization number and password through OCLC FirstSearch Electronic Collections Online. Subscription to online journal required for access to abstracts and full text | 1 (C663269) |
+| Bulk edit of 00x fields is not supported | 1 (C478255) |
+| DUPLICATE OF BIBLIOGRAPHIC RECORD SHOULD BE DELETED | 1 (C831963) |
+| Electronic access relationship not found by id=<id> | 1 (C367977) |
+| Failed to parse Date from value <> in users.personal.dateOfBirth | 1 (C446100) |
+| File uploading failed : Cannot upload a file. Reason: file is empty | 1 (C350905) |
+| For not updated MARC Instances warning with the reason | 1 (C651595) |
+| Invalid boolean value: | 1 (C388567) |
+| NOTE: display of special characters in the files is out of scope The changes made in process of bulk edit have been applied to Holdings: | 1 (C422058) |
+| Note of local Holdings note type started from lower case is NOT edited (e.g | 1 (C478258) |
+| Note of shared Holdings note type started from lower case is NOT edited (e.g | 1 (C478258) |
+| Record identifier ( populated with Instance HRIDs ) Reason for error: | 1 (C423990) |
+| Record identifier - populated with User identifier Reason for error: | 1 (C359586) |
+| Some electronic access properties have been removed | 1 (C423501) |
+| The URL relationship term <Name> was successfully deleted | 1 (C367977) |
+| The changes made during the bulk edit were applied to the Instances and associated Holdings, Items: Instances without Holdings: Instances are not marked | 1 (C435891) |
+| The changes made in process of bulk edit have been applied to FOLIO Instance - | 1 (C466300) |
+| The changes made in process of bulk edit have been applied to Holdings - note types changed within the group with | 1 (C422004) |
+| The changes made in process of bulk edit have been applied to Holdings and their associated Items: Holdings are NOT suppressed from discovery Items are NOT suppressed from discovery | 1 (C566164) |
+| The changes made in process of bulk edit have been applied to Holdings: Administrative note started from upper case is edited with new text starting with lower case (e.g | 1 (C478258) |
+| The changes made in process of bulk edit have been applied to Items: Administrative note started from lower case is edited with partially replaced text (e.g | 1 (C478262) |
+| The changes made in process of bulk edit have been applied: Instances are NOT suppressed from discovery Holdings are NOT suppressed from discovery Items are NOT suppressed from discovery | 1 (C566120) |
+| The detailed view of Instance opened on third pane There is NO Warning message that Instance is marked | 1 (C423990) |
+| The option to start bulk edit is NOT available | 1 (C423646) |
+| User <username> deleted successfully | 1 (C378102) |
+| Warning: Instance is marked staff suppressed | 1 (C434136) |
+| Warning: Items is marked suppressed from discovery | 1 (C466282) |
+
+### Capability sets used in case preconditions (15, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Quick-Marc Quick-Marc-Editor - manage` | 21 (C506676, C543770, C543818, …) |
+| `Data - UI-Users - view` | 16 (C347881, C350670, C376990, …) |
+| `Data - UI-Inventory - manage` | 10 (C357533, C380579, C380600, …) |
+| `Data - UI-Inventory Item - edit` | 6 (C350670, C478262, C523626, …) |
+| `Data - UI-Inventory Holdings - edit` | 5 (C446116, C523626, C553004, …) |
+| `Data - UI-Bulk-Edit In App - edit` | 4 (C478262, C553004, C566149, …) |
+| `Data - UI-Inventory Item - delete` | 3 (C436748, C436913, C446118) |
+| `Data - UI-Users - create` | 3 (C399076, C436767, C1385653) |
+| `Data - UI-Users Roles - manage` | 3 (C376990, C376992, C413364) |
+| `Settings - UI-Authorization-Roles Settings - edit` | 3 (C376990, C376992, C413364) |
+| `Settings - UI-Authorization-Roles Users Settings - manage` | 3 (C376990, C376992, C413364) |
+| `Data - UI-Inventory Instance - view` | 2 (C411510, C423646) |
+| `Data - UI-Bulk-Edit In App - view` | 1 (C543875) |
+| `Data - UI-Inventory Holdings - delete` | 1 (C376992) |
+| `Settings - Module Lists Refresh - view` | 1 (C399076) |
+
+### Capability names in cases that Eureka does not generate (2) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - UI-Bulk-Edit - view` | C543875 |
+| `Data - UI-Inventory Item -edit Capability Sets data - UI-Bulk-Edit In App - edit` | C478262, C553004, C566167 |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 742 cases (steps + expected results); added 39 UI messages, 15 verified capability sets, 2 invalid capability names found in cases.

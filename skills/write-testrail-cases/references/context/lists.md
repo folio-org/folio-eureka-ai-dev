@@ -478,7 +478,7 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ## Known Gaps / Items to Verify
 
-- [ ] TestRail (project 14, suite 21, section 29149) was not reachable on 2026-11-24 (MCP bridge offline, no API credentials). Cases created/updated after 2026-11-07 were not read; case-based rules come from earlier builds and from C-ids in stripes-testing spec titles. Re-run the TestRail pass.
+- [x] TestRail (project 14, suite 21, section 29149) was not reachable on 2026-11-24 (MCP bridge offline, no API credentials). Cases created/updated after 2026-11-07 were not read; case-based rules come from earlier builds and from C-ids in stripes-testing spec titles. Re-run the TestRail pass. — **Resolved 2026-12-04:** all cases in this area's sections (incl. this one) were read in full; new texts and capability sets are in "TestRail full read (2026-12-04)". Rules in those cases that are not listed there were not re-derived.
 - [ ] Detail page after ET permission removal: C476851 (older) expects the generic `You don't have permission to view this app/record`; current code has [en.json `error-component.read-entity.type.restricted`] `You do not have permission to view this list` (UILISTS-128). Verify which appears.
 - [ ] Export headers and ID columns: C451513 allows snake_case headers (`loans.status_name`) and unselected ID columns; Trillium notes (Confluence 2073591809) and MODLISTS-232 say headers use UI labels and ID columns appear only when selected. Update C451513 or verify in env.
 - [ ] `User — Address`: MODFQMMGR-1043 (Trillium) made it queryable; C451499 and docs.folio.org (`Lists/_index.md`, Users table: "NO") still say not queryable.
@@ -492,7 +492,49 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ---
 
+## TestRail full read (2026-12-04)
+> Source: all 470 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (10)
+| Text (as written in cases) | Cases |
+|---|---|
+| Duplicate List: Duplicate.Test | 2 (C423601, C423603) |
+| Duplicate List: Missing items | 1 (C442830) |
+| Entity type <ET UUID> is not a custom entity type | 1 (C825348) |
+| Entity types must have at least one source defined | 1 (C825336) |
+| Failed to read request | 1 (C825344) |
+| L277 Duplicate of User B list | 1 (C1559263) |
+| L277 Duplicate of system list | 1 (C1559263) |
+| List - Duplicate - copy saved | 1 (C423606) |
+| List <Listname> deleted . Displays error toast message | 1 (C411765) |
+| This record has successfully saved and is in process. Changes may not appear immediately | 1 (C869998) |
+
+### Capability sets used in case preconditions (14, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Marc-Authorities Authority-Record - view` | 35 (C476848, C1292059, C1292061, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Authorities-Editor - manage` | 23 (C1292061, C1322593, C1322594, …) |
+| `Data - UI-Marc-Authorities Authority-Record - edit` | 16 (C1292061, C1322593, C1322594, …) |
+| `Data - UI-Organizations - view` | 7 (C736712, C736714, C736721, …) |
+| `Data - UI-Finance Fund-Budget - view` | 6 (C736712, C736714, C736721, …) |
+| `Data - UI-Inventory Instance - view` | 6 (C736712, C736714, C736721, …) |
+| `Data - UI-Invoice Invoice - view` | 6 (C736712, C736714, C736721, …) |
+| `Data - UI-Orders Orders - view` | 6 (C736712, C736714, C736721, …) |
+| `Data - UI-Data-Import - manage` | 4 (C1322596, C1322597, C1322599, …) |
+| `Data - UI-Marc-Authorities Authority-Record - create` | 4 (C1322596, C1322597, C1322599, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Authorities-Editor - create` | 4 (C1322596, C1322597, C1322599, …) |
+| `Data - UI-Agreements Agreements - view` | 3 (C1348599, C1373047, C1404906) |
+| `Data - UI-Marc-Authorities Authority-Record - delete` | 3 (C1292061, C1322594, C1322595) |
+| `Data - UI-Receiving - view` | 1 (C1404906) |
+
+### Capability names in cases that Eureka does not generate (1) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Settings - MARC authority - manage` | C1322608 |
+
+
 ## Change log
+- 2026-12-04: TestRail full read of 470 cases (steps + expected results); added 10 UI messages, 14 verified capability sets, 1 invalid capability names found in cases.
 
 - 2026-11-24 full refresh: re-verified all UI strings against en.json (corrected the refresh-complete toast — `Refresh complete` is bold); added API surface, error codes, export/refresh/cancel and private-list errors, ECS cross-tenant rules, custom ET rules, search/filter/sort rules, Karate/Cypress coverage; corrected capability-set table (Delete = `Module Lists - Delete`, View = `Module Lists Enabled - View`); widened value-retention rule per UIPQB-250; moved export header/ID-column and User Address conflicts to Known Gaps. Rules 17 -> 44.
 - 2026-11-07 delta (merged): UILISTS-252/253/254/263/279/280/281/277; UIPQB-278/287/277, MODFQMMGR-1141/1143/1188/1190/1191/1211; MODFQMMGR-1133/1134, MODLISTS-248, MODFQMMGR-1113/1231; UIPQB-295/297/298/299, MODFQMMGR-1208/1215, MODLISTS-276, MODFQMMGR-1150. Reference cases created 2026-06-17…2026-11-07 include C1599856–C1599869 (MARC LDR/control fields), C1574533, C1574527, C1559243/C1559244, C1538701/C1538703, C1505019/C1504486 (localization), C1464107, C1434636–C1434657 (search & filter), C1415950/C1415952 (ECS member ETs), C1405043–C1405046 (linked bib counts).

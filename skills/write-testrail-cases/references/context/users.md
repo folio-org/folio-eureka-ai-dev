@@ -782,3 +782,68 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - C1415771 Prevent the user's page from crashing when a request for custom fields/title fails — refs STSMACOM-929
 - C1405042 User with Loans-Renew capability set can view ECS patron loans and renew them — refs UIU-1140
 - C1385309 "Save" button status is correctly managed when editing "Patron id(s) for checkout scanning" section — refs UICIRC-1316,UICIRC-1331
+
+## TestRail full read (2026-12-04)
+> Source: all 287 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (25)
+| Text (as written in cases) | Cases |
+|---|---|
+| Please fill out this field | 5 (C418647, C476759, C1464153, …) |
+| An email has been sent to your email address | 1 (C405924) |
+| FOLIO requires cookies, sessionStorage, and localStorage. Please enable these features and try again | 1 (C440097) |
+| Must be at least 8 characters long | 1 (C350954) |
+| Must contain at least one special character Must be at least 8 characters long Must contain both upper and lower case letters | 1 (C350954) |
+| Must contain at least one special character Must contain at least one numeric character Must be at least 8 characters long Must contain both upper and lower case letters | 1 (C350954) |
+| No matching custom fields have been configured | 1 (C1045992) |
+| No results found for | 1 (C584492) |
+| Please log out of your current FOLIO session to set password. Once logged out please try to set your password with this link again | 1 (C350950) |
+| Please make a selection | 1 (C1259770) |
+| Pre-registration record could not be merged. Patron group | 1 (C812997) |
+| The Patron group <patron group name> was successfully created | 1 (C514932) |
+| The Patron group <patron group name> was successfully deleted | 1 (C514946) |
+| The Patron group <patron group name> was successfully updated | 1 (C514937) |
+| The password length must be minimum 8 symbols | 1 (C350954) |
+| Unable to retrieve section title due to a module error. Please try again. If problem persists please contact your system administrator | 1 (C1415771) |
+| User account is not active | 1 (C523629) |
+| User does not exist | 1 (C523629) |
+| User does not have permission to access | 1 (C584514) |
+| User with this barcode does not exist | 1 (C1030052) |
+| User with this customFields.name does not exist | 1 (C1030052) |
+| User with this externalSystemId does not exist | 1 (C1030052) |
+| User with this id does not exist | 1 (C1030052) |
+| Users settings - Comment required - FOLIO | 1 (C476854) |
+| We are sorry... Cookie not found. Please make sure cookies are enabled in your browser | 1 (C440097) |
+
+### Capability sets used in case preconditions (25, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Checkout - manage` | 13 (C434, C437, C345421, …) |
+| `Data - UI-Users Patron-Pre-Registrations - view` | 8 (C584494, C584516, C584549, …) |
+| `Procedural - UI-Users Patron-Pre-Registrations - execute` | 7 (C584494, C584516, C584549, …) |
+| `Settings - UI-Users Settings Usergroups - manage` | 5 (C514932, C514937, C514946, …) |
+| `Settings - UI-Circulation Settings Other-Settings - manage` | 4 (C1030052, C1045992, C1259770, …) |
+| `Data - UI-Requests - manage` | 3 (C350535, C523597, C543807) |
+| `Data - UI-Requests - create` | 2 (C895636, C1282811) |
+| `Data - UI-Tags - view` | 2 (C844850, C1528162) |
+| `Data - UI-Checkin - manage` | 1 (C437) |
+| `Data - UI-Consortia-Settings Consortia Affiliations - edit` | 1 (C1009045) |
+| `Data - UI-Orders Orders - create` | 1 (C356798) |
+| `Data - UI-Orders Orders - edit` | 1 (C552526) |
+| `Data - UI-Reading-Room - manage` | 1 (C1051453) |
+| `Data - UI-Receiving - edit` | 1 (C552526) |
+| `Data - UI-Requests - view` | 1 (C1250455) |
+| `Data - UI-Users Feesfines - view` | 1 (C812849) |
+| `Procedural - UI-Checkout Circulation - execute` | 1 (C1045992) |
+| `Settings - UI-Acquisition-Units Settings - manage` | 1 (C552526) |
+| `Settings - UI-Authorization-Roles Settings - create` | 1 (C1282807) |
+| `Settings - UI-Authorization-Roles Users Settings - manage` | 1 (C1282807) |
+| `Settings - UI-Tenant-Settings Settings Locale - manage` | 1 (C770460) |
+| `Settings - UI-Users Settings - view` | 1 (C476854) |
+| `Settings - UI-Users Settings Departments - manage` | 1 (C15860) |
+| `Settings - UI-Users Settings General - view` | 1 (C411871) |
+| `Settings - UI-Users Settings Patron-Blocks - view` | 1 (C411868) |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 287 cases (steps + expected results); added 25 UI messages, 25 verified capability sets, 0 invalid capability names found in cases.

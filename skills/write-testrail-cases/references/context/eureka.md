@@ -722,3 +722,64 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - C1453689 Session timeout counter shows actual remaining time after switching affiliation from Member tenant — refs STCOR-1087,STCOR-946
 - C1453685 Session timeout counter shows actual remaining time after refreshing the page — refs STCOR-1087
 - C1453684 Session timeout counter shows actual remaining time after switching affiliation from Central tenant — refs STCOR-1087
+
+## TestRail full read (2026-12-04)
+> Source: all 269 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (11)
+| Text (as written in cases) | Cases |
+|---|---|
+| You've successfully changed your password | 4 (C1574453, C1602578, C1602579, …) |
+| Authorization policy has been saved | 3 (C543762, C543765, C543767) |
+| Holdings record not found | 2 (C1292039, C1621345) |
+| Access is not authorized | 1 (C423683) |
+| Authorization role has been deleted | 1 (C543755) |
+| Could not resolve attribute '<attribute from filter>' of 'org.folio.scheduler.domain.entity.TimerDescriptorEntity' | 1 (C1415769) |
+| FAILED: [RequestValidationException] Invalid applications provided for upgrade, parameters: [{key: appName-0.1.1, value: Application version is same or lower than entitled }] Response with | 1 (C957376) |
+| Please fill this in to continue | 1 (C1464157) |
+| Record last updated: populated with date and time when user was unassigned | 1 (C502981) |
+| Role could not be saved. Description cannot be longer than 255 characters | 1 (C1621353) |
+| User was Not Found with: id = <artificial UUID from header> | 1 (C1538664) |
+
+### Capability sets used in case preconditions (24, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Consortia-Settings Consortium-Manager - edit` | 33 (C523593, C523596, C523603, …) |
+| `Settings - UI-Authorization-Roles Settings - edit` | 27 (C424001, C430262, C523593, …) |
+| `Settings - UI-Authorization-Roles Settings - create` | 15 (C423998, C523593, C523665, …) |
+| `Data - UI-Users - edit` | 11 (C434077, C584520, C627394, …) |
+| `Settings - UI-Authorization-Roles Settings - delete` | 8 (C446119, C446120, C523665, …) |
+| `Settings - UI-Authorization-Roles Users Settings - view` | 7 (C446119, C446120, C502981, …) |
+| `Data - UI-Finance Allocations - create` | 6 (C552363, C552443, C552448, …) |
+| `Data - UI-Finance Fiscal-Year - view` | 6 (C552363, C552443, C552448, …) |
+| `Data - UI-Finance Fund-Budget - view` | 6 (C523609, C552363, C552443, …) |
+| `Data - UI-Finance Transfers - create` | 6 (C552363, C552443, C552448, …) |
+| `Data - UI-Users Roles - view` | 6 (C464315, C514892, C514899, …) |
+| `Data - Consortia Sharing-Roles-All Item - delete` | 4 (C523606, C543755, C663331, …) |
+| `Data - UI-Consortia-Settings Consortia Affiliations - edit` | 4 (C1347148, C1347149, C1347150, …) |
+| `Data - UI-Inventory - manage` | 3 (C451519, C1292039, C1621345) |
+| `Data - UI-Users - create` | 3 (C627399, C1602578, C1602579) |
+| `Data - UI-Checkout - manage` | 2 (C589233, C1322895) |
+| `Data - UI-Orders Orders - view` | 2 (C1292039, C1538705) |
+| `Data - UI-Checkin - manage` | 1 (C451519) |
+| `Data - UI-Courses - view` | 1 (C451519) |
+| `Data - UI-Inventory Instance - view` | 1 (C1538705) |
+| `Data - UI-Marc-Authorities Authority-Record - view` | 1 (C451519) |
+| `Data - Users-Keycloak Auth-Users Item - create` | 1 (C584520) |
+| `Data - Users-Keycloak Auth-Users Item - view` | 1 (C584520) |
+| `Settings - UI-Users Settings Addresstypes - manage` | 1 (C722382) |
+
+### Capability names in cases that Eureka does not generate (7) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - Consortia Sharing - Authorization policies - view` | C503218 |
+| `Data - Scheduler - manage` | C1415769 |
+| `Data - Servint Dashboard - view` | C1322895 |
+| `Data - UI-Finance Acq Unit Assignment - manage` | C552363, C552443, C552448, C552452, C552456 |
+| `Procedural - UI-Finance Acq Unit Assignment - execute` | C552363, C552443, C552448, C552452, C552456 |
+| `Settings - UI-Authorization-Roles Settings Admin -view settings - UI-Authorization-Roles Users Settings - manage` | C850011 |
+| `Settings - UI-Myprofile Settings Change-Password - view` | C1574512 |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 269 cases (steps + expected results); added 11 UI messages, 24 verified capability sets, 7 invalid capability names found in cases.

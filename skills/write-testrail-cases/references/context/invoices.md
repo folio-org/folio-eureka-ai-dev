@@ -810,5 +810,90 @@ Invoices is strongly **`Functional` (~95%)**, median ~8 steps, `User Journey` ~1
 ### TestRail — cases created since 2026-06-18
 - None new; many existing cases were updated on 2026-08..2026-09 (e.g. C1231686, C1241224, C1009057, C1332438, C1332520).
 
+## TestRail full read (2026-12-04)
+> Source: all 264 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (39)
+| Text (as written in cases) | Cases |
+|---|---|
+| Vouchers have been successfully downloaded | 10 (C353217, C396358, C396367, …) |
+| Encumbrance was unreleased | 7 (C1028980, C1028981, C1045390, …) |
+| Active budget not found by fund id and fiscal year id | 5 (C353566, C396376, C422007, …) |
+| Fiscal year has been saved | 4 (C388538, C388645, C396360, …) |
+| Setting was successfully updated | 3 (C10941, C353608, C703334) |
+| Settings successfully updated | 3 (C740212, C852071, C1322894) |
+| Vouchers for batch voucher export were not found | 3 (C396387, C396388, C396389) |
+| Credentials for FTP upload were not found | 2 (C397317, C442851) |
+| Invoice was successfully created | 2 (C350949, C353596) |
+| Budget has been saved | 1 (C357553) |
+| Cannot delete batch group | 1 (C367942) |
+| Encumbrance restriction does not allow this operation | 1 (C1231686) |
+| Error toast message | 1 (C1231686) |
+| Expenditure restriction does not allow this operation | 1 (C1241224) |
+| Invalid upload URI | 1 (C10939) |
+| Invoice export has started successfully | 1 (C773245) |
+| Invoice has been successfully approved | 1 (C350631) |
+| Invoice has been successfully created | 1 (C350632) |
+| Invoice has been successfully paid | 1 (C350631) |
+| Invoice was successfully approved | 1 (C353596) |
+| Invoice was successfully paid | 1 (C353596) |
+| Linked document is NOT duplicated, new invoice has NO linked document Voucher is NOT duplicated | 1 (C514955) |
+| No results found for invoice number. Please check your spelling and filters | 1 (C356846) |
+| No results found. Please check your filters | 1 (C388539) |
+| Order line has been saved | 1 (C353596) |
+| Order was closed | 1 (C844259) |
+| PO Line was successfully saved | 1 (C353596) |
+| Purchase Order was successfully saved | 1 (C353596) |
+| Settings was successfully updated | 1 (C740212) |
+| Successfully copied Invoice number to clipboard | 1 (C353944) |
+| The Order was successfully opened | 1 (C353596) |
+| The Purchase order - <number> has been successfully unopened | 1 (C397330) |
+| The Purchase order was successfully approved | 1 (C353596) |
+| The butch group <name> will be deleted | 1 (C367942) |
+| The invoice has been saved | 1 (C1292041) |
+| The purchase order line number was successfully updated | 1 (C895660) |
+| The purchase order line was successfully updated | 1 (C357553) |
+| This batch group cannot be deleted, as it is in use by one or more records | 1 (C367942) |
+| Voucher is NOT duplicated Approval data is set to blank Approved by is set to blank | 1 (C514960) |
+
+### Capability sets used in case preconditions (22, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Procedural - UI-Finance encumbrance unrelease - execute` | 13 (C825437, C829881, C844253, …) |
+| `Data - UI-Orders Orders - edit` | 8 (C350631, C353596, C357553, …) |
+| `Data - UI-Organizations - edit` | 3 (C388554, C388558, C388559) |
+| `Settings - UI-Finance Settings - manage` | 3 (C740212, C852071, C1322894) |
+| `Settings - UI-Finance Settings Exchange Rate Source - manage` | 3 (C740212, C852071, C1322894) |
+| `Procedural - UI-Orders Order Approve - execute` | 2 (C350631, C353596) |
+| `Procedural - UI-Orders Order Reopen - execute` | 2 (C829881, C844259) |
+| `Settings - Acquisition Units Settings User Assignment - manage` | 2 (C451627, C451630) |
+| `Data - UI-Data-Import - manage` | 1 (C358141) |
+| `Data - UI-Finance Fund-Budget - create` | 1 (C347897) |
+| `Data - UI-Finance Fund-Budget - edit` | 1 (C357553) |
+| `Data - UI-Finance Ledger - view` | 1 (C773245) |
+| `Data - UI-Inventory Instance - view` | 1 (C350391) |
+| `Data - UI-Orders Orders - create` | 1 (C353596) |
+| `Data - UI-Organizations - delete` | 1 (C613165) |
+| `Data - UI-Receiving - view` | 1 (C350391) |
+| `Data - UI-Tags - manage` | 1 (C6721) |
+| `Procedural - UI-Finance Ledger Rollover - execute` | 1 (C773245) |
+| `Procedural - UI-Orders Order Cancel - execute` | 1 (C844259) |
+| `Settings - UI-Consortia-Settings Settings NetworkOrdering - view` | 1 (C590842) |
+| `Settings - UI-Finance Settings ExportFundAndExpenseClassCodes - view` | 1 (C421999) |
+| `Settings - UI-Tenant-Settings Settings Locale - manage` | 1 (C740212) |
+
+### Capability names in cases that Eureka does not generate (7) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - I-Orders Orders - view` | C357024 |
+| `Data - UI-Finance Fund-Budget Data - UI-Invoice Invoice - create` | C514957 |
+| `Data - UI-Invoice - edit` | C710366 |
+| `Data - UI-Invoice Acq Unit Assignment - manage` | C357051, C451627, C451630, C514960, C514984 |
+| `Procedural - UI-Invoice Acq Unit Assignment - execute` | C451627, C451630, C514960, C514984 |
+| `Procedural - UI-Invoice Invoice Approve- execute procedural - UI-Invoice Invoice Pay - execute` | C1241224 |
+| `Procedural - UI-Invoice Invoices Acquisitions Units Assig n - execute` | C514984 |
+
+
 ## Change log
+- 2026-12-04: TestRail full read of 264 cases (steps + expected results); added 39 UI messages, 22 verified capability sets, 7 invalid capability names found in cases.
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Procedural - UI-Invoice Acq Unit Assignment - Execute`.

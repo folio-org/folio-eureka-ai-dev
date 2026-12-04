@@ -729,7 +729,154 @@ Inventory (sampled across Instance/Holdings/Item + Linked data/Optimistic lockin
 
 ---
 
+## TestRail full read (2026-12-04)
+> Source: all 1713 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (47)
+| Text (as written in cases) | Cases |
+|---|---|
+| Invalid value. Maximum 32000 characters allowed | 20 (C380602, C380624, C380625, …) |
+| No results found for | 11 (C402328, C402350, C402360, …) |
+| You do not have permission to edit the record | 8 (C476698, C476699, C476703, …) |
+| Please enter a valid date | 4 (C594419, C594439, C594440, …) |
+| Classification browse configuration has been successfully updated | 3 (C402781, C451647, C451648) |
+| Ownership has been successfully updated | 3 (C553015, C692044, C1301733) |
+| This record cannot be saved because it is not the most recent version. View latest version | 3 (C399070, C400647, C490890) |
+| 1 item has been successfully moved | 2 (C423972, C519985) |
+| 400: One instance is local and one is shared. To be linked, both instances must be local or shared | 2 (C413365, C413368) |
+| Date must contain four characters | 2 (C552518, C552531) |
+| Error returning results. Please retry or revise your search | 2 (C358151, C365111) |
+| Please enter a valid year | 2 (C553027, C553058) |
+| Result list is not updated | 2 (C553027, C553058) |
+| Sharing this local instance will take a few moments. A success message and updated details will be displayed upon completion | 2 (C663346, C663348) |
+| Successfully stored locale settings for [username] | 2 (C656277, C656278) |
+| The Subject source [name of source] was successfully deleted | 2 (C543768, C543778) |
+| The Subject type [name of type] was successfully deleted | 2 (C543763, C543779) |
+| The Z39.50 target profile was successfully created | 2 (C374178, C396371) |
+| The source [name of source] was successfully updated | 2 (C543768, C543776) |
+| The type [name of type] was successfully updated | 2 (C543763, C543777) |
+| This record cannot be saved because it is not the most recent version | 2 (C490920, C490924) |
+| Would you like to update ownership of Holdings [holdings hrid] from [Member-1 tenant] to [Member-2 tenant]? Please note that updating Holdings ownership will also migrate all linked Items | 2 (C490891, C788750) |
+| 3) Sequence must be 1, 2, 3 | 1 (C808510) |
+| Action ‘UPDATE' is not supported for consortium member tenant | 1 (C506702) |
+| Cannot delete Statistical code | 1 (C703328) |
+| Cannot invoke \ | 1 (C927744) |
+| Export has been started successfully | 1 (C773250) |
+| Failed to parse cql query [cql: '((<search query>) and staffSuppress==\ | 1 (C357541) |
+| Invalid date format | 1 (C357541) |
+| Please note that if no call number types are selected for a browse option, this option will display all call number types | 1 (C627455) |
+| Please note that if no classification identifier types are selected for a browse option, this option will display all classification identifier types | 1 (C451641) |
+| Record {identifier} has been queued for import, but is not yet available | 1 (C1405048) |
+| Search URI request character limit has been exceeded. The character limit is 4121. Please revise your search and/or facet selections | 1 (C503247) |
+| Search URI request character limit has been exceeded. The character limit is 8192. Please revise your search and/or facet selections | 1 (C503245) |
+| Search could not be processed for <search query>. Please check your query and try again | 1 (C357541) |
+| The Classification browse type <Name> was successfully updated | 1 (C451643) |
+| The Z39.50 target profile was successfully updated | 1 (C374178) |
+| The call number browse type <browse option name> was successfully updated | 1 (C627459) |
+| The instance - HRID instXXXXXXXXXXXXX has been successfully saved | 1 (C353613) |
+| The item - [item HRID] has been successfully saved | 1 (C423380) |
+| The source [name of source] was successfully created | 1 (C543768) |
+| The type [name of type] was successfully created | 1 (C543763) |
+| This Statistical code cannot be deleted, as it is in use by one or more records | 1 (C703328) |
+| This entry has been saved successfully and is in progress. Changes may not appear immediately | 1 (C688760) |
+| This field contains the item call number, which is either inherited from the holdings record, or is the updated call number on the item record. While browsing call numbers, this field will be searched | 1 (C375958) |
+| This record has successfully saved and is in process. Changes may not appear immediately | 1 (C417041) |
+| User [user_name] deleted successfully | 1 (C584513) |
+
+### Capability sets used in case preconditions (70, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Inventory Item - edit` | 62 (C543802, C543803, C543804, …) |
+| `Data - UI-Inventory All-Permissions Temprorary - manage` | 57 (C503150, C523735, C523737, …) |
+| `Data - UI-Inventory Instance - edit` | 31 (C506701, C543802, C543803, …) |
+| `Data - UI-Orders Orders - create` | 29 (C402358, C436891, C436892, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Editor - manage` | 21 (C396384, C490900, C490902, …) |
+| `Settings - UI-Inventory Settings DisplaySettings - view` | 21 (C543867, C655274, C655282, …) |
+| `Data - UI-Inventory Holdings - edit` | 12 (C543802, C543803, C543804, …) |
+| `Data - Consortia Inventory Update-Ownership Item - create` | 11 (C788750, C808509, C808510, …) |
+| `Procedural - UI-Inventory Item - execute` | 10 (C594478, C594479, C808502, …) |
+| `Settings - UI-Inventory Settings Call-Number-Browse - view` | 9 (C627455, C627456, C627457, …) |
+| `Data - Inventory Holdings Move Item - create` | 8 (C656259, C852059, C852060, …) |
+| `Data - UI-Data-Export - edit` | 7 (C196752, C196753, C655276, …) |
+| `Data - UI-Data-Import - manage` | 7 (C655276, C655278, C655279, …) |
+| `Data - UI-Orders Orders - edit` | 7 (C402358, C436891, C436892, …) |
+| `Procedural - UI-Inventory Single-Record-Import - execute` | 7 (C196752, C396384, C490900, …) |
+| `Data - UI-Inventory Instance Staff-Suppressed-Records - view` | 6 (C466198, C466199, C466203, …) |
+| `Data - UI-Quick-Marc Quick-Marc-Editor - view` | 6 (C655274, C1385646, C1385647, …) |
+| `Procedural - Consortia Inventory Local Sharing-Instances - execute` | 6 (C490885, C490886, C656323, …) |
+| `Procedural - Inventory-Storage Items Batch - execute` | 6 (C808494, C808495, C812846, …) |
+| `Procedural - UI-Inventory Holdings - execute` | 5 (C594479, C808503, C808504, …) |
+| `Data - Inventory-Storage Items Collection - edit` | 4 (C820866, C825233, C825239, …) |
+| `Procedural - Inventory-Storage Holdings Batch - execute` | 4 (C825322, C927744, C959218, …) |
+| `Settings - UI-Data-Import Settings - manage` | 4 (C808505, C808507, C831984, …) |
+| `Data - Inventory-Storage Instance-Date-Types Collection - view` | 3 (C506693, C506701, C506702) |
+| `Data - UI-Quick-Marc Quick-Marc-Editor - create` | 3 (C196752, C396384, C584480) |
+| `Settings - UI-Inventory Settings Call-Number-Types - view` | 3 (C627455, C627462, C627463) |
+| `Settings - UI-Inventory Settings Classification-Browse - view` | 3 (C449381, C451648, C451650) |
+| `Data - Consortium-Search Locations Collection - view` | 2 (C1003525, C1003526) |
+| `Data - Inventory Items Move Item - create` | 2 (C519981, C519985) |
+| `Data - Inventory-Storage Instance Reindex Collection - view` | 2 (C1003525, C1003526) |
+| `Data - Inventory-Storage Instance Reindex Item - view` | 2 (C1003525, C1003526) |
+| `Data - Inventory-Storage Instance-Date-Types Item - edit` | 2 (C506701, C506702) |
+| `Data - Inventory-Storage Locations Collection - view` | 2 (C1003525, C1003526) |
+| `Data - Search Index Instance-Records Reindex - manage` | 2 (C1003525, C1003526) |
+| `Data - Search Index Instance-Records Reindex Status - view` | 2 (C1003525, C1003526) |
+| `Data - UI-Inventory Item - delete` | 2 (C808501, C916232) |
+| `Data - UI-Quick-Marc Quick-Marc-Holdings-Editor - create` | 2 (C543806, C788750) |
+| `Data - UI-Quick-Marc Quick-Marc-Holdings-Editor - manage` | 2 (C543806, C788750) |
+| `Procedural - Inventory-Storage Instance Reindex - execute` | 2 (C1003525, C1003526) |
+| `Procedural - Inventory-Storage Instances Batch Synchronous - execute` | 2 (C950872, C959216) |
+| `Procedural - Inventory-Storage Reindex-Records Publish - execute` | 2 (C1003525, C1003526) |
+| `Procedural - Search Index Instance-Records Reindex Full - execute` | 2 (C1003525, C1003526) |
+| `Procedural - Search Index Instance-Records Reindex Merge Failed - execute` | 2 (C1003525, C1003526) |
+| `Procedural - Search Index Instance-Records Reindex Upload - execute` | 2 (C1003525, C1003526) |
+| `Procedural - Search Index Inventory Reindex - execute` | 2 (C1003525, C1003526) |
+| `Procedural - UI-Quick-Marc Quick-Marc-Authority-Records Link-Unlink - execute` | 2 (C396384, C656333) |
+| `Settings - UI-Data-Export Settings - edit` | 2 (C655278, C655279) |
+| `Settings - UI-Inventory Settings Classification-Types - view` | 2 (C449381, C451648) |
+| `Settings - UI-Inventory Settings List - view` | 2 (C543866, C655273) |
+| `Settings - UI-Inventory Settings Loan-Types - view` | 2 (C877074, C927746) |
+| `Data - Inventory-Storage Items Item - create` | 1 (C1003540) |
+| `Data - Modperms Inventory Items-In-Transit-Report - view` | 1 (C196752) |
+| `Data - UI-Bulk-Edit Inventory - edit` | 1 (C812851) |
+| `Data - UI-Inventory Holdings - create` | 1 (C1434627) |
+| `Data - UI-Inventory Instance - create` | 1 (C1434627) |
+| `Data - UI-Inventory Item - create` | 1 (C1434627) |
+| `Data - UI-Marc-Authorities Authority-Record - view` | 1 (C396384) |
+| `Data - UI-Quick-Marc Quick-Marc-Holdings-Editor - view` | 1 (C1453650) |
+| `Data - UI-Receiving - edit` | 1 (C1045414) |
+| `Data - UI-Requests - create` | 1 (C1045414) |
+| `Data - UI-Requests - edit` | 1 (C1045414) |
+| `Data - UI-Tags - manage` | 1 (C358144) |
+| `Data - UI-Users - view` | 1 (C721668) |
+| `Procedural - UI-Inventory Instance Set-Records-For-Deletion - execute` | 1 (C436846) |
+| `Procedural - UI-Inventory Items Mark-In-Process - execute` | 1 (C808500) |
+| `Procedural - UI-Inventory Items Mark-Restricted - execute` | 1 (C466124) |
+| `Settings - UI-Inventory Settings Holdings-Sources - view` | 1 (C624311) |
+| `Settings - UI-Inventory Settings Instance-Note-Types - view` | 1 (C934321) |
+| `Settings - UI-Inventory Settings Statistical-Code-Types - view` | 1 (C703328) |
+| `Settings - UI-Inventory Settings Statistical-Codes - view` | 1 (C703328) |
+
+### Capability names in cases that Eureka does not generate (13) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - Audit Config Groups Collection - view` | C655297, C656253, C656268, C663242, C663243 |
+| `Data - UI-Data Import - manage` | C1385641 |
+| `Data - UI-Plugin-Create-Inventory-Records - create` | C808498 |
+| `Procedural - Rtac Batch - execute` | C812999 |
+| `Settings - Audit Config Groups Settings Audit Inventory Collection - view` | C655297, C656253, C656268, C663242, C663243 |
+| `Settings - Audit Config Groups Settings Audit Inventory Enabled Item - edit` | C655297, C656253, C663251 |
+| `Settings - Audit Config Groups Settings Audit Inventory Item - edit` | C656268 |
+| `Settings - Audit Config Groups Settings Audit Inventory Records Retention Period Item - edit` | C663242, C663243, C663244, C663279, C663280 |
+| `Settings - Audit Config Groups Settings Collection - view` | C655297, C656253, C656268, C663242, C663243 |
+| `Settings - Audit Config Groups Settings Item - edit` | C655297, C656253, C656268, C663242, C663243 |
+| `Settings - UI-Data-Import App Enabled - view` | C655276, C655278, C655279 |
+| `Settings - UI-Developer Settings UserLocale - view` | C656277, C656278 |
+| `Settings - UI-Myprofile Settings Main-Nav-Order - manage` | C656282 |
+
+
 ## Change log (merged into the sections above on 2026-11-07)
+- 2026-12-04: TestRail full read of 1713 cases (steps + expected results); added 47 UI messages, 70 verified capability sets, 13 invalid capability names found in cases.
 
 Jira Done since 2026-06-16 (UIIN, MODINV, MODINVSTOR; first 50):
 

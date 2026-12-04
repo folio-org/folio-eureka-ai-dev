@@ -677,3 +677,57 @@ Additional defect-derived edge cases (not yet listed above in this file; **Confi
 - Non-Requests items from that delta (loan-policy automatic renewals, notice-policy reordering, in-house use at check-in, Vancouver time zone, circulation log, staff-slip names) belong to circulation-settings.md, patron-notices.md, check-in.md, loans.md, circulation-log.md and were dropped here.
 - TestRail cases created 2026-06-17..2026-11-07 (from the delta): C1574456 Patron account endpoint returns information about failed batches (MODPATRON-284, MODPATRON-291, EDGPATRON-211); C1543956 Create batch ECS and Mediated requests for more than 10 items and same patron (MODPATRON-283, MCBFF-216, MCBFF-224, MODPATRON-289); C1474739 Create Mediated batch request for Secure patron who has another request in "Open - Awaiting pickup" status (MCBFF-206); C1395025 Hyperlink is removed for cancelled Inn-Reach requests (UIREQ-1365).
 - 2026-11-24: full source refresh — API surface, settings, capability mapping, UAL, anonymization, ECS notes, automated coverage, rules 31–70; corrected `# Copies` meaning, Actions labels, rule 15.
+
+## TestRail full read (2026-12-04)
+> Source: all 168 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (12)
+| Text (as written in cases) | Cases |
+|---|---|
+| A CSV results report is being generated. This may take some time for larger result sets. Please be patient | 2 (C451464, C1051454) |
+| 500 Internal Server Error: \ | 1 (C1574456) |
+| Cancellation reason does not exist | 1 (C1030033) |
+| Error on saving data | 1 (C359160) |
+| Execution for tenant = college failed.\ | 1 (C1574456) |
+| Patron setting isMultiItemRequestingFeatureEnabled is not enabled | 1 (C1292036) |
+| Setting entity not found by key: isMultiItemRequestingFeatureEnabled | 1 (C1292036) |
+| Setting was successfully updated | 1 (C423689) |
+| The Request policy ** was successfully created | 1 (C405923) |
+| The Service points Circ Desk 2 was successfully updated | 1 (C409462) |
+| The item - HRID has been successfully saved | 1 (C722) |
+| The note name will be permanently deleted. This note is attached to # resource | 1 (C15182) |
+
+### Capability sets used in case preconditions (20, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Checkin - manage` | 12 (C543, C544, C722, …) |
+| `Data - UI-Inventory - manage` | 10 (C543, C544, C551, …) |
+| `Data - UI-Checkout - manage` | 8 (C788731, C788732, C1030078, …) |
+| `Settings - UI-Tenant-Settings Settings Service Points - manage` | 5 (C410741, C410745, C478268, …) |
+| `Settings - UI-Circulation Settings Staff-Slips - manage` | 4 (C543, C544, C422226, …) |
+| `Data - UI-Users - edit` | 3 (C438, C1385311, C1385312) |
+| `Data - UI-Requests-Mediated - manage` | 2 (C1030078, C1030814) |
+| `Data - UI-Users - view` | 2 (C6653, C627236) |
+| `Data - UI-Users Loans - view` | 2 (C788731, C1030812) |
+| `Data - UI-Users Loans-Renew - create` | 2 (C788731, C1030812) |
+| `Procedural - UI-Requests-Mediated Requests-Mediated View-Confirm - execute` | 2 (C927742, C1543956) |
+| `Settings - UI-Circulation Settings Request-Policies - manage` | 2 (C410745, C919902) |
+| `Data - UI-Circulation-Log Log-Event - manage` | 1 (C1051630) |
+| `Data - UI-Notes Item - view` | 1 (C15180) |
+| `Data - UI-Users Proxies - manage` | 1 (C438) |
+| `Procedural - UI-Notes Item Assign-Unassign - execute` | 1 (C15180) |
+| `Settings - UI-Circulation Settings Title Level Requests - manage` | 1 (C442902) |
+| `Settings - UI-Circulation Settings View-Circulation-Settings - view` | 1 (C466240) |
+| `Settings - UI-Tenant-Settings Settings Locale - manage` | 1 (C396365) |
+| `Settings - UI-Tenant-Settings Settings Location - manage` | 1 (C627544) |
+
+### Capability names in cases that Eureka does not generate (3) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - UI - Inn-Reach - manage` | C1395025 |
+| `Data - UI - Requests - view` | C1395025 |
+| `Data - UI-Circulation Settings Staff-Slips - manage` | C422069 |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 168 cases (steps + expected results); added 12 UI messages, 20 verified capability sets, 3 invalid capability names found in cases.

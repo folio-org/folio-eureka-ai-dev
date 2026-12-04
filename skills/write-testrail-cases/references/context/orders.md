@@ -671,7 +671,216 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ---
 
+## TestRail full read (2026-12-04)
+> Source: all 690 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (113)
+| Text (as written in cases) | Cases |
+|---|---|
+| The Purchase order - number has been successfully opened | 25 (C740231, C777496, C784511, …) |
+| The piece was successfully received | 23 (C743, C354278, C358533, …) |
+| The template was saved | 23 (C347824, C356789, C366122, …) |
+| The purchase order line number was successfully updated | 19 (C777496, C784429, C857026, …) |
+| The Purchase order - number has been successfully unopened | 18 (C777496, C784420, C839101, …) |
+| The Purchase order - number has been successfully saved | 12 (C380584, C736771, C820864, …) |
+| Are you sure you want to open the order? | 11 (C735, C374113, C374118, …) |
+| 1 item has been successfully moved | 7 (C729180, C729181, C729182, …) |
+| Invoice has been saved | 7 (C369069, C375260, C398006, …) |
+| Invoice line has been saved | 7 (C375260, C398006, C404376, …) |
+| Are you sure you want to unopen the order? | 6 (C423398, C523724, C523771, …) |
+| Order could not be saved because there are associated requests. Please delete the requests before proceeding | 6 (C784420, C1030048, C1030049, …) |
+| The Purchase order - number has been successfully reopened | 6 (C736773, C784407, C784429, …) |
+| Making this change will remove the link between the POL and selected inventory instance. Are you sure you would like to proceed with making this change and unlink this POL from the inventory instance <Instance name>? | 5 (C374113, C374118, C374119, …) |
+| The order linked to this Title is closed. Are you sure you want to receive this piece(s)? | 4 (C430249, C434079, C434080, …) |
+| The template was successfully duplicated | 4 (C380577, C380768, C386508, …) |
+| Warning: Instance is marked suppressed from discovery | 4 (C820861, C820862, C820863, …) |
+| 3 holding has been successfully moved | 3 (C569615, C569616, C584532) |
+| Are you sure you want to clone this purchase order and all of its purchase order lines? | 3 (C397987, C397989, C400672) |
+| Are you sure you want to duplicate the template? | 3 (C380577, C380768, C386508) |
+| The item record failed to be created | 3 (C1003538, C1003539, C1009046) |
+| The order template could not be saved because this template name already exists | 3 (C380577, C386508, C889745) |
+| The title has been successfully added for PO line | 3 (C366112, C423977, C464073) |
+| 1 holding has been successfully moved | 2 (C566618, C569614) |
+| 1 holding will be moved to <Instance from Preconditions name> | 2 (C566618, C569614) |
+| 2 items have been successfully moved | 2 (C729182, C729183) |
+| Bestellung Mono Pflicht will be removed | 2 (C1632069, C1632070) |
+| Cannot delete the prefix | 2 (C15494, C15495) |
+| Encumbrance was released | 2 (C877084, C877086) |
+| Export job was successfully rerun | 2 (C365618, C365621) |
+| Location must not be updated if the user does not have its corresponding affiliation | 2 (C468222, C710387) |
+| Setting was successfully updated | 2 (C499700, C813671) |
+| Settings successfully updated | 2 (C740231, C1322893) |
+| The Routing list configuration notice template was successfully updated | 2 (C466275, C466279) |
+| The item - HRID has been successfully saved | 2 (C374137, C402765) |
+| The purchase order line is successfully created | 2 (C374113, C374119) |
+| The purchase order line number was successfully created | 2 (C1292044, C1574531) |
+| You are changing the title information of this purchase order line. This will update the order lines reference to an instance in inventory if there is one. Are you sure you want to proceed? | 2 (C354277, C491291) |
+| 2 holding has been successfully moved | 1 (C569617) |
+| 65 items have been successfully moved | 1 (C839100) |
+| Are you sure you want to approve invoice? | 1 (C375260) |
+| Are you sure you want to delete piece? | 1 (C375985) |
+| Are you sure you want to delete the template? | 1 (C6727) |
+| Are you sure you want to pay invoice? | 1 (C375260) |
+| Budget expense class not found | 1 (C1347111) |
+| Cannot delete the suffix | 1 (C15495) |
+| Central ordering setting was successfully updated | 1 (C476795) |
+| Current fiscal year not found for ledger | 1 (C569591) |
+| Export of budget results has been started | 1 (C375102) |
+| Failed to load items for tenant(s): <Member 2> | 1 (C503105) |
+| Fund distribution(s) could not be edit because this POL has related approved or paid invoices for the current fiscal year | 1 (C451529) |
+| In this version of FOLIO, once activated this setting cannot be disabled | 1 (C476795) |
+| In this version of FOLIO, once activated this setting cannot be disabled. Are you sure you would like to activate this functionality? | 1 (C476795) |
+| Invalid token: user with id <User ID> is not active | 1 (C468222) |
+| Invoice has been approved and paid successfully | 1 (C398006) |
+| Item created successfully | 1 (C857026) |
+| Item records related to those pieces will also be deleted from inventory. Holdings linked to those items that have no other related items will also be deleted from inventory. Are you sure you want to unopen the order? | 1 (C375106) |
+| Name must be less than 8 alphanumeric characters | 1 (C1292040) |
+| Name must be unique | 1 (C468149) |
+| No results found for search query | 1 (C934305) |
+| No results found. Please check your filters | 1 (C414960) |
+| One or more funds could not be loaded. The fund(s) may have been deleted or you may not have permission to view the associated fund(s) | 1 (C986314) |
+| Order cannot be opened because there is no current budget for fund {fundCode} for fiscal year {fiscalYearCode} | 1 (C569590) |
+| Order cannot be opened because there is no current budget for fund(s) { fundAcode, fundBcode } or fiscal year { fiscalYearCode } | 1 (C1434646) |
+| Order line re-export was successfully completed | 1 (C365622) |
+| Order re-export was successfully completed | 1 (C365618) |
+| Order reexport was successfully completed | 1 (C365619) |
+| Orders for export not found (OrderNotFoundException) | 1 (C365621) |
+| Please fill this in to continue | 1 (C736696) |
+| Po number does not exist | 1 (C353991) |
+| Possible duplicate order line | 1 (C350515) |
+| Purchase order line could not be saved | 1 (C825301) |
+| Request has been successfully created for <User's name> | 1 (C402758) |
+| Request has been successfully created for User's name | 1 (C402765) |
+| Rollover test has started successfully | 1 (C375102) |
+| Routing address setting was successfully updated | 1 (C466206) |
+| Successfully copied PO line number to clipboard | 1 (C353661) |
+| Successfully copied PO number to clipboard | 1 (C353661) |
+| The 1 piece was successfully received | 1 (C388530) |
+| The Order was successfully opened | 1 (C663258) |
+| The Purchase order - prefix-number-suffix has been successfully saved | 1 (C805754) |
+| The Purchase order line has been successfully created | 1 (C656273) |
+| The Routing list was successfully updated | 1 (C468198) |
+| The acquisition method <name> was successfully deleted | 1 (C411608) |
+| The acquisition method <name> will be deleted | 1 (C411608) |
+| The acquisition method name successfully updated | 1 (C1621422) |
+| The category <name> was successfully created | 1 (C736696) |
+| The closing reason <name> was successfully deleted | 1 (C15854) |
+| The closing reason <name> will be deleted | 1 (C15854) |
+| The order email template Bestellung Mono Pflicht was successfully deleted | 1 (C1632070) |
+| The piece was successfully deleted | 1 (C375985) |
+| The prefix <name> will be deleted | 1 (C15494) |
+| The prefix_name was successfully created | 1 (C1292040) |
+| The purchase order line is successfully updated | 1 (C374120) |
+| The purchase order line number was successfully deleted | 1 (C380584) |
+| The routing list was successfully deleted | 1 (C468172) |
+| The search request is too large. Please reduce the number of filters or shorten the search term and try again | 1 (C934305) |
+| The selected currency cannot be converted. Please configure an exchange rate provider that supports this currency | 1 (C844866) |
+| The suffix <name> will be deleted | 1 (C15495) |
+| The suffix_name was successfully created | 1 (C1292040) |
+| The template was deleted | 1 (C6727) |
+| The title <Title name> has been successfully added for <PO line number> | 1 (C374122) |
+| The title Instance A has been successfully added for PO line <number> | 1 (C411690) |
+| The title Instance B has been successfully added for PO line <number> | 1 (C411690) |
+| The title Title name entered in Step #4> has been successfully added for PO line | 1 (C464074) |
+| The title name has been successfully added for PO line number | 1 (C986314) |
+| This holding or item is referenced by a local purchase order line, it's affiliation cannot be changed at this time | 1 (C590817) |
+| This prefix cannot be deleted, as it is in use by one or more records | 1 (C15494) |
+| This suffix cannot be deleted, as it is in use by one or more records | 1 (C15495) |
+| User does not have all required affiliations to process - operation is restricted | 1 (C468222) |
+| You are unassigning all users from the routing list. Are you sure? | 1 (C468163) |
+| You can not have multiple distributions for the same fund with the same expense class | 1 (C1395029) |
+| You have changed the title information of this purchase order line from title to title. All related item records will be moved to the new instance. How would you like to address the related Holdings? | 1 (C398006) |
+
+### Capability sets used in case preconditions (64, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Inventory Instance - view` | 185 (C736, C737, C740, …) |
+| `Data - UI-Finance Fund-Budget - view` | 106 (C10934, C347860, C350945, …) |
+| `Settings - UI-Consortia-Settings Settings NetworkOrdering - view` | 88 (C422260, C423374, C423391, …) |
+| `Data - UI-Receiving - create` | 46 (C736, C737, C743, …) |
+| `Data - UI-Receiving - view` | 30 (C358153, C359217, C451594, …) |
+| `Data - UI-Invoice Invoice - view` | 28 (C347860, C357540, C357570, …) |
+| `Settings - UI-Orders Settings Order-Templates - create` | 23 (C347824, C353609, C356789, …) |
+| `Data - UI-Inventory - manage` | 22 (C417051, C423977, C464325, …) |
+| `Data - UI-Invoice Invoice - create` | 22 (C357570, C359147, C369069, …) |
+| `Settings - UI-Orders Settings - manage` | 17 (C668, C671, C733, …) |
+| `Data - UI-Receiving - delete` | 16 (C375110, C375111, C375985, …) |
+| `Procedural - UI-Inventory Item - execute` | 16 (C566618, C569614, C569615, …) |
+| `Data - UI-Invoice Invoice - edit` | 13 (C409504, C451534, C468197, …) |
+| `Procedural - UI-Invoice Invoice Approve - execute` | 11 (C357540, C369069, C375260, …) |
+| `Procedural - UI-Invoice Invoice Cancel - execute` | 11 (C700837, C710243, C722381, …) |
+| `Procedural - UI-Invoice Invoice Pay - execute` | 10 (C369069, C375260, C398006, …) |
+| `Data - UI-Inventory Instance - edit` | 8 (C354277, C356796, C357530, …) |
+| `Data - UI-Organizations - view` | 8 (C380616, C423397, C466244, …) |
+| `Procedural - UI-Inventory Holdings - execute` | 8 (C566618, C569614, C569615, …) |
+| `Settings - UI-Orders Settings - view` | 8 (C466239, C466242, C466244, …) |
+| `Data - UI-Inventory Holdings - delete` | 7 (C354277, C356796, C357530, …) |
+| `Data - UI-Inventory Item - delete` | 7 (C354277, C356796, C357530, …) |
+| `Data - UI-Inventory Instance Staff-Suppressed-Records - view` | 5 (C889750, C889751, C889752, …) |
+| `Settings - UI-Orders Settings Order-Templates - edit` | 5 (C6726, C436752, C477556, …) |
+| `Data - UI-Export-Manager Export-Manager - manage` | 4 (C365618, C365619, C365621, …) |
+| `Data - UI-Notes Item - view` | 4 (C369047, C466239, C466242, …) |
+| `Procedural - UI-Finance Ledger Rollover - execute` | 4 (C375102, C784429, C986311, …) |
+| `Procedural - UI-Finance encumbrance unrelease - execute` | 4 (C594366, C594416, C594458, …) |
+| `Settings - Module Lists Export - view` | 4 (C655290, C655292, C656251, …) |
+| `Settings - Module Lists Refresh - view` | 4 (C655290, C655292, C656251, …) |
+| `Data - UI-Finance Ledger - view` | 3 (C375102, C784429, C986311) |
+| `Procedural - UI-Invoice Invoices Acquisitions Units Assign - execute` | 3 (C451625, C451633, C451635) |
+| `Procedural - UI-Invoice Invoices Acquisitions Units Manage - execute` | 3 (C451625, C451633, C451635) |
+| `Settings - Acquisition Units Settings User Assignment - manage` | 3 (C451625, C451633, C451635) |
+| `Settings - UI-Orders Settings Order-Templates - delete` | 3 (C6726, C6727, C423496) |
+| `Data - UI-Finance Fiscal-Year - edit` | 2 (C784429, C986311) |
+| `Data - UI-Inventory Instance Order - create` | 2 (C417048, C667566) |
+| `Procedural - UI-Export-Manager Jobs DownloadAndResend - execute` | 2 (C365618, C365622) |
+| `Procedural - UI-Finance Encumbrance Release-Manually - execute` | 2 (C877084, C877086) |
+| `Settings - UI-Consortia-Settings Settings NetworkOrdering - edit` | 2 (C464073, C476795) |
+| `Settings - UI-Finance Settings - manage` | 2 (C740231, C1322893) |
+| `Settings - UI-Finance Settings Exchange Rate Source - manage` | 2 (C740231, C1322893) |
+| `Data - Consortia Inventory Update-Ownership Item - create` | 1 (C590817) |
+| `Data - Orders Pieces Collection - create` | 1 (C1312666) |
+| `Data - UI-Finance Fiscal-Year - create` | 1 (C1385639) |
+| `Data - UI-Finance Fiscal-Year - view` | 1 (C375102) |
+| `Data - UI-Finance Fund-Budget - edit` | 1 (C1385639) |
+| `Data - UI-Finance Ledger - edit` | 1 (C1385639) |
+| `Data - UI-Inventory Holdings - create` | 1 (C417048) |
+| `Data - UI-Inventory Instance - create` | 1 (C417048) |
+| `Data - UI-Inventory Item - create` | 1 (C417048) |
+| `Data - UI-Inventory Item - edit` | 1 (C736) |
+| `Data - UI-Orders Custom-Fields - view` | 1 (C773206) |
+| `Data - UI-Requests - manage` | 1 (C784420) |
+| `Data - UI-Serials-Management Predictedpieces - edit` | 1 (C1312666) |
+| `Data - UI-Serials-Management Rulesets - edit` | 1 (C1312666) |
+| `Data - UI-Serials-Management Serials - edit` | 1 (C1312666) |
+| `Data - UI-Service-Interaction NumberGenerator - view` | 1 (C1312666) |
+| `Data - UI-Tags - manage` | 1 (C6715) |
+| `Settings - UI-Orders Settings Custom-Fields - delete` | 1 (C788730) |
+| `Settings - UI-Orders Settings Custom-Fields - edit` | 1 (C773206) |
+| `Settings - UI-Orders Settings Order-Templates - view` | 1 (C478250) |
+| `Settings - UI-Tenant-Settings Settings Addresses - manage` | 1 (C380735) |
+| `Settings - UI-Tenant-Settings Settings Locale - manage` | 1 (C813671) |
+
+### Capability names in cases that Eureka does not generate (15) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - UI-Finance Fund-Budget- view data - UI-Inventory Instance - view` | C627242, C627243 |
+| `Data - UI-Invoice Acq Unit Assignment - manage` | C451625, C451633, C451635 |
+| `Data - UI-Orders Acq Unit Assignment - manage` | C353627 |
+| `Data - UI-Orders Orders Acquisitions Units Assign - execute` | C805754 |
+| `Data - UI-Orders Orders- edit settings - UI-Consortia-Settings Settings NetworkOrdering - view` | C490875 |
+| `Data - UI-Orders-Orders - edit` | C358545 |
+| `Procedural - UI-Invoice Acq Unit Assignment - execute` | C451625, C451633, C451635 |
+| `Procedural - UI-Orders Acq Unit Assignment - execute` | C353627 |
+| `Procedural - UI-Orders Order Cancel- execute procedural - UI-Orders Order Reopen - execute` | C736773 |
+| `Procedural - UI-Orders Order Export CSV- Execute Capability Sets Data - UI-Orders Orders - view` | C196751 |
+| `Procedural - UI-Orders Order Unopen- execute procedural - UI-Invoice Invoice Cancel - execute` | C844257 |
+| `Settings - UI-Orders Email-Templates - create` | C1632068 |
+| `Settings - UI-Orders Email-Templates - delete` | C1632068, C1632069, C1632070, C1632071 |
+| `Settings - UI-Orders Email-Templates - edit` | C1632068 |
+| `Settings - UI-Orders Email-Templates - view` | C1632068, C1632069, C1632070, C1632071 |
+
+
 ## Change log (merged into the sections above on 2026-11-07)
+- 2026-12-04: TestRail full read of 690 cases (steps + expected results); added 113 UI messages, 64 verified capability sets, 15 invalid capability names found in cases.
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Data - UI-Orders - Create`, `Data - UI-Orders - Delete`, `Data - UI-Orders - View`, `Data - UI-Orders Order Lines - Create`, `Data - UI-Orders Order Lines - View`, `Procedural - UI-Orders Acquisition Units Assign - Execute`, `Procedural - UI-Orders Approve - Execute`.
 
 Jira Done since 2026-06-17 (UIOR, MODORDERS):

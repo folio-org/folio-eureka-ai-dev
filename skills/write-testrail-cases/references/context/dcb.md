@@ -666,7 +666,7 @@ Title, Keyword, Author, ISSN, ISBN, Subject, Language, Publisher, Format, Cluste
 ## Known Gaps / Items to Verify
 
 - [ ] DCB Admin for Libraries UI — no FOLIO Stripes test cases found; this is a separate app (not in FOLIO UI); exclude from FOLIO TestRail scope
-- [ ] TestRail refresh 2026-11-24: DCB section 29719 queried (57 direct cases + subsections 31450, 31563, 32811, 32583 obsolete, 32028 empty); only ~14 cases read in full. Cases not read in full: E2E cases (C423699-C423971), cancellation cases (C435890-C446165), obsolete UI cases (C423459-C423470).
+- [x] TestRail refresh 2026-11-24: DCB section 29719 queried (57 direct cases + subsections 31450, 31563, 32811, 32583 obsolete, 32028 empty); only ~14 cases read in full. Cases not read in full: E2E cases (C423699-C423971), cancellation cases (C435890-C446165), obsolete UI cases (C423459-C423470). — **Resolved 2026-12-04:** all cases in this area's sections (incl. this one) were read in full; new texts and capability sets are in "TestRail full read (2026-12-04)". Rules in those cases that are not listed there were not re-derived.
 - [ ] Conflict: status PUT success code — module OpenAPI says 200 (dcb_transaction.yaml); C919909 expects 204 for PUT `/status`, C916247/C1046007 expect 200. Verify on environment.
 - [ ] Conflict: shadow-location fallback. This file's "Shadow Location" section (cases) says invalid codes fall back to `DCB`; C916247 (MODDCB-233) says non-existing `locationCode` with valid `lendingLibraryCode` resolves to the library's first shadow location. NEWS.md also lists "Remove `locationCode` from `TransactionMapper`" (MODDCB-270) — confirm exact behavior on a Trillium environment.
 - [ ] Section 31450/31563 E2E cases and the "Testing Environment Limitations" text predate the Settings API and expiry logic; whether a DCB hub / Admin test setup now exists is unverified.
@@ -699,3 +699,51 @@ Title, Keyword, Author, ISSN, ISBN, Subject, Language, Publisher, Format, Cluste
 ### TestRail — cases created since 2026-08-05: 0 (0 manual, 0 automated/Karate)
 
 - No new manual cases.
+
+## TestRail full read (2026-12-04)
+> Source: all 99 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (6)
+| Text (as written in cases) | Cases |
+|---|---|
+| Response with code 200 will be received Response Body : { | 3 (C422200, C422206, C422207) |
+| The loan for <title name> was successfully renewed | 2 (C656263, C656285) |
+| DCB_{libraryName}_{servicePointName}) Error message | 1 (C422231) |
+| DCB_{libraryName}_{servicePointName}) Request type: Hold Response with code 200 will be received Response Body : { | 1 (C422228) |
+| Item details cannot be updated for lender role | 1 (C627524) |
+| Loan that was created for the user is in closed state | 1 (C422228) |
+
+### Capability sets used in case preconditions (21, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Checkin - manage` | 6 (C889735, C895654, C1046007, …) |
+| `Data - UI-Requests - manage` | 4 (C423448, C889735, C895654, …) |
+| `Settings - UI-Tenant-Settings Settings Service Points - manage` | 4 (C1046007, C1307934, C1322601, …) |
+| `Data - UI-Requests - view` | 3 (C1307934, C1322601, C1322602) |
+| `Data - UI-Users - edit` | 3 (C423448, C889735, C895654) |
+| `Data - Consortia Inventory Update-Ownership Item - create` | 2 (C1003527, C1003528) |
+| `Data - UI-Bulk-Edit Inventory - edit` | 2 (C1003527, C1003528) |
+| `Data - UI-Finance Fund-Budget - create` | 2 (C1003527, C1003528) |
+| `Data - UI-Inventory - manage` | 2 (C1003527, C1003528) |
+| `Data - UI-Invoice Invoice - create` | 2 (C1003527, C1003528) |
+| `Data - UI-Orders Orders - edit` | 2 (C1003527, C1003528) |
+| `Data - UI-Receiving - create` | 2 (C1003527, C1003528) |
+| `Data - UI-Users Loans - view` | 2 (C889735, C895654) |
+| `Settings - UI-Orders Settings Order-Templates - create` | 2 (C1003527, C1003528) |
+| `Settings - UI-Tenant-Settings Settings Location View - view` | 2 (C1003527, C1003528) |
+| `Data - UI-Checkout - manage` | 1 (C895654) |
+| `Data - UI-Notes Item - create` | 1 (C423448) |
+| `Data - UI-Users Feesfines Actions - manage` | 1 (C423448) |
+| `Data - UI-Users Patron-Blocks - manage` | 1 (C423448) |
+| `Data - UI-Users Reading-Room-Access - edit` | 1 (C423448) |
+| `Data - UI-Users Requests - manage` | 1 (C423448) |
+
+### Capability names in cases that Eureka does not generate (2) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - Module Lists Refresh - view` | C1003527, C1003528 |
+| `Settings - UI-Bulk-Edit Query - execute` | C1003527, C1003528 |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 99 cases (steps + expected results); added 6 UI messages, 21 verified capability sets, 2 invalid capability names found in cases.

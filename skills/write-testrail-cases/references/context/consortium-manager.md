@@ -473,3 +473,116 @@ Consortium Manager: **`Func` 100%**, median **~18 steps** (the largest cases in 
 - [ ] C722382 (share when capability sets missing in members): spec only checks sets present; expected behaviour for missing sets not stated in a story.
 - [ ] Some older TestRail preconditions still mix legacy permission names and Eureka capability sets; use the capability table above.
 - [ ] Removed from this file on 2026-11-24 (out of area): Jira items UIQM/MODQM/MODELINKS/UIMARCAUTH and TestRail cases C1574452, C1563887, C1528160, C1525840, C1504468, C1504464 listed in the 2026-11-07 delta belong to marc-bib/marc-authority/requests/users areas (areas.json maps consortium-manager to UICONSET, MODCON only).
+
+## TestRail full read (2026-12-04)
+> Source: all 331 cases in this area's TestRail sections (project 14, suite 21), exported 2026-12-04 with steps and expected results. Only items not already in this file are listed. Texts are quoted as written in the cases: placeholders and occasional test data are kept as written, so confirm exact wording in the UI before asserting it.
+
+### UI messages and toasts from expected results (57)
+| Text (as written in cases) | Cases |
+|---|---|
+| Please fill this in to continue | 74 (C407740, C407764, C409514, …) |
+| Error on saving data | 50 (C409513, C410700, C410709, …) |
+| The cancel reason <name> was successfully deleted | 6 (C400666, C410841, C410844, …) |
+| The contributor type <name> was successfully deleted | 6 (C400671, C411521, C411522, …) |
+| The department <name> was successfully deleted | 6 (C400669, C406999, C407002, …) |
+| The holdings note type <name> was successfully deleted | 6 (C401723, C411466, C411467, …) |
+| The item note type <name> was successfully deleted | 6 (C401725, C411444, C411445, …) |
+| The patron group <name> was successfully deleted | 6 (C400669, C407757, C407765, …) |
+| The patron group <name> will be deleted | 6 (C407757, C407765, C410704, …) |
+| The alternative title type <name> was successfully deleted | 5 (C410862, C410864, C410866, …) |
+| The alternative title type <name> will be deleted | 5 (C410862, C410864, C410866, …) |
+| The call number type <name> was successfully deleted | 5 (C411400, C411401, C411403, …) |
+| The call number type <name> will be deleted | 5 (C411400, C411401, C411403, …) |
+| The cancel reason <name> will be deleted | 5 (C410841, C410844, C410848, …) |
+| The classification identifier type <name> was successfully deleted | 5 (C410892, C410894, C410896, …) |
+| The classification identifier type <name> will be deleted | 5 (C410892, C410894, C410896, …) |
+| The contributor type <name> will be deleted | 5 (C411521, C411522, C411524, …) |
+| The department <name> will be deleted | 5 (C406999, C407002, C407743, …) |
+| The format <name> was successfully deleted | 5 (C410725, C410727, C410729, …) |
+| The format <name> will be deleted | 5 (C410725, C410727, C410729, …) |
+| The holdings note type <name> will be deleted | 5 (C411466, C411467, C411469, …) |
+| The holdings source <name> was successfully deleted | 5 (C648475, C648478, C648482, …) |
+| The holdings source <name> will be deleted | 5 (C648475, C648478, C648482, …) |
+| The holdings type <name> was successfully deleted | 5 (C411487, C411488, C411490, …) |
+| The holdings type <name> will be deleted | 5 (C411487, C411488, C411490, …) |
+| The instance note type <name> was successfully deleted | 5 (C410916, C410918, C410920, …) |
+| The instance note type <name> will be deleted | 5 (C410916, C410918, C410920, …) |
+| The instance status type <name> was successfully deleted | 5 (C411542, C411543, C411545, …) |
+| The instance status type <name> will be deleted | 5 (C411542, C411543, C411545, …) |
+| The item note type <name> will be deleted | 5 (C411444, C411445, C411447, …) |
+| The loan type <name> was successfully deleted | 5 (C411587, C411590, C411778, …) |
+| The loan type <name> will be deleted | 5 (C411587, C411590, C411778, …) |
+| The material type <name> was successfully deleted | 5 (C411423, C411424, C411426, …) |
+| The material type <name> will be deleted | 5 (C411423, C411424, C411426, …) |
+| The mode of issuance <name> was successfully deleted | 5 (C410946, C410948, C410950, …) |
+| The mode of issuance <name> will be deleted | 5 (C410946, C410948, C410950, …) |
+| The nature of content <name> was successfully deleted | 5 (C411294, C411296, C411298, …) |
+| The nature of content <name> will be deleted | 5 (C411294, C411296, C411298, …) |
+| The resource identifier type <name> was successfully deleted | 5 (C411315, C411317, C411319, …) |
+| The resource identifier type <name> will be deleted | 5 (C411315, C411317, C411319, …) |
+| The resource type <name> was successfully deleted | 5 (C411563, C411564, C411566, …) |
+| The resource type <name> will be deleted | 5 (C411563, C411564, C411566, …) |
+| The statistical code <name> was successfully deleted | 5 (C411594, C411597, C411601, …) |
+| The statistical code <name> will be deleted | 5 (C411594, C411597, C411601, …) |
+| The statistical code type <name> was successfully deleted | 5 (C411346, C411348, C411350, …) |
+| The statistical code type <name> will be deleted | 5 (C411346, C411348, C411350, …) |
+| The subject source <name> was successfully deleted | 5 (C594427, C594430, C594434, …) |
+| The subject source <name> will be deleted | 5 (C594427, C594430, C594434, …) |
+| The subject type <name> was successfully deleted | 5 (C594404, C594407, C594411, …) |
+| The subject type <name> will be deleted | 5 (C594404, C594407, C594411, …) |
+| The URL relationship <name> was successfully deleted | 4 (C411367, C411369, C411371, …) |
+| The URL relationship <name> will be deleted | 4 (C411367, C411369, C411371, …) |
+| Code is required | 2 (C407740, C410700) |
+| Must be empty or an integer > 0 | 1 (C407764) |
+| The Statistical code types <name> was successfully deleted | 1 (C401726) |
+| The URL relationship term <name> was successfully deleted | 1 (C411374) |
+| The URL relationship term <name> will be deleted | 1 (C411374) |
+
+### Capability sets used in case preconditions (34, names verified against Eureka naming rules)
+| Capability set | Cases |
+|---|---|
+| `Data - UI-Organizations - view` | 83 (C407764, C409513, C410700, …) |
+| `Settings - UI-Inventory Settings Statistical-Code-Types - view` | 23 (C401726, C411335, C411336, …) |
+| `Data - UI-Finance Fiscal-Year - view` | 17 (C410720, C410941, C410964, …) |
+| `Settings - UI-Inventory Settings Identifier-Types - view` | 13 (C400671, C410903, C411308, …) |
+| `Settings - UI-Inventory Settings Instance-Statuses - view` | 13 (C400671, C411534, C411535, …) |
+| `Settings - UI-Inventory Settings Contributor-Types - view` | 12 (C400671, C411514, C411515, …) |
+| `Settings - UI-Inventory Settings Holdings-Sources - view` | 12 (C648469, C648470, C648471, …) |
+| `Settings - UI-Inventory Settings Instance-Types - view` | 12 (C400671, C411555, C411557, …) |
+| `Settings - UI-Inventory Settings Electronic-Access-Relationships - view` | 11 (C401726, C411360, C411362, …) |
+| `Settings - UI-Inventory Settings Holdings-Note-Types - view` | 11 (C411457, C411458, C411459, …) |
+| `Settings - UI-Inventory Settings Holdings-Types - view` | 11 (C411479, C411480, C411481, …) |
+| `Settings - UI-Inventory Settings Item-Note-Types - view` | 11 (C411436, C411437, C411438, …) |
+| `Settings - UI-Inventory Settings Material-Types - view` | 11 (C411415, C411416, C411417, …) |
+| `Settings - UI-Inventory Settings Nature-Of-Content-Terms - view` | 11 (C400671, C410963, C410964, …) |
+| `Settings - UI-Inventory Settings Statistical-Codes - view` | 11 (C401726, C411580, C411581, …) |
+| `Settings - UI-Inventory Settings Call-Number-Types - view` | 10 (C411392, C411394, C411395, …) |
+| `Settings - UI-Inventory Settings Loan-Types - view` | 10 (C411587, C411589, C411590, …) |
+| `Settings - UI-Users Settings Usergroups - manage` | 8 (C404379, C407755, C407764, …) |
+| `Settings - UI-Inventory Settings Modes-Of-Issuance - view` | 7 (C400671, C410941, C410946, …) |
+| `Settings - UI-Circulation Settings Cancellation-Reasons - manage` | 6 (C410836, C410844, C410848, …) |
+| `Settings - UI-Inventory Settings Alternative-Title-Types - view` | 6 (C400671, C410857, C410862, …) |
+| `Settings - UI-Inventory Settings Classification-Types - view` | 6 (C400671, C410887, C410892, …) |
+| `Settings - UI-Inventory Settings Instance-Note-Types - view` | 6 (C400671, C410911, C410916, …) |
+| `Data - UI-Orders Orders - view` | 5 (C404401, C410836, C410857, …) |
+| `Settings - UI-Users Settings Departments Create-Edit-View - edit` | 3 (C404379, C407002, C407743) |
+| `Data - UI-Data-Export - edit` | 2 (C397994, C397999) |
+| `Data - UI-Finance Group - view` | 1 (C407755) |
+| `Data - UI-Organizations - edit` | 1 (C397988) |
+| `Data - UI-Users Perms - edit` | 1 (C404379) |
+| `Settings - UI-Consortia-Settings Settings NetworkOrdering - view` | 1 (C466099) |
+| `Settings - UI-Data-Export Settings - view` | 1 (C397999) |
+| `Settings - UI-Users Settings Permsets - manage` | 1 (C404379) |
+| `Settings - UI-Users Settings Permsets - view` | 1 (C404379) |
+| `Settings - UI-Users Settings Usergroups - view` | 1 (C404379) |
+
+### Capability names in cases that Eureka does not generate (3) — do not copy
+| Name as written in cases | Cases |
+|---|---|
+| `Data - UI-Authorization-Roles Settings - manage` | C1574446 |
+| `Settings - I-Inventory Settings Holdings-Types - view` | C411489 |
+| `Settings - UI-Users Settings Departments Create Edit - view` | C404379, C407002, C407743, C410700 |
+
+
+## Change log
+- 2026-12-04: TestRail full read of 331 cases (steps + expected results); added 57 UI messages, 34 verified capability sets, 3 invalid capability names found in cases.
