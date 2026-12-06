@@ -370,6 +370,11 @@ Fees&Fines has the shortest cases in the project — median ~2 steps, `Type` Oth
 - `mod-patron` — users: `feesfines`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **loans.md:** change due date restarts the reminder-fee schedule from the new due date; declare lost is refused ("No fee/fine owner found for item's permanent location") when no fee/fine owner serves the location and the policy charges a fee; manual anonymization skips loans with paid fees [source: mod-circulation@449418d; verified in loans.md Phase 4]
+- **users.md:** manual blocks count as open transactions only while their expiration date is in the future [source: mod-users-bl@c9f9072; verified in users.md Phase 4]
+- **inventory.md:** Lost and paid → Mark as missing: offered in the UI, rejected by the backend (open conflict) [source: mod-inventory@3eb742e; verified in inventory.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] Capability set names for Waive-only (`UI-Users Manual-Waive`), Charge (`UI-Users Manual-Charge`), reports, fee/fine actions history and fee/fine settings are inferred from legacy permission names — only `UI-Users Feesfines - view`, `UI-Users Feesfines Actions - manage`, `UI-Users Manual-Pay - execute` are confirmed in cases (C375239, C491280, C808511).
@@ -385,3 +390,4 @@ Fees&Fines has the shortest cases in the project — median ~2 steps, `Type` Oth
 ## Change log
 - 2026-12-06: corrected Key Business Rule 26 (scope = lost-item fee types; CIRC-2710); previous text: `26. When all fees of a lost loan are resolved by pay / waive / cancel, the loan closes and the item becomes `Lost and paid` (docs feesfines.md; C366535, C410831).`; source: mod-circulation@449418d `CloseLoanWithLostItemService.java:106-110`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 1 correction, 0 conflicts recorded; sources: mod-feesfines@035df56, mod-circulation@449418d, mod-patron-blocks@b2c63ce.
+- 2026-12-06 (Phase 4 cross-area notes): +3 pointers to related rules in other areas.

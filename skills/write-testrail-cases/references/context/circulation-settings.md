@@ -317,6 +317,12 @@ Circulation Settings: **`Other` ~69%** / Func ~31%, median **~3 steps** (short),
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **check-in.md:** floating collections require ENABLE_FLOATING_COLLECTIONS=true in mod-circulation (default false) [source: mod-circulation@449418d; verified in check-in.md Phase 4]
+- **requests.md:** request policy narrows the item-status × request-type whitelist [source: mod-circulation@449418d; verified in requests.md Phase 4]
+- **check-out.md:** optional check-out lock (checkoutLockFeature in mod-settings) — audit confidence M, not added as a rule [source: mod-circulation@449418d; verified in check-out.md Phase 4]
+
 ## Defect-Derived Edge Cases (circulation rules storage)
 
 > **Confirmed** from Jira folio-org issue text.
@@ -343,3 +349,4 @@ Circulation Settings: **`Other` ~69%** / Func ~31%, median **~3 steps** (short),
 - 2026-12-06: corrected Key Business Rule 2 (in-use delete guard is UI-only for loan/request policies); previous text: `2. A policy in use by circulation rules (or a schedule used by loan policies) cannot be deleted — each type shows its own guard text. (github — en.json)`; source: mod-circulation-storage@18b023e `LoanPoliciesAPI.java:94`, `RequestPoliciesAPI.java:196`.
 - 2026-12-06: closed Known Gap on the incomplete-rule message (kept the line, marked [x]).
 - 2026-12-06 (Phase 4, source-verified enrichment): +8 rules, 2 corrections, 0 conflicts recorded; sources: mod-circulation@449418d, mod-circulation-storage@18b023e, ui-circulation@43dc24c.
+- 2026-12-06 (Phase 4 cross-area notes): +3 pointers to related rules in other areas.

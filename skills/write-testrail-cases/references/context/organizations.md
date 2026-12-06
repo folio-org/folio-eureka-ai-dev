@@ -359,6 +359,9 @@ Organizations: **`Func` ~85%** / Other ~15%, median ~8 steps, `User Journey` ~15
 - `mod-licenses` — licenses: `organizations.organizations`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **export-manager.md:** integration settings of a deleted organization are left behind; integration-save 400 messages [source: mod-data-export-spring@f24f61b; verified in export-manager.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] C688767 step 19 expects the duplicate's account number "NOT displayed" in Edit — outdated after UIORGS-481 (7.1.0): the stored number is now shown with the in-use warning. Case needs an update.
@@ -379,3 +382,4 @@ Organizations: **`Func` ~85%** / Other ~15%, median ~8 steps, `User Journey` ~15
 ## Change log
 - 2026-12-06: corrected rule 9 (BE vs UI enforcement added); previous text: `9. Acquisition units gate org access like other acq records; assign-on-create and manage-on-edit are distinct capabilities;`; source: mod-organizations@d229917 `OrganizationStorageService.java:53-65,121-127`, `AcqDesiredPermissions.java`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 1 corrections, 0 conflicts recorded; sources: mod-organizations@d229917, mod-organizations-storage@a867b62, ui-organizations@eccd8d7.
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

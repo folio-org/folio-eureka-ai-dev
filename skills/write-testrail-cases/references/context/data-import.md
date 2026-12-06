@@ -607,6 +607,11 @@ Data Import is large (~900 cases), ~52% `Functional` / ~47% `Other`, median **~1
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **orders.md:** order creation via Data Import uses the PO lines limit, default "1" [source: mod-orders CreateOrderEventHandler; verified in orders.md Phase 4]
+- **inventory.md:** MARC instance with deleted:true and a suppress flag false is rejected (400); deleted/discoverySuppress changes are pushed to SRS [source: mod-inventory@3eb742e InstancesApi.java:400-420,1011; verified in inventory.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -716,3 +721,4 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - 2026-12-06: corrected modal trigger; previous text: `` | `Cancel import job?` | Actions > Cancel running job | [from source] | `` and `` | `Cancel multipart import job?` | Cancel a split-file import | [from source] | ``; source: ui-data-import@1554a49 `Job.js:301-314, 375-388`.
 - 2026-12-06: corrected source tag of the `New record created:` toast row; previous text: `` | Generic record created | `New record created:` | [from source] | ``; source: ui-data-import@1554a49 `Callout.js:7-14` (key unused in src).
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 5 corrections, 0 conflicts recorded; sources: ui-data-import@1554a49, mod-source-record-manager@f0bdd6d, Jira MODSOURMAN-1469.
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

@@ -503,6 +503,10 @@ Receiving is almost purely `Functional` (~99.6%, 243/244), median ~8 steps, `Use
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **serials-management.md:** serial deleted via API leaves receiving pieces [source: mod-serials-management@e1c366f; verified in serials-management.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -530,3 +534,4 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 ## Change log
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Procedural - UI-Receiving Acq-Units Assignment - Execute`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 0 corrections, 0 conflicts recorded; sources: mod-orders@498d15c, ui-receiving@6e3a864, ui-orders@356dc33, acq-models@8c9d3d5.
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

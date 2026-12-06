@@ -636,6 +636,9 @@ Agreements is **`Other`-heavy (~89%)** with only ~9% `Functional`, median ~8 ste
 - `mod-fqm-manager` — lists: `erm`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **licenses.md:** a license can be deleted only when not linked to agreements (check needs erm ^2.3); Kafka domain events not in master for either module [source: mod-licenses@4c5d99d; verified in licenses.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail not queried in the 2026-11-24 refresh (bridge disconnected): no new/updated cases since 2026-11-07 were read; case IDs added in this refresh come from stripes-testing spec titles (C757, C761, C405546, C15829, C343340, C1314, C3460, C1329, C1318, C1308–C1312, C1347, C1347108, C1347109, C1347207, C350959, C751, C752, C1295, C471493, C1348672) and the Karate runner (C1348606).
@@ -703,3 +706,4 @@ Agreements is **`Other`-heavy (~89%)** with only ~9% `Functional`, median ~8 ste
 - 2026-12-06: corrected rule 46; previous text: `` `?force=true` allows a second manual run the same day. (ERM-4024; ``; source: same as above.
 - 2026-12-06: corrected domain-events note in the 2026-11-07 delta; previous text: `ERM-4123..4126/4133 domain events for agreement lines and licenses (backend)`; source: mod-agreements@7c08503 `service/build.gradle:214` (no producer classes under `service/`), Jira ERM-4123/ERM-4124.
 - 2026-12-06 (Phase 4, source-verified enrichment): +6 rules, 4 corrections, 0 conflicts recorded; sources: mod-agreements@7c08503, ui-agreements@802a80e, Jira ERM-3884.
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

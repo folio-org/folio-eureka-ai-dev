@@ -274,6 +274,11 @@ Runner `data-export-spring.feature` (Java: `DataExportSpringApiTest`, `DataExpor
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **orders.md:** acquisition method / vendor account change recalculates the POL Automatic export flag (data-export-spring/effective-configs) [source: mod-orders (see orders.md); verified in orders.md Phase 4]
+- **marc-authority.md:** "Failed updates: linked bibliographic fields" report is fed by links.instance-authority-stats FAIL reports [source: mod-entities-links (see marc-authority.md); verified in marc-authority.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -295,3 +300,4 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 ## Change log
 - 2026-12-06: corrected the Output type line (added CSV orders variant); previous text: `- Output type (`outputFormat`) is set by BE: Bursar "Fees & Fines Bursar Report", Circulation log "Comma-Separated Values (CSV)", EDIFACT orders "EDIFACT orders export (EDI)"; max 50 chars (MODEXPS-287/291) (JobServiceImpl).`; source: mod-data-export-spring@f24f61b `JobServiceImpl.java:324-337`, Jira MODEXPS-326.
 - 2026-12-06 (Phase 4, source-verified enrichment): +2 rules, 1 corrections, 0 conflicts recorded; sources: mod-data-export-spring@f24f61b. (Change log section created — the file had none.)
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

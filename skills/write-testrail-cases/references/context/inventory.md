@@ -701,6 +701,13 @@ Verification patterns observed in actual spec files:
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **requests.md:** item statuses allowed per request type (Page also for Restricted) [source: mod-circulation@449418d; verified in requests.md Phase 4]
+- **check-out.md:** Aged to lost and Intellectual item hard-block check-out [source: mod-circulation@449418d; verified in check-out.md Phase 4]
+- **course-reserves.md:** removing a course reserve always clears the item's temporary location [source: mod-courses (see course-reserves.md); verified in course-reserves.md Phase 4]
+- **orders.md:** closing an order turns On order items into Order closed; reopening turns them back [source: mod-orders PurchaseOrderHelper.java:326-334; verified in orders.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -959,3 +966,4 @@ TestRail manual cases created since 2026-06-16 (reference cases for the changes 
 - 2026-12-06: corrected Status Values > Item Status and Item Status Transitions table (added Unavailable, Unknown); previous text: `Available, Checked out, In transit, Awaiting pickup, Awaiting delivery, In process, In process (non-requestable), On order, Paged, Declared lost, Aged to lost, Claimed returned, Lost and paid, Withdrawn, Missing, Restricted, Order closed, Long missing, Intellectual item`; source: mod-inventory@3eb742e `ItemStatusName.java:27-28`.
 - 2026-12-06: extended rule 16 (delete blockers); previous text kept verbatim at the start of the rule: `An Item cannot be deleted while it has an active loan; it cannot be deleted while it has an open request (cases)`; source: ui-inventory@4243af5 `src/constants.js:81`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +6 rules, 4 corrections, 1 conflicts recorded; sources: mod-inventory@3eb742e, mod-inventory-storage@eb78a53, ui-inventory@4243af5.
+- 2026-12-06 (Phase 4 cross-area notes): +4 pointers to related rules in other areas.

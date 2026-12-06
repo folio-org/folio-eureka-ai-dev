@@ -670,6 +670,11 @@ Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/creat
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **serials-management.md:** a serial deleted through the API does not delete receiving pieces; MODSER-157 and UISER-117 affect POL/receiving tests [source: mod-serials-management@e1c366f; verified in serials-management.md Phase 4]
+- **export-manager.md:** CSV ordering export Output type and integration-save 400 messages [source: mod-data-export-spring@f24f61b AbstractExportParametersValidator.java:22-99; verified in export-manager.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -973,3 +978,4 @@ TestRail cases added to section 105 since 2026-06-17 (read in this refresh): C13
 - 2026-12-06: corrected rule 4; previous text: `4. **Certain fields locked while Open** — Order type, Title, Acquisition method, Order format require Unopen to edit`; source: same as above.
 - 2026-12-06: corrected rule 17 (One-time only); previous text: `17. **Reopen restores Awaiting Payment / Awaiting Receipt** on POLs and re-establishes the encumbrance link`; source: mod-orders@498d15c `ReOpenCompositeOrderManager.java:73-92`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +10 rules, 5 corrections, 1 conflicts recorded; sources: mod-orders@498d15c, ui-orders@356dc33, folio-integration-tests@0b76177.
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

@@ -639,6 +639,13 @@ Requests cases split ~53% `Functional` / 45% `Other` (pick per scenario; API/edg
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **mediated-requests.md:** mediated Confirm creates a plain Secure-tenant request when instance and item are local (no mod-tlr) [source: mod-requests-mediated@183efcf; verified in mediated-requests.md Phase 4]
+- **circulation-settings.md:** request policies can be deleted through the API while in use; TLR settings read from generalTlr first, then TLR [source: mod-circulation-storage@18b023e; verified in circulation-settings.md Phase 4]
+- **inventory.md:** "mark as" on an item whose request is Awaiting pickup/delivery or In transit moves the request back to Open - Not yet filled unless the hold shelf expired [source: mod-inventory@3eb742e MoveItemIntoStatusService.java:32-57; verified in inventory.md Phase 4]
+- **receiving.md:** a piece cannot be deleted while its item has requests (422 thereAreRequestsOnItem) [source: mod-orders (see receiving.md); verified in receiving.md Phase 4]
+
 ## Error Codes and Defect-Derived Edge Cases
 
 > Error codes: **Confirmed** from `folio-org/mod-circulation/src/main/java/org/folio/circulation/support/ErrorCode.java` and the classes that raise them (master 2026-12-03).
@@ -747,3 +754,4 @@ Additional defect-derived edge cases (not yet listed above in this file; **Confi
 - 2026-12-04: TestRail full read of 168 cases (steps + expected results); added 12 UI messages, 20 verified capability sets, 3 invalid capability names found in cases.
 - 2026-12-06: corrected rule 2 (Page also allowed for `Restricted` items); previous text: `2. Page requests are for available items, Hold requests are for unavailable items, and Recall requests are urgent requests that may shorten the current borrower's due date. (docs)`; source: mod-circulation@449418d `RequestTypeItemStatusWhiteList.java:103`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 1 corrections, 0 conflicts recorded; sources: mod-circulation@449418d.
+- 2026-12-06 (Phase 4 cross-area notes): +4 pointers to related rules in other areas.

@@ -365,6 +365,13 @@ Loans skews **`Other` (~85%, 59/69)** with only ~15% `Functional` — median ~6 
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **users.md:** API user delete via users-keycloak skips the open-loan check [source: mod-users-keycloak@a670176; verified in users.md Phase 4]
+- **circulation-settings.md:** scheduled job (_timer) intervals table [source: mod-circulation-storage (see circulation-settings.md); verified in circulation-settings.md Phase 4]
+- **fees-fines.md:** a broken Kafka consumer leaves a lost loan open after full payment (CIRC-2710 context) [source: mod-circulation@449418d; verified in fees-fines.md Phase 4]
+- **inn-reach.md:** renewing an INN-Reach ITEM loan changes only the due date [source: mod-inn-reach (see inn-reach.md); verified in inn-reach.md Phase 4]
+
 ## Error Codes and Defect-Derived Edge Cases
 
 > Error codes: **Confirmed** from `folio-org/mod-circulation/src/main/java/org/folio/circulation/support/ErrorCode.java` and the classes that raise them (master 2026-12-03). The 422 body carries the code in `errors[].code`; exact message texts are not listed here — take them from the response or the existing TestRail case.
@@ -413,3 +420,4 @@ Defect-derived edge cases (Jira folio-org, **Confirmed** from the issue text; st
 ## Change log
 
 - 2026-12-06 (Phase 4, source-verified enrichment): +6 rules, 0 corrections, 0 conflicts recorded; sources: mod-circulation@449418d.
+- 2026-12-06 (Phase 4 cross-area notes): +4 pointers to related rules in other areas.

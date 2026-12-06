@@ -748,6 +748,11 @@ So for check-in, prefer a `User Journey = Yes` case bundling all branches when a
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **inn-reach.md:** check-in of an INN-Reach PATRON item after its request expired sets RETURN_UNCIRCULATED [source: mod-inn-reach (see inn-reach.md); verified in inn-reach.md Phase 4]
+- **inventory.md:** "mark as" rollback of in-fulfilment requests to Open - Not yet filled [source: mod-inventory@3eb742e; verified in inventory.md Phase 4]
+
 ## Additional Defect-Derived Edge Cases
 
 > **Confirmed** from Jira folio-org issue text.
@@ -888,3 +893,4 @@ Remaining (genuine) gaps:
 ## Change log
 
 - 2026-12-06 (Phase 4, source-verified enrichment): +2 rules, 0 corrections, 0 conflicts recorded; sources: mod-circulation@449418d.
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

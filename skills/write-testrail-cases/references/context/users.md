@@ -675,6 +675,13 @@ Users is the project's most **Type-balanced** area: ~52% `Functional` / ~46% `Ot
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **check-out.md:** ui-users.overrideItemBlock / ui-users.override-item-block.execute gate the check-out Override button [source: ui-checkout@fd355da; verified in check-out.md Phase 4]
+- **patron-notices.md:** preferred contact types decide whether a notice goes by Email or SMS [source: mod-circulation@449418d; verified in patron-notices.md Phase 4]
+- **inn-reach.md:** INN-Reach patron verification uses custom fields, manual blocks and an expiration +1 year default [source: mod-inn-reach (see inn-reach.md); verified in inn-reach.md Phase 4]
+- **consortium-manager.md:** staff→patron change deletes shadow users; unassign deactivates (does not delete) the shadow user [source: mod-consortia-keycloak (see consortium-manager.md); verified in consortium-manager.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as fixed; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -877,3 +884,4 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - 2026-12-06: corrected Key Business Rule 9 (open-transactions definition); previous text: `` 9. A user cannot be deleted while open loans/fees-fines/requests exist; open transactions must be cleared first. (C345422 + Karate `users-bl.feature` "Disallow deletion of user with open transactions" + en.json `details.openTransactions.*`) ``; source: mod-users-bl@c9f9072 `OpenTransactionsServiceImpl.java:24-55`.
 - 2026-12-06: corrected Modal row `Open transactions` trigger; previous text: `Delete attempt on user with open loans/requests/fees`; source: ui-users@5b0899c `OpenTransactionModal.js`; previous source tag: [source — en.json `details.openTransactions`].
 - 2026-12-06 (Phase 4, source-verified enrichment): +8 rules, 2 corrections, 0 conflicts recorded; sources: mod-users-bl@c9f9072, mod-users-keycloak@a670176, mod-users@2a7a624, ui-users@5b0899c.
+- 2026-12-06 (Phase 4 cross-area notes): +4 pointers to related rules in other areas.

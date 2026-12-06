@@ -500,6 +500,9 @@ OAI-PMH: **`Other` ~84%** / Func ~16%, median ~8 steps, `User Journey` ~0%. This
 - `mod-users` — users: `user-tenants`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **inventory.md:** deleted/discoverySuppress consistency and SRS sync for MARC instances [source: mod-inventory@3eb742e; verified in inventory.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] Exact save/run toast strings for current Umbrellaleaf and Trillium environments (settings toast is source-confirmed; "run" toasts belong to supporting apps).
@@ -564,3 +567,4 @@ OAI-PMH: **`Other` ~84%** / Func ~16%, median ~8 steps, `User Journey` ~0%. This
 
 ## Change log
 - 2026-12-06 (Phase 4, source-verified enrichment): +5 rules, 0 corrections, 0 conflicts recorded; sources: mod-oai-pmh@5ed3310, edge-oai-pmh@4584b55. (Change log section created — the file had none; error table extended with 5 rows counted as one rule.)
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

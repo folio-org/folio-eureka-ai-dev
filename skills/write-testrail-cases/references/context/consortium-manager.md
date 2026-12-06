@@ -474,6 +474,10 @@ Consortium Manager: **`Func` 100%**, median **~18 steps** (the largest cases in 
 - `mod-bulk-operations` — bulk-edit: `consortia`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **marc-authority.md:** authority source files can be changed only from the central tenant (422 in a member tenant) [source: mod-entities-links (see marc-authority.md); verified in marc-authority.md Phase 4]
+- **oai-pmh.md:** cross-tenant harvesting depends on /user-tenants and /consortia/{id}/tenants, cached 1 h in edge-oai-pmh [source: edge-oai-pmh@4584b55; verified in oai-pmh.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail not queried (bridge disconnected) in the 2026-11-24 refresh: no new cases since 2026-11-07 checked; case IDs from stripes-testing titles and earlier builds.
@@ -601,3 +605,4 @@ Consortium Manager: **`Func` 100%**, median **~18 steps** (the largest cases in 
 ## Change log
 - 2026-12-04: TestRail full read of 331 cases (steps + expected results); added 57 UI messages, 34 verified capability sets, 3 invalid capability names found in cases.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 0 corrections, 0 conflicts recorded; sources: mod-consortia-keycloak@1a790b3, mod-users@2a7a624.
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

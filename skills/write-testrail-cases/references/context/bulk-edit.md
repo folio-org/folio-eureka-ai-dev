@@ -549,6 +549,10 @@ Logs file links by flow (en.json `logs.actions.*`): identifier flow — `File th
 - **data-import → bulk-edit (MARC):** MARC instance bulk edit commits are executed as a Data Import job with hidden auto-created profiles and finish on the `DI_JOB_COMPLETED` Kafka event — see "MARC Instance Bulk Edit Rules" (mod-bulk-operations@6361759 `MarcInstanceUpdateProcessor.java:55-119`) (verified 2026-12-06).
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **eureka.md:** edits written directly to mod-users sync only the active flag to Keycloak (username/email/name are not synced) [source: mod-users-keycloak@a670176; verified in eureka.md Phase 4]
+- **inventory.md:** MARC instance/holdings fields are blocked at API level (422 texts in inventory.md API Surface); LINKED_DATA instances are not protected there [source: mod-inventory@3eb742e; verified in inventory.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] TestRail not queried on 2026-11-24 (bridge disconnected): case IDs added in this refresh come from stripes-testing spec titles; TestRail content of C-ids cited above was not re-read. Re-run the TestRail part (cases updated after 2026-06-18 under section 17140) when the bridge is back.
@@ -714,3 +718,4 @@ Logs file links by flow (en.json `logs.actions.*`): identifier flow — `File th
 - 2026-12-04: TestRail full read of 742 cases (steps + expected results); added 39 UI messages, 15 verified capability sets, 2 invalid capability names found in cases.
 - 2026-12-06: corrected rule 1 (qualified where the 100,000 cap applies); previous text: `` 1. A bulk edit job can process up to 100,000 records; larger result sets must be narrowed before execution (Query shows the `modal.banner.limit` banner). (cases + docs `Bulk Edit/_index.md` §Identify records; ui-plugin-query-builder en.json) ``; source: ui-bulk-edit@58cb64a `QueryTab.js:127`, mod-bulk-operations@6361759 `application.yml:9-10`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +2 rules, 1 corrections, 0 conflicts recorded; sources: mod-bulk-operations@6361759, ui-bulk-edit@58cb64a.
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

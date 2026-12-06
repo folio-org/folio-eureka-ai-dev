@@ -639,6 +639,10 @@ Expected: "Centrally managed" = "Yes"; capabilities and capability sets match th
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **lists.md:** FQM caches entity types for 300 s; permission-cache expiry unverified (open conflict) [source: mod-fqm-manager@9c73ac4; verified in lists.md Phase 4]
+
 ## Defect-Derived Edge Cases (Jira folio-org, closed as Done; summaries only)
 Not referenced elsewhere in this file. Each row is a regression check; the rule is the issue summary (Confirmed as reported, fix details not read).
 
@@ -796,3 +800,4 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - 2026-12-04: TestRail full read of 269 cases (steps + expected results); added 11 UI messages, 24 verified capability sets, 7 invalid capability names found in cases.
 - 2026-12-06: corrected "Keycloak user record" modal text (Tenants, Keycloak records… > Keycloak records); previous text: `"This operation will create new record in Keycloak for <last name, first name middle name> in the <tenant> tenant."`; source: ui-users@5b0899c `translations/ui-users/en.json:1344`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 1 correction, 1 conflict recorded; sources: mod-users-keycloak@a670176, mod-users@2a7a624, mod-roles-keycloak@8bcb307, mgr-tenants@457f28d, ui-users@5b0899c, mod-consortia-keycloak@1a790b3.
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

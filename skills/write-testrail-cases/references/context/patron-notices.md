@@ -310,6 +310,10 @@ Patron Notices: mixed **`Other` ~53% / `Func` ~40%**, median **~12 steps**, `Use
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **loans.md:** "Manual due date change" notice is sent on change due date and on a loan PUT; due-date notices and the first reminder are rescheduled [source: mod-circulation@449418d; verified in loans.md Phase 4]
+
 ## Additional Defect-Derived Edge Cases
 
 > **Confirmed** from Jira folio-org issue summaries (descriptions not reviewed).
@@ -336,3 +340,4 @@ Patron Notices: mixed **`Other` ~53% / `Func` ~40%**, median **~12 steps**, `Use
 - 2026-12-06: corrected Known Gap "Formats settings pane / User preference" (re-scoped, original text kept in place); previous text: `CIRC-2661 (BE format resolution) is Closed without a resolution. Treat those cases as unexecutable on current master until confirmed.`; source: mod-circulation@449418d `NEWS.md:10`, `PatronNoticeConfigurationResolver.java`.
 - 2026-12-06: corrected Key Business Rule 11 (qualified, original text kept); previous text: `11. Templates referenced by any notice policy cannot be deleted (UI modal + BE InUseTemplateException); predefined templates cannot be deleted at all.`; source: mod-template-engine@f3b8ed2 `TemplateServiceImpl.java:108-125`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 2 corrections, 0 conflicts recorded; sources: mod-circulation@449418d, mod-template-engine@f3b8ed2, mod-notify@a010fad, ui-circulation@43dc24c.
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

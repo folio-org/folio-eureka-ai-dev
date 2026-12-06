@@ -783,6 +783,9 @@ Invoices is strongly **`Functional` (~95%)**, median ~8 steps, `User Journey` ~1
 - `mod-orders` — claiming, orders, receiving: `invoice`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **open-access.md:** linking an invoice line sets the OA charge to Invoiced, unlinking sets it to Expected [source: mod-oa@cbeed63; verified in open-access.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] Conflict: context says (Fiscal Year Auto-Resolution, C396373) the blank FY is filled with the current FY "whose alpha-code family matches the invoice date", mod-invoice@c5274cc `InvoiceLineHelper.java:676-688` / `InvoiceHelper.java:145-172` resolve it from the funds' current FY and never read the invoice date — verify on an environment.
@@ -918,3 +921,4 @@ Invoices is strongly **`Functional` (~95%)**, median ~8 steps, `User Journey` ~1
 - 2026-12-06: corrected delete note in API surface; previous text: `` Approved or Paid invoices cannot be deleted (`approvedOrPaidInvoiceDeleteForbiddenError`; docs: delete only in Open/Reviewed). ``; source: mod-invoice@c5274cc `InvoiceRestrictionsUtil.java:22-28`.
 - 2026-12-06: corrected rule 32; previous text: `32. Invoices can be deleted only in Open or Reviewed;`; source: mod-invoice@c5274cc `InvoiceRestrictionsUtil.java:22-28`, ui-invoice@0c33241 `InvoiceActions.js:33`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 3 corrections, 1 conflicts recorded; sources: mod-invoice@c5274cc, ui-invoice@0c33241.
+- 2026-12-06 (Phase 4 cross-area notes): +1 pointers to related rules in other areas.

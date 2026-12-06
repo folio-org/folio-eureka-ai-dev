@@ -597,6 +597,10 @@ Data Export: **`Other` ~93%**, median ~6 steps, `User Journey` ~0%. Cases run an
 - `mod-fqm-manager` — lists: `fqm-query (optional)`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **inventory-browse.md:** .cql exports read the search index; records not yet indexed are missing [source: mod-data-export@d4209cc; verified in inventory-browse.md Phase 4]
+- **inventory.md:** deleted/discoverySuppress consistency and SRS sync for MARC instances [source: mod-inventory@3eb742e; verified in inventory.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [x] **TestRail not queried on 2026-11-24 (bridge disconnected)** — case IDs added in this refresh (C1003543, C1030053, C1030056, C1030057, C1045406–C1045408, C1045995, C1046001–C1046005, C1046010, C1273176, C831974, C805755, C958465, C958466 …) come from stripes-testing spec titles; their TestRail steps were not read. — **Resolved 2026-12-04:** all cases in this area's sections (incl. this one) were read in full; new texts and capability sets are in "TestRail full read (2026-12-04)". Rules in those cases that are not listed there were not re-derived.
@@ -683,3 +687,4 @@ Data Export: **`Other` ~93%**, median ~6 steps, `User Journey` ~0%. Cases run an
 - 2026-12-04: TestRail full read of 266 cases (steps + expected results); added 13 UI messages, 21 verified capability sets, 1 invalid capability names found in cases.
 - 2026-12-06: corrected rule 29 (added UI-level qualifier); previous text: `` 29. **A locked profile is read-only for `Settings - UI-Data-Export Settings - Edit` users: Actions offers only Duplicate**; Lock-capability users can edit a locked profile. (UIDEXP-414 Sc6; Cypress C1030057, C1046003, C1003543, C1045995) ``; source: mod-data-export@d4209cc `service/JobProfileService.java:182-192`, `service/MappingProfileService.java:188-199`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +5 rules, 1 corrections, 0 conflicts recorded; sources: mod-data-export@d4209cc, ui-data-export@ad5dd17.
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

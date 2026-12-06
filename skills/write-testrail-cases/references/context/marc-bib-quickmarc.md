@@ -378,6 +378,10 @@ MARC Bib / quickMARC: **`Func` ~79%** / Other ~21%, median ~8 steps, `User Journ
 - `mod-fqm-manager` — lists: `source-storage-records`
 <!-- context-deepen:coverage-and-deps:end -->
 
+### Phase 4 cross-area notes (2026-12-06)
+- **data-import.md:** SRM caches mapping parameters for 60 s (MODSOURMAN-1469), affecting new authority source files and locations [source: mod-source-record-manager@f0bdd6d; verified in data-import.md Phase 4]
+- **marc-authority.md:** heading-update pipeline mod-entities-links → Kafka → SRS (async) [source: mod-entities-links (see marc-authority.md); verified in marc-authority.md Phase 4]
+
 ## Known Gaps / Items to Verify
 
 - [ ] **Stale Cypress constants**: `quickMarcEditor.js` still holds legacy strings (`Record cannot be saved with more than one field 245.`, `Record cannot be saved. Can only have one MARC 001.`, `Record cannot be saved with more than one 010 field`, `Record cannot be saved without 008 field`) whose bib keys are no longer referenced in ui-quick-marc `src` — confirm in env which wording a bib user sees before reusing them; backend `Field is non-repeatable.` / `Field {tag} is required.` are case-confirmed.
@@ -395,3 +399,4 @@ MARC Bib / quickMARC: **`Func` ~79%** / Other ~21%, median ~8 steps, `User Journ
 ## Change log
 - 2026-12-06: Known Gap "validate endpoint severity" marked resolved (checkbox `- [ ]` → `- [x]`, text kept); source: mod-quick-marc@5b51ee7 `RecordsEditorApiImpl.java:62-66`, `ValidationServiceImpl.java:64-74,141-147`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 0 corrections, 0 conflicts recorded (1 Known Gap resolved); sources: mod-quick-marc@5b51ee7, mod-source-record-storage@9d326f7. (Section created because the file had no Change log.)
+- 2026-12-06 (Phase 4 cross-area notes): +2 pointers to related rules in other areas.

@@ -706,6 +706,12 @@ Check-out is small (~34 cases), **mixed Type (~51% `Functional` / 43% `Other`)**
 <!-- context-deepen:coverage-and-deps:end -->
 
 <!-- context-deepen:defects:start -->
+
+### Phase 4 cross-area notes (2026-12-06)
+- **users.md:** DELETE /users-keycloak/users/{id} has no open-loan check → loan can be left with an unknown user [source: mod-users-keycloak@a670176; verified in users.md Phase 4]
+- **circulation-settings.md:** circulation rules are cached and refreshed by Kafka; a rule pointing at a deleted policy fails with "Loan policy <id> could not be found, please check circulation rules" [source: mod-circulation@449418d; verified in circulation-settings.md Phase 4]
+- **fees-fines.md:** Maximum outstanding fee/fine balance block triggers only when the total is strictly greater than the limit [source: mod-patron-blocks (see fees-fines.md); verified in fees-fines.md Phase 4]
+
 ## Check out Error Codes (mod-circulation)
 
 > **Confirmed** from `folio-org/mod-circulation/src/main/java/org/folio/circulation/support/ErrorCode.java` and the classes that raise them (master 2026-12-03). Only codes raised on the check out path are listed; renewal codes are in loans.md, request codes in requests.md.
@@ -779,3 +785,4 @@ Check-out is small (~34 cases), **mixed Type (~51% `Functional` / 43% `Other`)**
 - 2026-12-06: corrected the 2026-07-21 "already-loaned item" correction note in Exact UI Texts; previous text: `` > **Correction (2026-07-21):** the block on an already-loaned item renders the modal heading `Item not checked out` with body `Cannot check out item that already has an open loan.` (key `messages.itemHasOpenLoan`). Earlier notes calling this "Item is already checked out" were a test-author paraphrase — use the source string. ``; source: ui-checkout@fd355da `ErrorModal.js:42-55`, mod-circulation@449418d `AlreadyCheckedOutValidator.java:34`.
 - 2026-12-06: item status table extended with Aged to lost and Intellectual item (blocked); source: mod-circulation@449418d `ItemStatusValidator.java:59-63`.
 - 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 2 corrections, 0 conflicts recorded; sources: mod-circulation@449418d, ui-checkout@fd355da.
+- 2026-12-06 (Phase 4 cross-area notes): +3 pointers to related rules in other areas.
