@@ -85,6 +85,11 @@ Create in the tenant chosen in the `Member` dropdown [en.json `consortiumManager
 ### Publish coordinator / sharing (backend, BaseSharingService.java)
 Share = for **every** consortium tenant (not only selected members): PUT if the tenant already has the record, otherwise POST; payload source set to `consortium` (settings) / `CONSORTIUM` (roles `type`, policies `source`). Delete share = DELETE in every tenant holding it; tenants where DELETE failed get PUT with source `user`/`REGULAR` (record becomes local there).
 
+### User affiliations & shadow users (event-driven, mod-users → mod-consortia-keycloak)
+- **In consortium tenants mod-users writes an outbox event and mod-consortia-keycloak (central context) reacts: create of a staff or system user in any tenant → primary affiliation to that tenant (no-op if one exists), patron create → no event; update where the user has no primary affiliation (patron → staff) → primary affiliation created; update to type `patron` (staff → patron) → primary affiliation and all shadow users (with their capabilities/roles) deleted in every tenant; delete of a user → primary affiliation and all orphaned shadow users (active and inactive) deleted, incl. capabilities/roles.** [source: mod-consortia-keycloak@1a790b3 `src/main/java/org/folio/consortia/service/impl/UserAffiliationServiceImpl.java:46-187`, `UserTenantServiceImpl.java:335-357`; mod-users@2a7a624 `src/main/java/org/folio/event/service/UserOutboxService.java:85-123,253-265`] (verified 2026-12-06)
+  - Tests: create staff in Member-1 → `GET /consortia/{id}/user-tenants?userId=` shows `isPrimary=true` for Member-1; assign Member-2, then switch staff → patron → shadow user removed from Member-2, Affiliations accordion empty / Negative-boundary: create patron → no user-tenant record; patron → staff → primary affiliation appears (eventually).
+  - Depends on: users (User type change modal, Affiliations accordion), eureka (roles/capabilities per tenant removed with shadow users); async — outbox processed right after commit, `_timer` fallback every 30 min; Regression risk: H — assertions need wait/refresh.
+
 ---
 
 ## Main Sections / UI Structure
@@ -142,6 +147,9 @@ Backend validation/errors (Karate `mod-consortia/features/tenant.feature`, `shar
 - Unknown consortium → 404 `Object with consortiumId [<id>] was not found`.
 - PUT tenant with mismatched id → 400 `Request body tenantId and path param tenantId should be identical`; central tenant cannot be deleted (`Central tenant [%s] cannot be deleted.`).
 - Sharing request with mismatched ids → 400 `Mismatch id in path to settingId|roleId|policyId in request body`.
+- **Affiliation assign/unassign API: `POST /consortia/{id}/user-tenants` returns 200 (not 201); the user must have a primary affiliation, else 404 `User with userId [<id>] doesn't have primary affiliation` (also for a random UUID); a home user of type patron/dcb/shadow/system → 502 `User type is not applicable for shadow user creation`; it creates the shadow user in the target tenant or re-activates the existing one, reusing the username stored on unassign. `DELETE /consortia/{id}/user-tenants?userId=&tenantId=`: primary → 400 `User with id [<id>] has primary affiliation with tenant [<tenant>]. Primary Affiliation cannot be deleted`; central tenant → 400 `User with id [<id>] has required affiliation in central tenant [<tenant>]. It cannot be deleted`; no such affiliation → 404; otherwise 204, the shadow user is set `active=false` (not deleted) and the record moves to the inactive-affiliation table.** [source: mod-consortia-keycloak@1a790b3 `src/main/java/org/folio/consortia/service/impl/UserTenantServiceImpl.java:121-235`, `service/impl/UserServiceImpl.java:38,102-120`, `exception/UserAffiliationException.java:4-7`, `controller/ErrorHandlingController.java:34-35,80-81,99-100`, `controller/UserTenantController.java:46-53`] (verified 2026-12-06)
+  - Tests: assign Member-2 → shadow user Active in Member-2 Users; unassign → shadow user Inactive there; re-assign → same id and username, Active / Negative-boundary: unassign primary, unassign central, assign for a patron, assign for a random UUID.
+  - Depends on: users (Affiliations modal messages), eureka; Assumption: the UI warning "Unassigning an affiliation will remove all permissions…" is not implemented by this code path (unassign only deactivates the shadow user; role removal not traced) — verify in env; Regression risk: M.
 
 ---
 
@@ -340,6 +348,12 @@ Expected: Role present in every tenant, Type "Consortium", Centrally managed "Ye
 - Member tenant settings: a shared value is read-only in the member's own Settings; local values created from CM are editable there (UICONSET-177 AC note; C400671 family).
 - Data export logs visibility depends only on Data export permissions in the viewed tenant, not on central permissions (UICONSET-216, UICONSET-183): visible with "Data export: Can view only"/"…view logs"; hidden with only Settings (Data export) perms.
 - Custom links: max 10 per tenant; `New` hidden when the limit is reached for the selection; a shared link is created only in tenants under the limit, others report failure (UICONSET-248 comments; `InstanceCustomLinks.js` LINK_LIMIT).
+- **Shadow user content: id = home user id, username `<home username>_<5 random a-z letters>`, type `shadow`, active, `personal` first/last name, email, mobilePhone and preferredContactTypeIds copied from the home user, custom field `originaltenantid` = home tenant.** [source: mod-consortia-keycloak@1a790b3 `src/main/java/org/folio/consortia/service/impl/UserServiceImpl.java:102-136`, `utils/HelperUtils.java:24-34`] (verified 2026-12-06)
+  - Tests: assign Member-2 to a staff user `jdoe` → shadow user `jdoe_xxxxx` in Member-2 with copied name/email / Negative-boundary: phone (not mobile) and addresses are not copied.
+  - Depends on: users (shadow-user read-only contact info); Regression risk: L.
+- **Username, first/last name or email changes of the home (primary) user are pushed to the shadow users in all tenants, including unassigned (inactive) ones, whose active flag is preserved; a username change also regenerates the shadow username, updates the user-tenant records and re-creates the Keycloak IdP link.** [source: mod-consortia-keycloak@1a790b3 `src/main/java/org/folio/consortia/service/impl/UserTenantServiceImpl.java:244-290`, `UserAffiliationServiceImpl.java:96-110`] (verified 2026-12-06)
+  - Tests: change last name/email of a staff user in the home tenant → shadow users in Member-2 (assigned) and Member-3 (unassigned) updated, Member-3 stays Inactive / Negative-boundary: change phone or mobile phone only → event sent but shadow user not updated (not part of the sync).
+  - Depends on: users, eureka (login via IdP link after username change); async; Regression risk: M.
 
 ---
 
@@ -586,3 +600,4 @@ Consortium Manager: **`Func` 100%**, median **~18 steps** (the largest cases in 
 
 ## Change log
 - 2026-12-04: TestRail full read of 331 cases (steps + expected results); added 57 UI messages, 34 verified capability sets, 3 invalid capability names found in cases.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 0 corrections, 0 conflicts recorded; sources: mod-consortia-keycloak@1a790b3, mod-users@2a7a624.
