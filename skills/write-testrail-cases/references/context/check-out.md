@@ -101,6 +101,8 @@ Scan patron card (barcode / username / external system ID / custom field / patro
 | Checked out | Blocked — "Item is already checked out" |
 | Declared lost | Blocked — status-specific message |
 | Claimed returned | Blocked — status-specific message |
+| Aged to lost | Blocked — status-specific message (mod-circulation@449418d `ItemStatusValidator.java:59-63`, added 2026-12-06) |
+| Intellectual item | Blocked — status-specific message (same source, added 2026-12-06) |
 | Withdrawn | Requires confirmation modal |
 | Missing | Requires confirmation modal |
 | Lost and paid | Requires confirmation modal |
@@ -236,7 +238,7 @@ A **proxy** is a patron who checks out items on behalf of another patron (the **
 | Items awaiting pickup | `Borrower has {count} item(s) awaiting pickup at this service point.` | [confirmed — `awaitingPickupMessage`] |
 | Items held for use at location | `Borrower has {count} item(s) held for use at location at this service point.` | [confirmed — `awaitingPickupMessageHeld`] |
 
-> **Correction (2026-07-21):** the block on an already-loaned item renders the modal heading `Item not checked out` with body `Cannot check out item that already has an open loan.` (key `messages.itemHasOpenLoan`). Earlier notes calling this "Item is already checked out" were a test-author paraphrase — use the source string. The Declared-lost/Claimed-returned hard-block wording ("...and cannot be checked out") is **not** in the ui-checkout translation file — it comes from mod-circulation (backend) and is surfaced via the case (C9196); verify in env rather than treating it as a fixed UI string.
+> **Correction (2026-07-21, re-corrected 2026-12-06 from source):** both texts are real; which one shows depends on the item status. mod-circulation collects ALL check-out validation failures into one 422, and ui-checkout `ErrorModal` renders one paragraph per error but hides `ITEM_HAS_OPEN_LOAN` unless it is the only error. An item in status `Checked out` returns `Item is already checked out` (no code) + `ITEM_HAS_OPEN_LOAN` → the modal `Item not checked out` shows only `Item is already checked out`. `Cannot check out item that already has an open loan.` (key `messages.itemHasOpenLoan`) shows only when the item has an open loan but a status other than `Checked out`. [source: ui-checkout@fd355da `src/components/ErrorModal/ErrorModal.js:42-55`, `src/constants.js:28-30`; mod-circulation@449418d `domain/validation/AlreadyCheckedOutValidator.java:34`, `domain/validation/ExistingOpenLoanValidator.java:37`, `domain/validation/CheckOutValidators.java:104-106,238-270`, `resources/CheckOutByBarcodeResource.java:149-171`] (verified 2026-12-06) The Declared-lost/Claimed-returned hard-block wording ("...and cannot be checked out") is **not** in the ui-checkout translation file — it comes from mod-circulation (backend) and is surfaced via the case (C9196); verify in env rather than treating it as a fixed UI string.
 
 ### Error / Failure Messages
 
@@ -604,6 +606,9 @@ No ECS-specific test cases found in TestRail section 116. All 33 cases have `cus
 2. A patron without a barcode cannot have items checked out; "Item not checked out" modal shows `User does not have a barcode. A user barcode is required to check out an item.` (cases + jira: UICHKOUT-737)
 3. Item barcodes must NOT be trimmed; leading/trailing spaces are preserved and the correct check out note modal appears for the untrimmed barcode. (cases + jira: UICHKOUT-903, UICHKOUT-506)
 4. Items with statuses Declared lost or Claimed returned cannot be checked out regardless of permissions; only Close is offered in the error modal. (cases)
+   - **Full BE hard-block list: `Declared lost`, `Claimed returned`, `Intellectual item`, `Aged to lost` → 422 `{title} ({materialType}) (Barcode: {barcode}) has the item status {status} and cannot be checked out` (no error code, so no Override even with the override capability).** [source: mod-circulation@449418d `src/main/java/org/folio/circulation/domain/validation/ItemStatusValidator.java:53-64`; `domain/validation/CheckOutValidators.java:119-130`] (verified 2026-12-06)
+     - Tests: — / Negative-boundary: one case per status (incl. Aged to lost); user with override capability still sees only Close.
+     - Depends on: loans (aged to lost job), inventory; Regression risk: low.
 5. Items with statuses Withdrawn, Missing, or Lost and paid require confirmation modal; modal wording includes exact item status and whether suppressed from discovery. (cases + jira: UICHKOUT-605)
 6. Multipiece items require the "Confirm multipiece check out" modal; Cancel does not check out; X button and Cancel both dismiss; default keyboard focus is on Check out button. (cases + jira: UICHKOUT-982)
 7. Items with check out notes display the "Confirm check out" modal before checkout; notes are sorted most-recently-added first; each note shows date/time, text, adder name (Lastname, Firstname). (cases)
@@ -640,6 +645,19 @@ No ECS-specific test cases found in TestRail section 116. All 33 cases have `cus
 38. Check out of an item that has an open request by another patron is a separate, not-implemented feature (override non-requester); do not assert the Override button on that modal. (C784466, UICHKOUT-954 Draft, UICHKOUT-961 spike Done, Confluence 1026752536)
 39. The `Who are you acting as?` modal needs a proxy relationship configured in Users first; expired proxy relationship text is `Proxy relationship expired`, expired sponsor `Sponsor user record expired`. (en.json `proxyExpired`, `sponsorExpired`; docs; C433)
 40. Check out print layout (Ctrl+P): borrower, optional proxy and per-item sections; no print layout for due date receipt there — the receipt is printed from Loan details (`Print due date receipt`). (C1030828 / UICHKOUT-981; docs)
+
+Source-verified additions (Phase 4, 2026-12-06):
+
+- **One modal, many errors: the `Item not checked out` modal lists one paragraph per BE error (known code → translation, otherwise the BE `message`); `ITEM_HAS_OPEN_LOAN` is hidden when other errors are present.** [source: ui-checkout@fd355da `src/components/ErrorModal/ErrorModal.js:42-100`; `src/constants.js:28-30`; mod-circulation@449418d `resources/CheckOutByBarcodeResource.java:149-171`] (verified 2026-12-06)
+  - Tests: scan a Checked-out item → exactly `Item is already checked out` / Negative-boundary: open loan + item status edited to another status → only `Cannot check out item that already has an open loan.`; patron with manual block + non-loanable item (no override) → both messages listed.
+  - Depends on: loans (open loan), inventory (item status edit); Regression risk: UICHKOUT-980 history — single-error rendering is fragile.
+- **`Override` appears when the user has `ui-users.overrideItemBlock` or `ui-users.override-item-block.execute` AND at least one error in the modal has code `ITEM_NOT_LOANABLE` or one of the six `ITEM_LIMIT_*` codes — even when a non-overridable error is listed too.** [source: ui-checkout@fd355da `src/components/ErrorModal/ErrorModal.js:50-52,109-110`; `src/constants.js:14-26`] (verified 2026-12-06)
+  - Tests: not-loanable item + override capability → Override + Close / Negative-boundary: no capability → Close only; item-limit + another non-overridable error → Override still shown (Assumption: follow-up override result not verified).
+  - Depends on: users (capability sets); Regression risk: low. Refines rules 9 and 35.
+- **At check-out, if the item's queue already contains a Recall (e.g. A's hold Awaiting pickup + B's recall) and the new loan is not yet flagged `dueDateChangedByRecall`, the new loan's due date is truncated at once by the loan policy recall rules, then closed-library due-date management applies.** [source: mod-circulation@449418d `resources/CheckOutByBarcodeResource.java:191`; `domain/LoanService.java:28-57` (`truncateLoanWhenItemRecalled`)] (verified 2026-12-06)
+  - Tests: A's hold Awaiting pickup + B's recall; check out to A → due date per recall return interval / minimum guaranteed period, loan flagged / Negative-boundary: queue with only Holds → normal (or alternate-hold) due date.
+  - Depends on: requests, loans (recall flag lifecycle); Regression risk: medium. Assumption (audit limitation): whether a recall notice is sent on this path was not verified.
+
 
 ---
 
@@ -716,6 +734,7 @@ Check-out is small (~34 cases), **mixed Type (~51% `Functional` / 43% `Other`)**
 - [ ] TestRail not exhaustively re-read: only titles/refs of all 34 section-116 cases plus full bodies of C777, C380512, C380718, C347838, C430, C688738, C1263905 and C6664 were read in this refresh; other steps/expected texts in the file are from the earlier build.
 - [ ] `circulation-bff` vs `circulation` check-out switch condition in ScanItems.js not traced (`getCheckoutMutator`); which backend path an environment uses is unknown.
 - [ ] Declared lost / Claimed returned UI wording is backend-sourced (mod-circulation) — not in ui-checkout translations; the status-blocked modal text for these two statuses must be read from C9196 or the env.
+  - Resolved 2026-12-06 (BE side): text is `{title} ({materialType}) (Barcode: {barcode}) has the item status {status} and cannot be checked out` — mod-circulation@449418d `CheckOutValidators.java:119-130`; it applies to Aged to lost and Intellectual item too. UI shows the BE `message` as-is (no code). Still confirm rendering once in env.
 - [ ] Custom item status settings (UICHKOUT-630, Closed 2026-04-22): no ui-checkout 13.1.0 translation key or TestRail case found; the designed texts (`Item has item status <A> and cannot be checked out.`) are unverified.
 - [ ] Item-limit / patron-group-limit block wording at UI for Karate-covered limits (items charged out, overdue items, lost items, fee/fine balance, recalls) is not in ui-checkout translations (only the six item-limit messages are) — confirm in env or mod-circulation/mod-patron-blocks.
 - [ ] CIRC-2691 (in-house use: checked out item override, Done 2026-11-09) and UICHKIN-515 in-house use: no TestRail case and no ui-checkout change found — verify behaviour at Check out.
@@ -754,3 +773,9 @@ Check-out is small (~34 cases), **mixed Type (~51% `Functional` / 43% `Other`)**
 ### TestRail — cases created since 2026-06-16: 1 (0 manual, 1 automated/Karate)
 
 - No new manual cases.
+
+## Change log
+
+- 2026-12-06: corrected the 2026-07-21 "already-loaned item" correction note in Exact UI Texts; previous text: `` > **Correction (2026-07-21):** the block on an already-loaned item renders the modal heading `Item not checked out` with body `Cannot check out item that already has an open loan.` (key `messages.itemHasOpenLoan`). Earlier notes calling this "Item is already checked out" were a test-author paraphrase — use the source string. ``; source: ui-checkout@fd355da `ErrorModal.js:42-55`, mod-circulation@449418d `AlreadyCheckedOutValidator.java:34`.
+- 2026-12-06: item status table extended with Aged to lost and Intellectual item (blocked); source: mod-circulation@449418d `ItemStatusValidator.java:59-63`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 2 corrections, 0 conflicts recorded; sources: mod-circulation@449418d, ui-checkout@fd355da.

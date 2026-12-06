@@ -72,6 +72,11 @@ Confirmed status values: `New - Awaiting confirmation`, `Open - Not yet filled`,
 
 Only events for the **primary** ECS request (or a non-ECS request) are processed; secondary/intermediate request events are ignored (`RequestEventHandler.java`). Each transition fires only when both the old circulation status and the current mediated step match — e.g. checking in at the pickup SP before `Send item in transit` does not move the mediated request to `Open - Awaiting pickup`.
 
+- **Confirm picks one of two paths. Local: the instance exists in the Secure tenant AND (item-level: the selected item is a Secure-tenant item; title-level: the instance has any Secure-tenant item) → a plain circulation request in the Secure tenant (Hold Shelf, pickup = Interim SP, same real requester; no mod-tlr, no fake patron, no secondary/intermediate requests). Otherwise: ECS TLR via mod-tlr, after which the primary request's `requesterId` is switched from the fake patron back to the real Secure patron.** [source: mod-requests-mediated@183efcf `src/main/java/org/folio/mr/service/impl/MediatedRequestActionsServiceImpl.java:72-108` (`confirm`, `createRequest`, `createLocalRequest`, `createEcsTlr`, `revertPrimaryRequestRequesterInfo`), `:140-168` (`localInstanceExists`, `localItemExists`), `:170-181` (`buildRequest`)] (verified 2026-12-06)
+  - Tests: (a) local instance + local item → one request in the Secure tenant, nothing in Central/Member; (b) shared instance with Member item → ECS TLR (primary in Secure, secondary in Member) / Negative-boundary: title-level on a shared instance that also has a Secure-tenant item → local path (no ECS); mod-tlr unavailable → only the local path works.
+  - Depends on: requests (ECS TLR), dcb (mod-tlr uses mod-dcb), search (local item lookup via `searchService.searchItems`); Regression risk: medium — wrong path gives unexpected requests in other tenants. Assumption (audit): search-index lag may hide a just-created local item.
+  - Mediated status becomes `Open - Not yet filled` only if the created circulation request has that status; `confirmedRequestId`, item id and barcode are copied from it (`:110-138`).
+
 ---
 
 ## Exact UI Texts [all confirmed — ui-requests-mediated en_US.json]
@@ -210,6 +215,10 @@ The `New mediated request` form itself exposes a `Confirm` button (enabled once 
 
 Loans endpoints forward to mod-circulation in the Secure tenant, then mirror the action to the Central fake-patron loan via mod-tlr (MODREQMED-135/146/152 "Logic"). UI calls confirm via `circulation-bff`, not directly (UIREQMED-39, package.json).
 
+- **No BE status guard on PUT, DELETE or Confirm: PUT and DELETE work on a mediated request in any status (DELETE is a hard delete); Confirm checks only the requester. Only Decline checks status (`mediatedRequestStatus=New` AND step `Awaiting confirmation`). The UI's "actions only for New" is a UI-side restriction.** [source: mod-requests-mediated@183efcf `service/impl/MediatedRequestsServiceImpl.java:83-102` (`update`, `delete`); `service/impl/MediatedRequestActionsServiceImpl.java:72-80,394-402`; `service/impl/MediatedRequestDetailsServiceImpl.java:748-769` (status parsing only)] (verified 2026-12-06)
+  - Tests: — / Negative-boundary (API): PUT on a `Closed - Declined` request → succeeds and changes the record; DELETE on an Open request → record removed, the circulation request remains; Confirm on an already confirmed request → observe (Assumption: second circulation request or a duplicate error — not traced).
+  - Depends on: requests; Regression risk: data-integrity — Recommendation: raise as a defect only after checking product-owner intent.
+
 ### Error codes (mod-requests-mediated `ErrorCode.java`)
 
 | Code | Message | When |
@@ -285,6 +294,9 @@ Source mapping (ui-requests-mediated `package.json` → `stripes.permissionSets`
 22. Confirmed requests are routed through the Interim service point (Hold Shelf); the original fulfillment preference and delivery address are restored on Confirm item arrival, so Delivery requests end in `Open - Awaiting delivery`. (`MediatedRequestActionsServiceImpl.java`; C957383; C633458; MODREQMED-127)
 23. `Send item in transit` prints the `Transit (Mediated requests)` staff slip and sets `Open - In transit to be checked out`; the in-transit date is the current date/time. (UIREQMED-40, UIREQMED-104; C618998, C569599)
 24. Save and Confirm are both rejected for an Inactive requester (codes 100 / 102), and no fake patron or circulation request is created in any tenant. (MODREQMED-149; ErrorCode.java; C825435, C825436)
+    - **"Inactive" here means `active=false` OR user not found; the expiration date is NOT checked. Only POST (Save) and Confirm validate the requester — PUT (Edit) has no inactive check, so an existing New request can be edited for a now-inactive patron; only Confirm then fails.** [source: mod-requests-mediated@183efcf `service/impl/ValidatorServiceImpl.java` (`validateRequesterForSave`, `validateRequesterForConfirm`); `service/impl/UserServiceImpl.java:41-51` (`isInactive`); `service/impl/MediatedRequestsServiceImpl.java:70-91`; `domain/type/ErrorCode.java:8,10`] (verified 2026-12-06)
+      - Tests: active user with expiration date in the past → Save succeeds (then observe circulation on Confirm) / Negative-boundary: requester deleted after Save → Confirm → code 102; requester made inactive → Edit & Save succeeds, Confirm fails.
+      - Depends on: users; Regression risk: low.
 25. `Save & close` needs only title/item + requester; `Confirm` also needs request type, fulfillment preference and pickup SP / delivery address. If circ rules allow no request type, the request can still be saved. (UIREQMED-22, UIREQMED-49, UIREQMED-97; C594452)
 26. Editing a request whose instance, item or requester was deleted keeps the stale value in the field with the matching `… does not exist` error. (UIREQMED-51; C594453, C594454, C594455)
 27. A title-level Page request in `New - Awaiting confirmation` has no item information until confirmed (`There is no item information for this request.`). Expected behaviour, not a bug. (MODREQMED-208; en.json `mediatedRequestDetail.item.noInformation`)
@@ -395,3 +407,7 @@ Added 2026-11-24:
 - C1528161 [LoC, API] Check error handling for Secure loan renewal override scenarios that cannot be reproduced on UI — refs UIU-3537,CIRC-2632
 - C1525841 [LoC, API] Check error handling for Secure loan renewal scenarios that cannot be reproduced on UI — refs UIU-3537,CIRC-2632
 - C1434658 Mediated Requests application is available only in Secure tenant — refs BF-1522
+
+## Change log
+
+- 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 0 corrections, 0 conflicts recorded; sources: mod-requests-mediated@183efcf. Note: rule 9 ("three tenants is the norm") kept; the local Secure-tenant confirm path is added as a required variant.

@@ -241,6 +241,9 @@ A floating collection allows items to stay at whichever library service point th
 - If only one is floating (or neither): normal routing applies
 - Only one floating location per service point is recommended
 - Floating must be enabled at installation level
+- **Floating is active only when mod-circulation runs with env var `ENABLE_FLOATING_COLLECTIONS=true` (default `false`) AND the item's location is floating; the item then floats to the FIRST floating location served by the check-in SP (no defined order — hence the "one floating location per SP" recommendation). If the SP serves no floating location, normal routing applies.** [source: mod-circulation@449418d `src/main/java/org/folio/Environment.java:24-26`; `resources/CheckInProcessAdapter.java:325-337` (`findFloatingDestination`); `domain/Item.java:388-393`; `resources/CheckInByBarcodeResource.java:195-196`] (verified 2026-12-06)
+  - Tests: env on, both locations floating → Available, effective location = SP's floating location, no transit slip / Negative-boundary: env off (default) → normal In transit even when both locations are flagged floating; SP serving two floating locations → result not deterministic (avoid in preconditions).
+  - Depends on: inventory (locations, SP ↔ location), deployment env vars; Regression risk: an env setting failure looks like a product defect — record the env var in preconditions.
 
 ---
 
@@ -253,6 +256,9 @@ When a requested item is checked in at the patron's chosen pickup service point:
 3. Optional: print hold slip (checkbox)
 4. Click **Close** → item status → **Awaiting pickup**
 5. FOLIO sets **hold shelf expiration date/time** automatically (based on service point settings)
+   - **Calculation detail: set only if the request has no hold shelf expiration date yet (an existing date is kept): check-in time + pickup SP `Hold shelf expiration period`, then the pickup SP's hold-shelf closed-library setting applied against the pickup SP calendar (tenant time zone); for Minutes/Hours periods the default "keep the current due date" becomes "keep the current due date-time". `Open - In transit` and `Open - Awaiting delivery` remove the date.** [source: mod-circulation@449418d `src/main/java/org/folio/circulation/domain/UpdateRequestQueue.java:215-270,277-289`] (verified 2026-12-06)
+     - Tests: SP period 3 days, day +3 closed, "Move to the end of the next open day" → expiration = end of next open day / Negative-boundary: Hours period with default setting → exact date-time; check in at a non-pickup SP (In transit) → no date, then set on check-in at the pickup SP.
+     - Depends on: requests (Awaiting pickup, Pickup expired), service points + calendar, tenant time zone; Regression risk: time-zone defects (loans CIRC-2706). Assumption (audit limitation): pickup SP without a calendar not traced.
 6. Pickup notice sent to patron when the check in **session ends** (if notice policy configured)
 
 **Important:** The pickup notice is NOT sent immediately on check in — it is sent when the session ends.
@@ -878,3 +884,7 @@ Remaining (genuine) gaps:
 - C1602577 [ECS] "In-house use" checkbox is not displayed at Central tenant (UICHKIN-517)
 - C1621488 .. C1621493 CIRC-2691 API-level cases: unconfirmed rejected / confirmed two check-ins / In transit status / available needs no confirmation / override without in-house use / Circulation log entries
 - Related section 72019 "For use at location (reading room circulation)": C870002, C916267, C869999, C1307935 (settings)
+
+## Change log
+
+- 2026-12-06 (Phase 4, source-verified enrichment): +2 rules, 0 corrections, 0 conflicts recorded; sources: mod-circulation@449418d.
