@@ -168,9 +168,16 @@ One budget per Fund per Fiscal Year.
 ### Budget status values
 Schema enum (acq-models `budget.json`): `Active`, `Frozen`, `Inactive`, `Planned`, `Closed`.
 - Active - current; accepts transactions
-- Planned - future budget; not yet active for transactions (FOLIO still allows a Planned budget in the current FY and an Active one in a future FY — MODFIN-407 comment)
+- Planned - future budget; **accepts transactions** (BE allows Active or Planned — see rule below) (FOLIO still allows a Planned budget in the current FY and an Active one in a future FY — MODFIN-407 comment)
 - Closed - no longer accepting transactions; typically set during fiscal year rollover
 - Frozen / Inactive - budget paused / no longer in use (docs.folio.org Finance → Budget fields)
+
+- **Every batch transaction (allocation, transfer, encumbrance, pending payment, payment, credit) is rejected with 400 `budgetIsNotActiveOrPlanned` (`Cannot process transactions because a budget is not active or planned`, parameter `fundCode`) if any budget loaded for the batch is not Active or Planned** [source: mod-finance-storage@c681205 `src/main/java/org/folio/service/transactions/batch/BatchTransactionChecks.java:75-85`, `service/transactions/batch/BatchTransactionService.java:107-115`] (verified 2026-12-06)
+  - Tests: allocation to a Planned budget succeeds; open an order whose fund has a Planned budget in the order's FY / Negative-boundary: budget Frozen → increase allocation fails; Inactive or Closed budget → order Open / invoice Approve fails.
+  - Depends on: orders (open/close/unopen), invoices (approve/pay/cancel) all use this batch; Regression risk: only budgets touched by the batch are checked (cancel can still work with an Inactive budget of another fund). Which budgets the batch loads in multi-FY cases was not traced.
+- **Budget edit (`PUT /finance/budgets/{id}`) ignores amount fields from the request (allocated, encumbered, awaitingPayment, expenditures, credits, netTransfers, available, unavailable … are taken from storage) and re-checks both allowable limits whenever the % is set, regardless of ledger flags → 422 `allowableEncumbranceLimitExceeded` / `allowableExpenditureLimitExceeded`** [source: mod-finance@bc0a686 `src/main/java/org/folio/services/budget/BudgetService.java:70-132,136-185`] (verified 2026-12-06)
+  - Tests: raise allowable encumbrance 100 → 110 → saved / Negative-boundary: allocated 100, encumbered 80 → set allowable encumbrance 70 % → 422 even with ledger restrictions off; API PUT with changed `allocated` → value unchanged.
+  - Depends on: none; Regression risk: the UI text for these two codes was not found in ui-finance en.json — assert on the API or verify the toast in the environment.
 
 ### Expense classes
 - Optional sub-categories within a budget (e.g. Monographs, Serials, Electronic)
@@ -296,11 +303,15 @@ In case of data inconsistency (e.g. transactions deleted administratively):
 
 | Record | Can be deleted when... |
 |---|---|
-| Budget | Status is Planned or Closed; no transactions |
+| Budget | Any status; no transactions of the fund in that FY other than one-sided allocations (see rule below) |
 | Fund | No active budget with transactions; not referenced by open orders or unpaid invoices |
 | Ledger | No active funds |
 | Group | Always deletable (no transactional dependency) |
 | Fiscal Year | Not referenced by any ledger |
+
+- **Budget delete has no status condition: it fails (400 `transactionIsPresentBudgetDeleteError`, UI `Budget can not be deleted, because it has transactions`) if the fund has, in the budget's FY, any non-allocation transaction or a fund-to-fund allocation; one-sided allocations are deleted with the budget and group-fund-FY links removed** [source: mod-finance-storage@c681205 `src/main/java/org/folio/service/budget/BudgetService.java:81-93,212-234`; ui-finance@e9cefe8 `translations/ui-finance/en.json:182`] (verified 2026-12-06)
+  - Tests: Active budget with only an initial allocation → deletable / Negative-boundary: Closed budget with one encumbrance → not deletable; budget with a move allocation (fund-to-fund) → not deletable.
+  - Depends on: orders/invoices transactions; Regression risk: low.
 
 ---
 
@@ -516,7 +527,7 @@ The `Expense classes` accordion inside a budget shows a table with these columns
 23. **A fiscal year series is identified by its alpha code prefix** (e.g. `FYA2025` → alpha `FYA`); rollover requires the next FY to share the same alpha. (cases — C186156)
 24. **A ledger can only be rolled over once from a given source fiscal year.** After Ledger rolls FY-A → FY-B, attempting a second rollover from the ledger's (now-current) FY-B to a further FY-C does not error on FY-C being invalid — it errors because the ledger *already has a completed rollover on record*: `"{ledgerName} was already rolled over from the {fromYearCode} fiscal year to the {toYearCode} fiscal year"`, and the second rollover does not run. Test this as its own scenario (rollover once → succeed; immediately rollover again → blocked with this exact message), not just "rollover succeeds." (cases — C360956)
 25. **"Move allocation" and "Transfer" enforce negative-available differently** — Move allocation is a **hard block**: if the amount would drive total allocation negative, `Confirm` is disabled with the inline message `Total allocation cannot be less than zero` and the action cannot be submitted at all. Transfer, by contrast, **allows** a resulting negative available balance but requires an extra confirmation step: clicking `Confirm` first opens a `Negative available amount` dialog (`Completing this transfer will result in <budgetName> having a negative available amount. Are you sure you would like to complete this transaction?`); only a second `Confirm` on that dialog commits it. Don't write these two actions as having the same negative-balance behavior — one is blocked outright, the other is allowed-with-warning. (cases — C374166, C374183)
-26. **Remaining allowed encumbrance is computed, not just compared to a flat cap**: `remaining allowed encumbrances = (allocated + netTransfers) × allowableEncumbered% − (encumbered + awaitingPayment + expended)`. When a PO's requested encumbrance would exceed this remaining figure (with "Enforce all budget encumbrance limits" active on the Ledger), Opening the order fails with the toast `One or more fund distributions on this order can not be encumbered, because there is not enough money in [{Fund name}].` — order stays `Pending`, the POL's Current encumbrance shows `-`, and no encumbrance transaction is created for that order at all (verify via Fund > Actions > View transactions for current budget). This is the Orders-side symptom of a Finance-side limit; when writing an Orders test for this, cross-check the encumbrance math against this formula rather than guessing a round-number threshold. (cases — C449364)
+26. **Remaining allowed encumbrance is computed, not just compared to a flat cap**: `remaining allowed encumbrances = (allocated + netTransfers) × allowableEncumbered% − max(0, encumbered + awaitingPayment + expended − credited)` (credits reduce the unavailable amount — verified 2026-12-06, see rule 65). When a PO's requested encumbrance would exceed this remaining figure (with "Enforce all budget encumbrance limits" active on the Ledger), Opening the order fails with the toast `One or more fund distributions on this order can not be encumbered, because there is not enough money in [{Fund name}].` — order stays `Pending`, the POL's Current encumbrance shows `-`, and no encumbrance transaction is created for that order at all (verify via Fund > Actions > View transactions for current budget). This is the Orders-side symptom of a Finance-side limit; when writing an Orders test for this, cross-check the encumbrance math against this formula rather than guessing a round-number threshold. (cases — C449364)
 27. **"Available" (and similarly negative budget figures) render in parentheses, not with a minus sign**, since Ramsons — e.g. `($500.00)` for a budget that is $500 over. Pre-Ramsons cases/screenshots show a leading `-` instead; don't assert the old format against a current-release environment. (cases — C374183, C496145)
 28. **A Fund's "Restrict use by location" checkbox blocks Save & close on its own, with no separate confirm step.** Checking it expands a `Locations` accordion showing `Locations must be assigned` while empty; attempting to Save & close with the checkbox checked and zero locations added leaves the user on the Create/Edit page with that warning still showing — it does not throw a toast or navigate away. Unchecking the box removes the requirement immediately (accordion disappears, Save & close proceeds normally). Test both the blocked-save path and the unchecked-passthrough path, not just "restricted funds require locations" as a single assertion. (cases — C423530)
 29. **Rollover based on "Expended" promotes the Planned budget to Active and folds the old Current budget's allocation into it** — after rollover, the old FY's budget becomes `Closed`; the new FY's Planned budget becomes `Active`, with `Initial allocation` = the Planned budget's own pre-set allocation, `Increase in allocation` = the old Current budget's allocated amount, and `Total allocated` = the sum of both. Additionally, any **paid-invoice amount that exceeded the old POL's fund-distribution value** rolls forward as a new `Unreleased` encumbrance in the new fiscal year, sourced to the same PO number, with `Initial encumbrance` = that paid amount and `Awaiting payment`/`Expended` reset to $0.00. Don't test "Planned → Active" and "encumbrance carries the overage" as unrelated facts; they're two sides of the same rollover-with-Expended-basis behavior. (cases — C359186)
@@ -555,6 +566,9 @@ The `Expense classes` accordion inside a budget shows a table with these columns
 62. **Fund-type and expense-class deletion is blocked when in use.** (docs Settings_finance; C367941, C15857)
 63. **Transfer/Allocation error toasts depend on the cause**: not enough money, ledger restrictions, no budget for fund, restrictive "allow transfer to or from", same-budget; all keyed in en.json `transaction.transfer.*` / `transaction.allocation.*`. (UIF-543, UIF-604, UIF-619; C380517, C825296)
 64. **`Move allocation`/`Transfer` `Swap` re-evaluates validation live.** (UIF-524; C808443, C825298)
+65. **Transaction-time limits apply only when the ledger flag is on AND the budget allowable % is not empty: encumbrance (ledger `restrictEncumbrance`): remaining = (allocated + netTransfers) × allowableEncumbrance% − max(0, encumbered + awaitingPayment + expended − credited); expenditure (ledger `restrictExpenditures`): remaining = (allocated + netTransfers) × allowableExpenditure% − max(0, awaitingPayment + expended − credited); remaining < 0 → 422 `budgetRestrictedEncumbranceError` / `budgetRestrictedExpendituresError` (parameters fundCode, remaining, allocated …)** [source: mod-finance-storage@c681205 `src/main/java/org/folio/service/transactions/batch/BatchTransactionChecks.java:207-270`, `service/transactions/batch/BatchTransactionHolder.java:405-417`] (verified 2026-12-06)
+    - Tests: ledger restrict on, budget allowable blank → large encumbrance passes / Negative-boundary: credit 50 on the budget → encumbrance of exactly remaining + 50 passes, +0.01 fails; ledger restrict off with 100 % → passes. Budget-edit checks ignore the ledger flags (see Budget status values).
+    - Depends on: orders (Open/Reopen messages), invoices (approve/pay); Regression risk: expected values in cases that ignore credits.
 
 ---
 
@@ -734,6 +748,7 @@ Enabled on Budget, Budget+Expense class, Fund, Fiscal year, Fund type, Ledger, G
 ## Docs-sourced field semantics (docs.folio.org `Acquisitions/Finance/_index.md`, `Settings_finance.md`)
 
 - **Allowable expenditure %** applies to the budget balance including pending payments but ignoring encumbrances; blank = unrestricted; 100 restricts to available balance; >100 allows beyond it; 0 restricts to 0. **Allowable encumbrance %**: same semantics; only effective if the ledger has `Enforce all budget encumbrance limits` checked.
+  - Source-verified (2026-12-06): at transaction time **Allowable expenditure %** is also only effective when the ledger expenditure restriction (`restrictExpenditures`) is on; on budget edit both % are checked without any ledger flag (see Key Business Rule 65 and Budget status values).
 - **Allocated (required)** on budget create: `0` accepted and generates no allocation transaction.
 - Fund `Currency` is prefilled from the FY currency (the FY gets the tenant primary currency at creation — check Settings → Tenant → Language and localization before creating an FY).
 - Fund `Restrict use by location` exposes `Locations` accordion; on a PO line only the fund's locations are offered in the location dropdown; to unrestrict also uncheck the box.
@@ -774,6 +789,8 @@ Enabled on Budget, Budget+Expense class, Fund, Fiscal year, Fund type, Ledger, G
 <!-- context-deepen:coverage-and-deps:end -->
 
 ## Known Gaps / Items to Verify
+
+- [ ] Note (2026-12-06): docs-sourced semantics above describe the ledger flag only for Allowable encumbrance; code gates both limits by their own ledger flag at transaction time (mod-finance-storage@c681205 `BatchTransactionHolder.java:405-417`) — UI label of the expenditure flag on the ledger form not re-checked.
 
 - [ ] Jira scope: no fixVersion exists for Umbrellaleaf R2 2026 on UIF/MODFIN/MODFISTO yet (latest seen: UIF 9.0.0, MODFIN 5.2.0, MODFISTO 8.9.0 = Trillium R1 2026; master is UIF 9.1.0 / MODFIN 6.0.0-SNAPSHOT); items after 2026-04 were scoped by resolution date (UIF-544, UIF-666, MODFIN-465, MODFISTO-565).
 - [ ] Browse tab (UIF-544..548): commits showed revert and re-introduction in Aug–Oct 2026; settings page and `browse.*` strings exist in en.json; only a DRAFT TestRail case (C788678) — verify in target env before asserting.
@@ -833,3 +850,9 @@ Enabled on Budget, Budget+Expense class, Fund, Fiscal year, Fund type, Ledger, G
 ### TestRail — cases created since 2026-07-21: 1 (1 manual, 0 automated/Karate)
 
 - C1504439 Create and update budget via upload allocation worksheet (CSV) for the Current fiscal year from Ledger view — refs UIF-526,UIF-527,UIF-528,UIF-529,UIF-591,MODFIN-419,UIF-628,UISACQCOMP-283,MODFIN-443,MODFIN-442,MODFIN-444
+
+## Change log
+- 2026-12-06: corrected Planned budget status; previous text: `- Planned - future budget; not yet active for transactions (FOLIO still allows a Planned budget in the current FY and an Active one in a future FY — MODFIN-407 comment)`; source: mod-finance-storage@c681205 `BatchTransactionChecks.java:75-85`.
+- 2026-12-06: corrected Budget row in Deleting Records; previous text: `| Budget | Status is Planned or Closed; no transactions |`; source: mod-finance-storage@c681205 `BudgetService.java:81-93,212-234`.
+- 2026-12-06: corrected rule 26 formula; previous text: `` `remaining allowed encumbrances = (allocated + netTransfers) × allowableEncumbered% − (encumbered + awaitingPayment + expended)`. ``; source: mod-finance-storage@c681205 `BatchTransactionChecks.java:242-256`, mod-finance@bc0a686 `BudgetService.java:136-160`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 3 corrections, 0 conflicts recorded; sources: mod-finance-storage@c681205, mod-finance@bc0a686, ui-finance@e9cefe8.

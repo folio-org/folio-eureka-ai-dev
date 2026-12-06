@@ -21,6 +21,9 @@ The **Claiming** app lists receiving **pieces** of PO lines with **Claiming acti
 - List = `GET /orders/wrapper-pieces` (mod-orders) → `orders-storage/wrapper-pieces` → DB view `claiming_wrapper_pieces_view`: piece + poLine + title + purchaseOrder + `vendorId` (= order vendor), **hard-filtered to `poLine.claimingActive = TRUE`** [mod-orders-storage views/wrapper_pieces_view.sql; UICLAIM-29].
 - Organization code/name are resolved separately by organization ids [ui-claims src/utils/api/fetchClaims.ts].
 - Page size 50 with Previous/Next pagination [stripes-acq-components RESULT_COUNT_INCREMENT; ui-claims ClaimingList.tsx].
+- **Title and POL claiming flags are separate: the Late job reads the title `claimingActive`/`claimingInterval`, the Claiming list reads the POL `claimingActive`; on POL create/update mod-orders-storage rebuilds a non-package title from the POL (claiming fields included) whenever they differ, with no title → POL sync; Receiving `Edit` title exposes `Claiming active` / `Claiming interval` (interval required, positive, when active)** [source: mod-orders-storage@14c2a78 `src/main/java/org/folio/dao/PieceClaimingRepository.java:21-39`, `src/main/resources/templates/db_scripts/views/wrapper_pieces_view.sql:20`, `src/main/java/org/folio/services/lines/PoLinesService.java:396-424,445-463,484-511`; ui-receiving@6e3a864 `src/TitleForm/TitleForm.js:62-66,318-340`] (verified 2026-12-06)
+  - Tests: enable claiming on the POL → title shows Claiming active with the same interval; after the job the piece is Late and listed in Claiming / Negative-boundary (Assumption — derived from code, not executed; verify before strict asserts): (a) claiming on the title only (POL off) → piece becomes Late but is not listed in Claiming; (b) change title interval in Receiving, then save any POL change → title interval reverts to the POL value; (c) package POL titles keep their own values, POL flag still controls list visibility.
+  - Depends on: orders (POL Claiming active/interval), receiving (title edit), scheduled job; Regression risk: medium — divergent flags give "Late but not listed" results.
 
 ## Piece statuses and transitions
 
@@ -29,7 +32,7 @@ Values: Expected, Received, Late, Claim delayed, Claim sent, Unreceivable [strip
 | From | To | Trigger | Source |
 |---|---|---|---|
 | Expected | Late | Scheduled job: title `claimingActive` = true AND today (tenant time zone) ≥ piece `receiptDate` + title `claimingInterval` days | PieceClaimingRepository.java; MODORDSTOR-378, MODORDSTOR-433 |
-| Claim delayed / Claim sent | Late | Scheduled job: today ≥ piece `statusUpdatedDate` + piece `claimingInterval` days | PieceClaimingRepository.java; MODORDSTOR-374 |
+| Claim delayed / Claim sent | Late | Scheduled job: title `claimingActive` = true AND today ≥ piece `statusUpdatedDate` + piece `claimingInterval` days | PieceClaimingRepository.java; MODORDSTOR-374 |
 | any (not Late) | Late | Manual "Mark late" in Receiving Edit piece | UIREC-413 |
 | Late | Claim sent | Send claim (Claiming or Receiving) | PiecesClaimingService.java |
 | Late (any selected) | Claim delayed | Delay claim | useClaimsDelay.js |
@@ -232,3 +235,7 @@ Not covered yet: acquisition-method routing of claim integrations (MODORDERS-149
 - docs.folio.org Claiming page is outdated: still lists "POL claim active (default)" filter and says unchecking it shows non-claim-active pieces; permission table maps to `orders-storage.claiming.all` instead of package.json sets.
 - Timer frequency: MODORDSTOR-378 says hourly; current descriptor `_timer` shows unit hour, delay 6 — exact schedule on environments not verified.
 - `Pieces to claim` column (UICLAIM-1) has a translation key but no column; Organization code/name sorting not supported.
+
+## Change log
+- 2026-12-06: corrected status-table row Claim delayed / Claim sent → Late (title `claimingActive` condition added); previous text: `` | Claim delayed / Claim sent | Late | Scheduled job: today ≥ piece `statusUpdatedDate` + piece `claimingInterval` days | PieceClaimingRepository.java; MODORDSTOR-374 | ``; source: mod-orders-storage@14c2a78 `PieceClaimingRepository.java:31-38`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +1 rules, 1 corrections, 0 conflicts recorded; sources: mod-orders-storage@14c2a78, ui-receiving@6e3a864.

@@ -68,7 +68,12 @@ Purchase Order (PO)
 ### Fields editable while Open (selected)
 PO level: Vendor, Acquisition unit, Assigned to, Bill to, Ship to, Tags, Notes
 POL level: Receiving note, Receipt status, Payment status, Fund distribution, Unit price, Quantity, Vendor reference number, URL, etc.
-**NOT editable while Open** (require Unopen): Order type, Title, Acquisition method, Order format, Product ID
+**NOT editable while Open** (require Unopen): Order type, Title (UI only, non-package lines; package title stays editable until Closed; Title is not BE-protected), Acquisition method, Order format, Product ID — full BE list below.
+- **BE protected fields once the stored order is not Pending: PUT fails 400 `protectedFieldChanging` (`Protected fields can't be modified`)** [source: mod-orders@498d15c `src/main/java/org/folio/orders/utils/POProtectedFields.java`, `orders/utils/POLineProtectedFieldsUtil.java`, `helper/PurchaseOrderHelper.java:336-345`, `orders/utils/PoLineCommonUtil.java:284-286,300-311`; ui-orders@356dc33 `src/components/POLine/Item/ItemForm.js:301-303`] (verified 2026-12-06)
+  - PO: poNumber, manualPo, approved, orderType, reEncumber, template. POL (all formats): acquisitionMethod, collection, contributors, donor, details.productIds, details.subscriptionInterval, orderFormat, rush, selector, vendorDetail.instructions; Electronic/P/E mix add eresource createInventory, trial, license, materialType, userLimit; Physical/P/E mix/Other add physical createInventory, volumes, materialType; Open order + line not Independent: checkinItems (cannot go Independent → Synchronized).
+  - Ongoing info (400): subscription = true → reviewDate, manualRenewal cannot change (`wrongOngoingSubscriptionFieldsChanged`); subscription = false → interval, renewalDate, reviewPeriod, manualRenewal cannot change (`wrongOngoingNotSubscriptionFieldsChanged`).
+  - Tests: change fund distribution, cost, receiving note on Open POL → saved / Negative-boundary (API): change rush, selector, material type on Open POL → 400; package POL title edit on Open order via UI → allowed.
+  - Depends on: none; Regression risk: UI and BE lists differ — test both levels.
 
 ### Approval
 Orders can require approval before opening (configurable in Settings → Orders → General → Approvals → "Approval required to open orders"). If approval is required:
@@ -118,11 +123,29 @@ Orders can require approval before opening (configurable in Settings → Orders 
 ### POL status fields
 **Receipt status**: Pending / Awaiting Receipt / Partially Received / Fully Received / Receipt Not Required / Cancelled
 **Payment status**: Pending / Awaiting Payment / Partially Paid / Fully Paid / Payment Not Required / Cancelled
+Both lists also contain **Ongoing** (used by Ongoing orders, see below).
+
+- **Ongoing orders use POL status `Ongoing`: on Open, Payment → `Ongoing` unless `Payment Not Required`, Receipt → `Ongoing` unless `Receipt Not Required`; One-time: `Pending` → `Awaiting Payment` / `Awaiting Receipt`; Reopen of an Ongoing order sets both to `Ongoing`** [source: mod-orders@498d15c `src/main/java/org/folio/service/orders/flows/update/open/OpenCompositeOrderManager.java:129-150`, `service/orders/flows/update/reopen/ReOpenCompositeOrderManager.java:73-92`, `service/orders/utils/StatusUtils.java:31-32`] (verified 2026-12-06)
+  - Tests: open Ongoing order with 2 POLs → both statuses `Ongoing`; Ongoing POL with `Receipt Not Required` → receipt stays, payment `Ongoing` / Negative-boundary: receive all pieces + pay invoice on an Ongoing order → order stays Open (`Ongoing` is not a final status, so no auto-close).
+  - Depends on: invoices (Pay never overwrites Ongoing), receiving; Regression risk: the One-time status-pair pattern gives wrong expected results for Ongoing orders.
+- **POL form offers Receipt/Payment status options by order status (plus the stored value)** [source: ui-orders@356dc33 `src/common/POLFields/DetailsFields/FieldReceiptStatus.js:17-34`, `FieldPaymentStatus.js:15-32`] (verified 2026-12-06)
+  - Receipt: Pending order → Pending, Receipt Not Required; Open → Partially Received, Receipt Not Required, Fully Received, Cancelled; Closed → Cancelled; template → Receipt Not Required. Payment: Pending → Pending, Payment Not Required; Open → Partially Paid, Payment Not Required, Fully Paid, Cancelled; Closed → Cancelled; template → Payment Not Required.
+  - Tests: per order status the dropdown lists exactly these options + current value / Negative-boundary: `Awaiting Receipt` is not offered as a new choice on an Open order.
+  - Depends on: auto-close/reopen when the user sets a final status; Regression risk: low.
+- **Receipt Not Required requires the Independent receiving workflow (BE 422 `receivingWorkflowIncorrectForReceiptNotRequired`)** [source: mod-orders@498d15c `src/main/java/org/folio/service/orders/PoLineValidationService.java:343-347`, `orders/utils/POLineProtectedFieldsUtil.java` (CONDITIONAL_PROTECTED_FIELDS); ui-orders@356dc33 `src/components/POLine/POLineDetails/POLineDetailsForm.js:85-127`] (verified 2026-12-06)
+  - BE message: `When POL's receipt status is 'Receipt Not Required', its receiving workflow must be set to 'Independent order and receipt quantity'`. UI: choosing Receipt Not Required on a Synchronized line switches it to Independent — Open order: modal `Update receiving workflow` (`You are about to change the receiving workflow to “Independent order and receipt quantity”. This change cannot be undone unless the order is unopened. Are you sure you want to continue?`); Pending: switches silently; Closed: no switch. Receiving workflow field disabled for Closed orders, packages, Bindery active, Receipt Not Required, and post-Pending lines already Independent.
+  - Tests: Pending Synchronized POL → Receipt Not Required → workflow Independent, saved; Open order → modal → Confirm → saved / Negative-boundary: modal Cancel leaves both fields unchanged; API PUT with RNR + `checkinItems:false` → 422; leaving RNR does not restore Synchronized.
+  - Depends on: receiving (pieces no longer synced with quantity); Regression risk: Karate `validate-pol-receipt-not-required-with-checkin-items.feature` covers BE only.
 
 ### Auto-close logic
 PO closes automatically (Reason: Complete) when ALL POLs have:
 - Receiving: Fully Received or Receipt Not Required or Cancelled
 - Payment: Fully Paid or Payment Not Required or Cancelled
+
+- **All POLs Cancelled (Payment and Receipt) → Open order auto-closes with reason `Cancelled` (checked before `Complete`); a Closed order auto-reopens when any POL leaves a final status** [source: mod-orders@498d15c `src/main/java/org/folio/service/orders/utils/StatusUtils.java:39-73,79-92`; `orders/events/handlers/AbstractOrderStatusHandler.java`, `ReceiveOrderStatusChangeHandler.java`] (verified 2026-12-06)
+  - Evaluated on POL status change (close/cancel/reopen), on order update (close/cancel only, no reopen in that path), and asynchronously after receive and check-in; Pending orders are never changed.
+  - Tests: cancel the only POL → Closed, reason Cancelled; receive last piece of a fully paid One-time POL → Closed/Complete; unreceive a piece on that Closed order → Open again / Negative-boundary: one POL Cancelled + one Awaiting → stays Open; Pending order with edited POL statuses → no status change.
+  - Depends on: receiving (async receive/unreceive), invoices (Pay sets payment status), finance (encumbrance release/recreate); Regression risk: MODORDERS-714 / MODORDERS-1456 family.
 
 ---
 
@@ -165,6 +188,9 @@ Orders (PO and POL) support Acquisition Units — same behavior as Finance:
 - Item status set to **"On order"** when PO is opened
 - Item status changes to **"In process"** when item is received (via Receiving app)
 - After receiving and Check in: item status becomes **"Available"**
+- **Close (any reason, incl. auto-close) turns linked `On order` items into `Order closed`; Reopen turns `Order closed` items back into `On order`** [source: mod-orders@498d15c `src/main/java/org/folio/helper/PurchaseOrderHelper.java:326-334` (`handleFinalOrderItemsStatus`)] (verified 2026-12-06)
+  - Tests: close order → item `Order closed`; reopen → `On order` / Negative-boundary: item already `In process`/`Available` keeps its status on close and reopen.
+  - Depends on: inventory item status; receiving (`Order closed` item → `In process` on receive); Regression risk: auto-close uses the same path.
 
 ### Holdings location
 - Determined by POL Location field
@@ -178,7 +204,11 @@ Orders (PO and POL) support Acquisition Units — same behavior as Finance:
 Key settings that affect Orders behavior:
 - **Opening purchase orders**: require approval before opening (Yes/No)
 - **Order number prefix/suffix**: configurable number format
-- **PO lines limit**: maximum number of POLs per PO (default: 999)
+- **PO lines limit**: maximum number of POLs per PO. **Default when not configured = 1** (UI and BE); allowed range 1–999. **Test-environment value: Karate global setup sets `poLines-limit` = 999**, so most test tenants show 999, while a fresh tenant behaves as 1.
+  - **Default 1, range 1–999; the limit is enforced in UI and BE** [source: mod-orders@498d15c `src/main/java/org/folio/orders/utils/HelperUtils.java:61,340`; ui-orders@356dc33 `src/components/Utils/const.js:9`, `src/settings/POLinesLimitForm.js:21`, `src/components/POLine/POLineForm.js:318`; folio-integration-tests@0b76177 `acquisitions/src/main/resources/global/configuration.feature:11`] (verified 2026-12-06)
+    - Texts: validation `Please enter a whole number greater than 0 and less than 1000 to continue`; save toast `The limit of purchase order lines has been successfully saved`; Add PO line at the limit → modal `Purchase order line limit reached` / `This would exceed the maximum number of purchase order lines permitted by system settings.`; BE 422 `polLimitExceeded` (`Your FOLIO system is configured to limit the number of PO Lines on each order`).
+    - Tests: limit 2 → third Add PO line shows the modal; 999 accepted / Negative-boundary: 0, 1000, 1.5, -1 → validation text; limit 1 → `Save & create another` not shown on a new POL (shown only when limit > 1).
+    - Depends on: Data import order creation uses the same setting (`CreateOrderEventHandler`, default "1"); Regression risk: cases written on a Karate-seeded tenant (999) silently assume a high limit.
 - **Acquisition methods**: configurable list (e.g. Purchase, Approval, Gift, etc.). A method can be marked `Deprecated` (checkbox, aria-label `Mark {name} as deprecated`) (UIOR-1157). Opening an order whose POLs use a deprecated method shows a warning modal; the user can proceed without changing it (see Open-failure messages).
 - **Reasons for closure**: configurable list of closure reasons
 - **Order email templates** (UIOR-1492/1493/1495): list `Order email templates`, `New email template`; accordions `General information` (`Template name` — required, `Description`, `Active` Yes/No) and `Template content` (`Email subject` — required, `Email body` — required, `Edit as HTML` toggle, `Preview` → modal `Preview of template: {name}`). Body uses Handlebars tokens grouped as General, Organization, Order / Multiple orders, Order lines / Multiple order lines, Contributors, Product IDs, Funds (each with a "Multiple …" loop variant); nested loops must sit inside their parent loop. Validation: `Template name is required`, `Email subject is required`, `Email body is required`.
@@ -244,7 +274,17 @@ Receipt status, Payment status, Acquisition unit, Acquisition method, Location, 
 | Missing order type ref data | `Order can not be opened as the type of {value} is undefined` |
 | Loan type not configured | `Order can not be opened as a loan type was not configured in ...` |
 | Vendor not a vendor | `Order cannot be opened as the associated vendorId belongs to ...` |
+| Vendor not Active | `Order cannot be open as the associated vendor is inactive` [source — en.json `errors.vendorIsInactive`; BE `vendorIsInactive`] |
+| Vendor not found | `Order cannot be open as the associated vendor not found` [source — en.json `errors.vendorNotFound`] |
+| Access provider not Active / not found | `POL {poLineNumber} is using an Access Provider that is inactive or has been removed, please select an active Access Provider to continue.` [source — en.json `errors.accessProviderIsInactive`, `errors.accessProviderNotFound`] |
+| Expense class inactive | `Order can NOT be <b>Opened</b> because expense class <b>{expenseClass}</b> is inactive.` [source — en.json `errors.openOrder.inactiveExpenseClass`] |
+| Material type missing (Create inventory needs items) | `The material type is required but not available in PO line` [source — en.json `errors.materialTypeRequired`; BE 422 `materialTypeRequired`] |
+| Order has no POLs (API) | BE 422 `compositeOrderMissingPoLines` (`Composite order is missing poLines for Open operations`) — no en.json key |
 | Deprecated acquisition method (warning modal, can proceed) | `The acquisition method {methods} has been set to deprecated. You can proceed without changing it, or close this dialog to change it before opening the order.` (plural form for several methods) [source — en.json, UIOR-1157] |
+
+- **Open is also blocked by inactive/missing vendor, inactive/missing access provider, inactive expense class, missing material type, and a PO without lines; vendor/access-provider checks run only when the request sets workflowStatus Open** [source: mod-orders@498d15c `src/main/java/org/folio/service/organization/OrganizationService.java:71-135`, `service/orders/OrderValidationService.java:317-322`, `service/orders/flows/update/open/OpenCompositeOrderFlowValidator.java:65-121`, `service/orders/PoLineValidationService.java:355-358`; ui-orders@356dc33 `translations/ui-orders/en.json:140-141,188,249-251,257`] (verified 2026-12-06)
+  - Tests: active vendor and access provider → opens / Negative-boundary: set vendor Inactive after creating the Pending order → Open fails, order stays Pending; access provider Pending/Inactive; expense class inactive on the budget; Instance, holdings, item without material type.
+  - Depends on: organizations (status), finance (budget expense class status); Regression risk: medium — organization status changed by other tests. Which message the UI shows when several checks fail at once is not verified.
 
 ### Toast messages — POL
 | Event | Toast text |
@@ -357,11 +397,12 @@ Expected: - User is redirected to "Finance" app
 Encumbrance statuses used in assertions: **Unreleased** (active), **Released** (after Close/Unopen/POL payment status Cancelled).
 
 ### Status pair verification on POL after PO state change
-After Open/Reopen, assert both statuses on the POL:
+After Open/Reopen of a **One-time** order, assert both statuses on the POL:
 ```
 Expected: - Payment status is changed to "Awaiting Payment"
           - Receipt status is changed to "Awaiting Receipt"
 ```
+After Open of an **Ongoing** order: Payment status → "Ongoing" (unless "Payment Not Required"), Receipt status → "Ongoing" (unless "Receipt Not Required"); after Reopen of an Ongoing order both become "Ongoing". See POL status fields.
 After cancelling a POL (Payment status / Receipt status → "Cancelled"), the related encumbrance is Released and "Current encumbrance" shows 0.00.
 
 ### Location-restricted Funds (confirmed, C434140)
@@ -532,7 +573,7 @@ Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/creat
 1. **Cannot open PO without at least one POL** — Actions → Open is disabled until a POL is added
 2. **Opening creates encumbrance** — Finance budget Available is reduced immediately on Open; verify via the Current encumbrance link pattern
 3. **Unopen releases encumbrance** — Available returns to budget; Encumbrance status → Released
-4. **Certain fields locked while Open** — Order type, Title, Acquisition method, Order format require Unopen to edit
+4. **Certain fields locked while Open** — Order type, Title (UI only, non-package lines), Acquisition method, Order format require Unopen to edit; BE protects a longer list (see Fields editable while Open)
 5. **Auto-close requires all POLs complete** — one partially received POL prevents auto-close
 6. **Pending orders can be deleted** — Open and Closed orders cannot be deleted via UI
 7. **POL matching uses Product ID** — if no Product ID, a new Instance is always created on Open
@@ -545,7 +586,7 @@ Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/creat
 14. **One-time orders auto-close** — when fully received + paid; Ongoing orders do not auto-close
 15. **Editing POL cost while Open updates the encumbrance immediately** — Current encumbrance reflects the new value after save
 16. **Cancelling a POL releases its encumbrance** — Payment/Receipt status → Cancelled; encumbrance Released; Current encumbrance = 0.00
-17. **Reopen restores Awaiting Payment / Awaiting Receipt** on POLs and re-establishes the encumbrance link
+17. **Reopen restores Awaiting Payment / Awaiting Receipt** on POLs of One-time orders (Ongoing orders: both `Ongoing`) and re-establishes the encumbrance link
 18. **Moving a POL between POs uses the "Confirm move" modal** — encumbrance follows the POL
 19. **PO/POL keep Version history** — edits produce new version entries viewable in the Version history pane
 20. **Cancelling one POL in a multi-line order does NOT affect the other POLs** — only the cancelled line's linked item flips to `Order closed` (others linked to un-cancelled lines stay `On order`), only the cancelled line's Payment/Receipt status become `Cancelled` (others are untouched), and only the cancelled line's encumbrance is Released to 0.00 (others remain Unreleased at full amount). A case for POL cancellation on a multi-line order must assert the *other* lines are unaffected, not just that the cancelled one changed. (cases — C367963)
@@ -570,6 +611,14 @@ Orders: `ui-orders.orders.view|edit|create|delete` ("Orders: Can view/edit/creat
 38. **Version history excludes metadata fields and lists multi-year `Payment term ...` field labels** (see Version history). (UIOR-1585, en.json `poLine.versionHistory.paymentTerms.*`)
 39. **Order email templates are managed in Settings → Orders with their own permission sets** (`ui-orders.settings.email-templates.view|edit|create|delete`); validation messages listed under Settings → Orders. (UIOR-1492/1493/1495, package.json)
 40. **A POL's Fund distribution total vs Payment terms**: no encumbrance is created when only Payment terms is filled and Fund distribution is empty. (C1385639 family, UIOR-1530)
+41. **BE validates POL quantities, locations and costs on save** [source: mod-orders@498d15c `src/main/java/org/folio/service/orders/PoLineValidationService.java:65-82,150-272`; ui-orders@356dc33 en.json `errors.zeroCostQty*`, `errors.nonZeroCostQty*`, `errors.*LocCostQtyMismatch`, `errors.zeroLocQty`, `errors.cost*Invalid`] (verified 2026-12-06)
+    - Physical/Other: physical qty >0, electronic qty empty; Electronic: electronic qty >0, physical qty empty, physical unit price not >0; P/E mix: both >0; physical/other: electronic unit price not >0. Location totals must equal cost quantities (when holdings are needed or any location qty >0); each location row qty >0 and exactly one of location/holding. Discount <0, percentage >100, or amount making estimated price negative → `Cost's discount is invalid`; additional cost <0 → `Cost's additional cost must be positive number`.
+    - Tests: discount 100 % → saves, 0 estimated price; amount discount = total / Negative-boundary: 100.01 %; amount above total; location qty 2 vs cost qty 3 (API); location qty 0. When both cost quantities are 0 and there are no locations, these checks (and the RNR/workflow check) are skipped — only package and claiming checks run.
+    - Depends on: finance (encumbrance = estimated price); Regression risk: UI validators may block before BE — Karate is the right level.
+42. **POL form field couplings (UI)** [source: ui-orders@356dc33 `src/components/POLine/GAME_CHANGER_FIELDS.md` §1, §3, §4, §6; `src/components/POLine/POLineDetails/POLineDetailsForm.js:97-109`] (verified 2026-12-06)
+    - Changing Order format clears cost quantities and unit prices (and package location quantities) and resets Create inventory to the tenant default (Bindery → Instance, Holding, Item); Claiming active off clears Claiming interval; Subscription off clears interval, renewal date, review period, manual renewal, on clears review date; changing Acquisition method or Vendor account recomputes `Automatic export` from scheduled ordering integrations (`data-export-spring/effective-configs`) — not for manual orders, not in templates; changing currency clears exchange rate; selecting a different instance clears all locations.
+    - Tests: vendor account with an EDI ordering integration covering the method → `Automatic export` checked / Negative-boundary: manual order → Automatic export untouched; Physical → Electronic → quantities empty.
+    - Depends on: organizations integrations (acquisition methods, accounts), export manager; Regression risk: UIOR-1582 (Bindery inventory).
 
 ---
 
@@ -663,6 +712,7 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - [ ] **MODORDERS-1495** expected result for blocked users is marked TBD in the story; MODORDERS-1491 (effective-configs routing) has no fixVersion yet.
 - [ ] **Jira fixVersions**: UIOR stories carry `10.0.0` only; the Umbrellaleaf/Trillium/Sunflower/Ramsons release names were not on these issues, so scope was by resolution date (>= 2026-06-17 for this delta).
 - [ ] Rule 22 text (`should be equal 100%`) vs multi-year text (`should equal 100%`) — two spellings in cases; confirm in en.json before asserting.
+- [ ] Conflict: context says (Rule 1) "Actions → Open is disabled until a POL is added", mod-orders@498d15c `PoLineValidationService.java:355-358` says BE returns 422 `compositeOrderMissingPoLines` for Open without POLs; UI menu state not source-verified — verify in environment.
 
 > ECS/Consortia enrichment round (2026-07-22, per self-assessment report priority #2): this file previously had zero ECS/Consortia content — the systemic gap flagged in the self-assessment. Added the "Cross-Tenant Location Lookup" section and Key Business Rule 23 from 9 real cases (C468189, C471514, C471515, C471516, C471517, C473256, C473257, C473258, C473259). This is the canonical write-up; receiving.md and invoices.md cross-reference it rather than duplicating the full mechanic.
 >
@@ -917,3 +967,9 @@ TestRail manual cases created since 2026-06-17 (reference cases for the changes 
 Jira Done 2026-11-07 … 2026-11-24 (delta, UIOR/MODORDERS): MODORDERS-1495, 1494, 1492 (Claiming fixes, 13.1.7), MODORDERS-1491 (effective-configs, 2026-11-19), MODORDERS-1478 (DeployConfig.json), MODORDERS-1483 (Fiscal year dropdown sorting), UIOR-1581 (Related invoice lines MCL initial sort), UIOR-1519/1554 (new CQL indices), MODORDERS-1461/1462 (open-order optimization; settings changes effective faster), MODORDERS-1481 (414 URI Too Long on Eureka envs — oversized Keycloak token, environment issue), UIOR-1496 (withdrawn).
 
 TestRail cases added to section 105 since 2026-06-17 (read in this refresh): C1375887, C1385305 (new indices), C1434646, C1464357, C1464358 (budget errors), C1474743 (restricted funds + multi-year), C1404903, C1621422 (deprecated acquisition methods).
+- 2026-12-06: corrected PO lines limit default; previous text: `- **PO lines limit**: maximum number of POLs per PO (default: 999)`; source: mod-orders@498d15c `HelperUtils.java:61`, ui-orders@356dc33 `const.js:9` (999 is the Karate global-setup value, `configuration.feature:11`).
+- 2026-12-06: corrected status-pair pattern (limited to One-time, Ongoing variant added); previous text: `After Open/Reopen, assert both statuses on the POL:`; source: mod-orders@498d15c `OpenCompositeOrderManager.java:129-150`, `ReOpenCompositeOrderManager.java:73-92`.
+- 2026-12-06: corrected Title in the not-editable list; previous text: `**NOT editable while Open** (require Unopen): Order type, Title, Acquisition method, Order format, Product ID`; source: mod-orders@498d15c `POLineProtectedFieldsUtil.java`, ui-orders@356dc33 `ItemForm.js:301-303`.
+- 2026-12-06: corrected rule 4; previous text: `4. **Certain fields locked while Open** — Order type, Title, Acquisition method, Order format require Unopen to edit`; source: same as above.
+- 2026-12-06: corrected rule 17 (One-time only); previous text: `17. **Reopen restores Awaiting Payment / Awaiting Receipt** on POLs and re-establishes the encumbrance link`; source: mod-orders@498d15c `ReOpenCompositeOrderManager.java:73-92`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +10 rules, 5 corrections, 1 conflicts recorded; sources: mod-orders@498d15c, ui-orders@356dc33, folio-integration-tests@0b76177.

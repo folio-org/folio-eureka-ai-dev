@@ -85,6 +85,11 @@ If the POL has `Must acknowledge receiving note`, the `Receiving note` dialog ap
 3. Piece keeps Barcode, Call number, Accession number (UIREC-483, fixed 8.0.0); `sequenceNumber`/`displayToPublic` are sent in the unreceive payload (UIREC-474).
 4. POL receipt status recalculates.
 
+- **POL receipt status is computed from all pieces of the POL: received set = Received, Unreceivable; expected set = Expected, Late, Claim sent, Claim delayed; no expected → `Fully Received`; else ≥1 received → `Partially Received`; else `Awaiting Receipt`; POLs with receipt status Cancelled or Ongoing are skipped** [source: mod-orders@498d15c `src/main/java/org/folio/service/orders/utils/StatusUtils.java:138-157`, `helper/CheckinReceivePiecesHelper.java:104-105,386-396,441-463`, `orders/events/handlers/ReceiptStatusConsistency.java:57-64`, `service/pieces/flows/update/PieceUpdateFlowManager.java:122-136`] (verified 2026-12-06)
+  - Nuance (receive/check-in flow): the "0 expected → Fully Received" shortcut applies only to Synchronized lines (`checkinItems` not true); for Independent lines the result is Partially Received when a piece was received. Piece edits recalculate only for One-time Open orders.
+  - Tests: 2 pieces, one Unreceivable + one received → Fully Received; one Unreceivable + one Late → Partially Received / Negative-boundary: unreceive the last received piece → Awaiting Receipt; Ongoing POL stays `Ongoing`; Claim sent never counts as received.
+  - Depends on: claiming (Unreceivable), orders auto-close; Regression risk: medium — mixed-status pieces and Independent lines.
+
 ---
 
 ## Inventory Integration
@@ -99,6 +104,10 @@ If the POL has `Must acknowledge receiving note`, the `Receiving note` dialog ap
 | Delete received piece | Item kept | docs → Deleting a received piece |
 | Edit received piece | Only edited fields are written to the item; untouched fields are not overwritten | MODORDERS-1330/1331, C432301-C432304 |
 | Edit piece of a suppressed item | Item stays suppressed (suppress flag no longer synced) | MODORDERS-1316, C784497 |
+
+- **Deleting a piece whose connected item has circulation requests is rejected: 422 `thereAreRequestsOnItem` (`There are requests on item`); checked in the piece's receiving tenant; piece and item are kept** [source: mod-orders@498d15c `src/main/java/org/folio/service/pieces/flows/delete/PieceDeleteFlowManager.java:78-95`, `rest/core/exceptions/ErrorCodes.java:90`; ui-orders@356dc33 en.json `deletePiece.delete.thereAreRequestsOnItem` = `Selected pieces were not deleted. There are requests on item`] (verified 2026-12-06)
+  - Tests: piece without item, or item without requests → deleted / Negative-boundary: Hold/Recall on the On order item → delete fails; ECS piece in a member tenant.
+  - Depends on: mod-circulation requests; Regression risk: low. The Receiving UI text for this error was not located (stripes-acq-components not checked).
 
 Check in is a separate workflow: after receive, Check in moves the item from `In process` to `Available` (or `Awaiting pickup` if a request exists) (docs → Receiving a piece).
 
@@ -130,6 +139,11 @@ Check in is a separate workflow: after receive, Check in moves the item from `In
 | `GET/POST/PUT/DELETE /orders/routing-lists[/{id}]`, `GET /orders/routing-lists/{id}/template` | `orders.routing-lists.*`, `orders.routing-lists-template.item.get` |
 | `POST /orders-storage/claiming/process` (timer, 6 h) | `orders-storage.claiming.process.execute` |
 | `GET /orders-storage/titles/{id}/sequence-numbers` | `orders-storage.titles.sequence-number.get` |
+
+- **Receive (Quick receive and full-screen Receive) calls `POST /orders/check-in`; Unreceive calls `POST /orders/receive` (piece back to Expected); Unreceivable → Expected calls `POST /orders/expect`; all return HTTP 200 with per-piece results, so 200 is not proof of success** [source: ui-receiving@6e3a864 `src/common/constants/api.js:3-11`, `src/common/hooks/useReceive.js:23-70`, `src/common/hooks/useUnreceive.js:14`, `src/common/hooks/usePiecesExpect/usePiecesExpect.js:30`; mod-orders@498d15c `src/main/java/org/folio/rest/impl/ReceivingAPI.java:42-69`; acq-models@8c9d3d5 `mod-orders/schemas/receivingResults.json`] (verified 2026-12-06)
+  - Check-in body `toBeCheckedIn[].checkInPieces[]`, query `deleteHoldings`; UI sends item status `Undefined` as `In process`. Response `receivingResults[]`: `processedSuccessfully`, `processedWithError`, `receivingItemResults[].processingStatus.type` = `success` / `failure` (+ `error`); the UI lists failed pieces.
+  - Tests: receive 2 pieces → `processedSuccessfully` = 2, pieces Received / Negative-boundary: receive with a duplicate barcode → 200, `processedWithError` = 1, piece stays Expected.
+  - Depends on: inventory (item/holding creation), orders (POL receipt status); Regression risk: Karate checks asserting only HTTP 200 miss per-piece failures.
 
 ---
 
@@ -420,6 +434,9 @@ From docs `_index.md` → Capabilities and ui-receiving `package.json`:
 40. A user with only a UI-Receiving capability set (view/edit/create/delete) can receive pieces with connected items. (UIREC-479)
 41. Acq units: a user outside the title's acq unit cannot receive, unreceive or change status of its pieces; title acq-unit assign/edit needs the dedicated capability sets. (C436813, C436815-C436818, C430248, C430254)
 42. Received accordion hides bound pieces by default (`Bound`/`Not bound` filter); this default is intentional. (UIREC-264, UIREC-449)
+43. **Order auto-close/reopen after receive, check-in or piece status change runs asynchronously (internal event, after the HTTP response) and is skipped for Pending orders, for a Closed order with any non-final POL payment status, when all pieces are Received and the order is already Closed, and when all pieces are Expected and the order is already Open** [source: mod-orders@498d15c `src/main/java/org/folio/helper/ReceivingHelper.java:116`, `helper/CheckinHelper.java:323`, `orders/events/handlers/ReceiptStatusConsistency.java:81-87`, `helper/CheckinReceivePiecesHelper.java:466-485`] (verified 2026-12-06)
+    - Tests: receive last piece of a fully paid One-time POL → refresh order → Closed/Complete / Negative-boundary: receive on a Closed order with an Awaiting Payment POL → stays Closed.
+    - Depends on: orders, invoices (payment status); Regression risk: flaky asserts if the order is read right after the receive call — poll/refresh.
 
 ---
 
@@ -512,3 +529,4 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ## Change log
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Procedural - UI-Receiving Acq-Units Assignment - Execute`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 0 corrections, 0 conflicts recorded; sources: mod-orders@498d15c, ui-receiving@6e3a864, ui-orders@356dc33, acq-models@8c9d3d5.
