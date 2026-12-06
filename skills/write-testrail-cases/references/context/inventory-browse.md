@@ -97,6 +97,9 @@ Browse facets `Shared` and `Held by` are carried to Search as `shared.*` / `tena
 - Only selected types appear in that option's results; empty means all (C627499…C627509, C468147…C468157).
 - Deleting a call number type or a local classification identifier type removes its ID from the browse config (MSEARCH-863; C449381).
 - More than 13 classification types can be saved for one option (MSEARCH-890).
+- **`PUT /browse/config/{browseType}/{browseOptionId}` validation: body `id` ≠ path option → 400 `Body doesn't match path parameter: <option>` (param `id`); any `typeIds` value that is not an existing call number type (`instance-call-number`) or classification identifier type (`instance-classification`) → 400 `<browseType> type IDs don't exist` (param `typeIds`, value = missing IDs); empty `typeIds` is accepted (= all types); `shelvingAlgorithm` is required by the schema** [source: mod-search@65c82bb `src/main/java/org/folio/search/service/config/BrowseConfigService.java:35-36,58-106`; `src/main/resources/swagger.api/schemas/entity/browseConfig.yaml:14-16`] (verified 2026-12-06)
+  - Tests: set `typeIds` to one LC type → GET returns it, browse returns only that type / Negative-boundary: random UUID in `typeIds`; mismatching `id`; missing `shelvingAlgorithm`.
+  - Depends on: inventory (call number / classification types); Regression risk: L. No Karate yet for `/browse/config`.
 - ECS: the config is read and saved in the central tenant (`tenant={centralTenantId}`); the page is shown only when the user has the settings permission in both the current and the central tenant (`CallNumberBrowseSettings.js`; UIIN-3038).
 
 ## ECS notes
@@ -122,6 +125,13 @@ Browse facets `Shared` and `Held by` are carried to Search as `shared.*` / `tena
 
 - Query params: `query` (CQL anchor on `fullCallNumber` / `number` / `name` / `value`, e.g. `fullCallNumber < "X" or fullCallNumber >= "X"`), `limit` (0–100, default 100), `precedingRecordsCount` (1–100), `highlightMatch` (default true). Call number filters: `instances.tenantId`, `instances.shared`, `instances.locationId`, `callNumberTypeId`.
 - Response items: call number — `id`, `fullCallNumber`, `callNumber`, `callNumberPrefix`, `callNumberSuffix`, `callNumberTypeId`, `instanceTitle`, `isAnchor`, `totalRecords`; classification — `id`, `classificationNumber`, `classificationTypeId`, `instanceTitle`, `instanceContributors`, `isAnchor`, `totalRecords`; contributor — `id`, `name`, `contributorTypeId[]`, `contributorNameTypeId`, `authorityId`, `isAnchor`, `totalRecords`; subject — `id`, `value`, `authorityId`, `sourceId`, `typeId`, `isAnchor`, `totalRecords`. Browse config: `id`, `shelvingAlgorithm`, `typeIds[]`.
+- **Browse API negative paths — all HTTP 400 (`RequestValidationException` → BAD_REQUEST) with the parameter named in the error** [source: mod-search@65c82bb `src/main/java/org/folio/search/service/browse/BrowseContextProvider.java:59-66,100,201-202`; `controller/BrowseController.java:150-152`; `controller/ApiExceptionHandler.java:151-155`] (verified 2026-12-06)
+  - CQL with `sortBy` → `Invalid CQL query for browsing, 'sortBy' is not supported` (param `query`); query that is not a range on the option's field → `Invalid CQL query for browsing.`; browse-around with two different anchors (`fullCallNumber < "A" or fullCallNumber >= "B"`) → `Invalid CQL query for browsing. Anchors must be the same in range conditions.`; `precedingRecordsCount` ≥ `limit` → `Preceding records count must be less than request limit` (param `precedingRecordsCount`).
+  - Tests: `precedingRecordsCount = limit - 1` → 200 / Negative-boundary: each error above per browse type (call-numbers, classification-numbers, contributors, subjects); `limit` > 100 or `precedingRecordsCount` < 1 are rejected by OpenAPI validation (exact text not verified).
+  - Depends on: marc-authority (`/browse/authorities` uses the same provider); Regression risk: L. Karate candidates — existing browse features have no 400 scenario.
+- **Browse headings are written by scheduled jobs, not on the Kafka event: sub-resources (contributors, subjects, classifications, call numbers) every `INSTANCE_CHILDREN_INDEX_DELAY_MS` (default 60000 ms) and call-number refresh every `CALL_NUMBER_REFRESH_DELAY_MS` (default 60000 ms), both fixed-delay (the delay starts after the previous run ends)** [source: mod-search@65c82bb `src/main/resources/application.yml:94,97`; `service/scheduled/ScheduledInstanceSubResourcesService.java:79`; `service/scheduled/ScheduledCallNumberRefreshService.java:25`] (verified 2026-12-06)
+  - Tests: after create/update, poll the browse API (or re-run the UI browse) up to ~2–3 minutes before failing / Negative-boundary: n/a.
+  - Depends on: inventory, marc-bib-quickmarc, data-import (all produce headings); Regression risk: L, but a frequent environment-caused false failure. Recommendation: replace fixed "wait 1 minute" steps by polling.
 - New headings reach browse through a background job, not instantly (MSEARCH-1168: steps wait at least 1 minute after sharing). Classification `instanceTitle`/`instanceContributors` need a reindex of `instance` + `classification` after upgrade (MSEARCH-1045).
 
 ## Permissions
@@ -168,7 +178,7 @@ Eureka capabilities seen in cases: `data - UI-Inventory - manage` for `Inventory
 23. Rows with 0 titles are not clickable (utils.js `isRowPreventsClick`).
 24. Pagination: `Previous`/`Next` disabled on the first/last page; 100 rows per page with 5 preceding (C347902, C468259…C468261, UIIN-3508).
 25. Hit count is not shown on browse lists (C358531, C356786).
-26. After record create/update/delete the browse list reflects the change after a short delay (background indexing) — add a wait step (C651502, MSEARCH-1168).
+26. After record create/update/delete the browse list reflects the change after a short delay (background indexing) — add a wait step (C651502, MSEARCH-1168). Recommendation (2026-12-06): the delay is two fixed-delay 60 s jobs (see API surface), so poll up to ~2–3 minutes instead of a fixed 1-minute wait.
 27. Regression scope for browse changes: the Search redirect counts (C466190, C466200, C466214) and the `Effective location (item)` counters (C411749, C651497).
 28. Recent bug areas to retest: Classification browse 400 after reindex (MSEARCH-1252), unindexed classifications (MSEARCH-1270), bookmark with collapsed filter pane (UIIN-3603), facet leaking between forms (UIIN-3499).
 
@@ -220,3 +230,7 @@ Types `Functional`/`Smoke` (type_id 6/7 sampled), Priority Medium–High. Recent
 - [ ] Mapping of Umbrellaleaf R2 2026 to ui-inventory version (14.1.0 vs 15.0.0) not confirmed in Jira versions.
 - [ ] Hard return inside a call number is not browsable unless included in the query (UIIN-2889 comment) — no case.
 - [ ] Authority browse in MARC authority app is out of scope here — use `marc-authority.md`.
+- [ ] **Environment check — browse feature flags:** heading extraction is skipped when the tenant feature `browse.contributors` / `browse.subjects` / `browse.classifications` / `browse.call-numbers` is disabled (`GET/PUT /search/config/features`); with no tenant row the env default `BROWSE_*_ENABLED` (true) applies [source: mod-search@65c82bb `swagger.api/schemas/entity/tenantConfiguredFeature.yaml:3-8`; `service/FeatureConfigService.java:39-44`; `src/main/resources/application.yml` `BROWSE_*_ENABLED`; `extractor/impl/SubjectResourceExtractor.java:54`, `CallNumberResourceExtractor.java` (`isEnabled` check)] (verified 2026-12-06). Tests: precondition — `GET /search/config/features` shows no browse feature disabled / Negative (environment-owned): with `browse.subjects` disabled a new subject does not appear in Subject browse. In ECS the `/search/config/features` API runs in the central tenant (`FeatureConfigServiceDecorator` → `ConsortiumTenantExecutor`); Assumption: extractors read the flag in the indexing tenant context (they call `FeatureConfigService` directly) — verify.
+
+## Change log
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 0 corrections, 0 conflicts recorded; sources: mod-search@65c82bb. (Section created because the file had no Change log.)

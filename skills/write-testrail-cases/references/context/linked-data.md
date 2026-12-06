@@ -86,6 +86,10 @@ mod-linked-data-import (`linked-data-import 1.0`): POST `/linked-data-import/fil
 
 Error codes (`src/main/resources/errors.yml`): `not_found` 404, `mapping` 400, `not_supported` 400, `required` 400, `already_exists` 400, validation 400 with a code from `ValidationMessages.properties`, `generic_bad_request` 400, `server` 500, `failed_dependency` 424. Validation codes: `required_primary_main_title`, `required_authority_name`, `lccn_does_not_match_pattern`, `lccn_not_unique`, `required_series_title`, `wrong_resource_type`, `instance_no_single_work`, `profile_settings_name_not_unique`. The UI maps codes to `ld.<code>` translation keys (e.g. `ld.lccn_not_unique`, `ld.failed_dependency`, `ld.not_found`).
 
+- **`DELETE /linked-data/resource/{id}` → 204, also for an unknown id (no-op); the node is removed from the graph and delete events go only to search indexes (Work → Work index delete; Instance → parent Work re-indexed; Hub / Authority → their index delete); there is no Inventory delete sender, so the Inventory instance of a deleted LD Instance stays. The ui-linked-data `DeleteRecord` component is not rendered anywhere, so the editor has no delete action today** [source: mod-linked-data@5d1cb18 `src/main/java/org/folio/linked/data/controller/ResourceController.java:70-72`, `service/resource/ResourceServiceImpl.java:92-98`, `service/ResourceModificationEventListener.java:67-73`, `integration/kafka/sender/search/{work,hub,authority}/*DeleteMessageSender.java`, `integration/kafka/sender/inventory/` (create/replace/update only); ui-linked-data@d97eb25 `src/features/edit/components/DeleteRecord/DeleteRecord.tsx` (no importer)] (verified 2026-12-06)
+  - Tests (API): delete a Work without instances → not found in Marigold search after indexing / Negative-boundary: unknown id → 204; delete an LD Instance → Inventory instance still exists (record as current behaviour; Recommendation: confirm with product).
+  - Depends on: inventory, search; Regression risk: M. `ld.confirmDeleteRd` / `ld.rdDeleted` exist in en.json but are not reachable in the current UI.
+
 ## Status Values
 
 - Identifier "Invalid/Canceled?" (Instance and Authority identifiers): canceled or invalid (cancinv), current (current), incorrect (incorrect) — local vocabulary replacing LoC mstatus (MODLD-1041, C1385658).
@@ -192,6 +196,9 @@ Roles used by the team (stripes-testing `marigoldCapabilities.js`, C1292045, MOD
 
 ### Inventory and other apps
 45. Without Marigold capabilities Inventory hides "Edit resource in Marigold" (C651425, ui-inventory en.json `editInMarigold`).
+    - **Which instances get `Edit resource in Marigold`: the Marigold menu section shows when the user has `linked-data.resources.bib.post` AND (source = LINKED_DATA, or source = MARC + `linked-data.resources.support-check.get` + `GET /linked-data/inventory-instance/{id}/import-supported` = true); never for FOLIO source. `import-supported` is true only for Books (LDR/06 `a` or `t` AND LDR/07 `a`, `m`, `c`, `d`) or Continuing resources (LDR/07 `b` or `s`, any LDR/06); no SRS record → 404** [source: lib-linked-data-marc4ld@3fb8001 `src/main/java/org/folio/marc4ld/util/TypeUtil.java:32-44,76-84`, `enums/RecordType.java`, `enums/BibliographLevel.java`; mod-linked-data@5d1cb18 `src/main/java/org/folio/linked/data/service/resource/marc/ResourceMarcBibServiceImpl.java:84-93`; ui-inventory@4243af5 `src/Instance/ViewInstance/ViewInstance.js:133-147`, `src/Instance/hooks/useInstancePermissions/useInstancePermissions.js:62-63`, `src/constants.js:280-281`] (verified 2026-12-06)
+    - Tests: MARC bib LDR `…nam…` → shown; `…nas…` (serial) → shown; LINKED_DATA instance → shown / Negative-boundary: LDR/06 `g` + `m` → hidden; `a` + `i` (integrating resource) → hidden; MARC bib, user without `support-check.get` → hidden; FOLIO source → hidden.
+    - Depends on: inventory, marc-bib-quickmarc (LDR edits change eligibility); Regression risk: M — eligibility lives in a shared library outside both apps.
 46. LINKED_DATA instances: Overlay and Set for deletion are not available in Inventory (C503137, C566511); bulk edit rejects them (C651537).
 47. MARC bib with 775/776/490 creates lightweight resources that must not appear in Inventory or Linked Data search (MODLD-980, MODLD-1071).
 48. Graph ↔ MARC mappings are asserted field by field via "View MARC" (008, 020, 040, 1XX/6XX/7XX, 130/240/630 hubs, 300, 336–338 $2, 502, 773/787) (MODLD-717, MODLD-1014, MODLD-1029, Cypress LD Edit specs).
@@ -214,10 +221,10 @@ Roles used by the team (stripes-testing `marigoldCapabilities.js`, C1292045, MOD
 | `ld.errorLoadingProfileSettings` | Error loading profile settings | [source] |
 | `ld.errorApplyingProfileSettings` | Error applying profile settings | [source] |
 | `ld.confirmCloseRd` | Do you really want to close the resource description? All unsaved changes will be lost. | [source] |
-| `ld.confirmDeleteRd` | Do you really want to delete the resource description? | [source] |
+| `ld.confirmDeleteRd` | Do you really want to delete the resource description? | [source]— not reachable in current UI (no rendered delete action, ui-linked-data@d97eb25; noted 2026-12-06) |
 | `ld.rdSaveSuccess` | Resource created. Expect a short delay before resource is visible in FOLIO. | [source], UILD-703 |
 | `ld.rdUpdateSuccess` | Resource updated. Expect a short delay before changes are visible in FOLIO. | [source] |
-| `ld.rdDeleted` | Resource description deleted | [source] |
+| `ld.rdDeleted` | Resource description deleted | [source]— not reachable in current UI (no rendered delete action, ui-linked-data@d97eb25; noted 2026-12-06) |
 | `ld.cantSaveRd` | Cannot save the resource description | [source] |
 | `ld.errorFetchingExternalResourceForPreview` | Error fetching external resource for preview | [source] |
 | `ld.errorFetchingExternalResourceForEditing` | Error fetching external resource for editing | [source] |
@@ -351,7 +358,10 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - [ ] Bulk edit error text for LINKED_DATA instances ("Bulk edit of instances with source set to LINKED_DATA is not supported.") is taken from stripes-testing `cypress/support/constants.js`, not from a translation file — verify in ui-bulk-edit/mod-bulk-operations.
 - [ ] Inventory UI label for source LINKED_DATA and the read-only preview "Continue" flow were not re-checked in ui-inventory translations.
 - [ ] Authority Name/required error on the UI for `required_authority_name` has no `ld.required_authority_name` key in en.json — the UI message shown is unconfirmed (C1385658 says only "Validation error appeared").
+  - 2026-12-06 (source-verified): `getFriendlyErrorMessage` shows `ld.<errors[0].code>`; en.json has no key for `required_authority_name`, `wrong_resource_type` or `instance_no_single_work` (codes from mod-linked-data@5d1cb18 `src/main/resources/ValidationMessages.properties:2,6,7`; ui-linked-data@d97eb25 `src/common/helpers/api.helper.ts:73-80`, `src/common/constants/api.constants.ts:49-61`). Assumption: the UI then shows the raw id (e.g. `ld.required_authority_name`) — missing-key rendering not checked. Test: save a new authority with a blank name → record the shown text; raise a bug if not readable.
 - [ ] docs.folio.org has no Marigold page used here; Confluence used only for release/role context.
 
 ## Change log
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Procedural - Linked-Data Batch Reindex Full/Incremental - Execute`.
+- 2026-12-06: annotated Toast rows `ld.confirmDeleteRd` / `ld.rdDeleted` as not reachable (text unchanged; previous source cell: `[source]`); source: ui-linked-data@d97eb25 `DeleteRecord.tsx` has no importer.
+- 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 0 corrections, 0 conflicts recorded (1 Known Gap extended); sources: lib-linked-data-marc4ld@3fb8001, mod-linked-data@5d1cb18, ui-linked-data@d97eb25, ui-inventory@4243af5.

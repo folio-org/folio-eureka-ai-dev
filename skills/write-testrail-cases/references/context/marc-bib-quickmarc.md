@@ -61,6 +61,10 @@ quickMARC is the in-browser MARC editor FOLIO uses for creating, deriving, and e
 | POST | `/records-editor/links/suggestion` | `marc-records-editor.links.suggestion.post` | `Link headings`; `authoritySearchParameter` = `NATURAL_ID` (default) or `ID`; `ignoreAutoLinkingEnabled` default false |
 | GET | `/marc-specifications/{recordType}/{fieldTag}` | `marc-specifications.item.get` | Fixed-field (LDR/006/007/008) position specs and `allowedValues` |
 
+- **`POST /records-editor/validate` returns every specification issue (ERROR and WARN) with HTTP 200; save (`POST` / `PUT /records-editor/records`) runs the same specification check but keeps only ERROR-severity issues → 422 `ValidationResult` with `issues`; WARN issues never block an API save; on create the `001` missing-field error is skipped** [source: mod-quick-marc@5b51ee7 `src/main/java/org/folio/qm/controller/RecordsEditorApiImpl.java:62-66`; `service/validation/ValidationServiceImpl.java:64-74,117-147`; `service/change/AbstractChangeRecordService.java:222-235`; `controller/ErrorHandling.java:123-128`] (verified 2026-12-06)
+  - Tests: record with only an undefined subfield → `/validate` returns a WARN issue; PUT with the same record → 202 / Negative-boundary: two 245 → `/validate` has an ERROR; PUT → 422 with the same issue.
+  - Depends on: marc-authority (same path for AUTHORITY); the spec check is skipped for `marcFormat = HOLDINGS` (`ValidationServiceImpl.java:78,101`); after the spec check legacy server rules still run (`FieldsValidationException`, 422). Regression risk: L. Karate candidate (no `/validate` scenario today).
+
 Related: mod-record-specifications `specification-storage` (`GET /specification-storage/specifications`, `.../{id}/rules`, `PATCH .../rules/{ruleId}`, `.../{id}/fields`, `POST .../{id}/sync` — "restore from LOC", with `preserveLocal` param; permissions `specification-storage.*`); mod-entities-links `GET/PATCH /linking-rules/instance-authority[/{id}]`, `GET/PUT /links/instances/{instanceId}`; mod-settings `GET/POST/PUT /settings/entries` for the LCCN duplicate-check setting (C514849 preconditions).
 
 ---
@@ -187,6 +191,10 @@ Deleting field(s) then saving opens `Delete fields` — verify both `Continue wi
 
 Editing a controlled subfield on a linked bib field is blocked (`A subfield(s) cannot be updated because it is controlled by an authority heading.`). Cover Manual and Automated linking per the corpus split (24361/24363/24365 vs 24362/24364/24366).
 
+- **When a linked authority is deleted, SRS removes only `$9` from the linked bib field; `$0` and the heading text stay and the field becomes uncontrolled** [source: mod-source-record-storage@9d326f7 `mod-source-record-storage-server/src/main/java/org/folio/services/handlers/links/DeleteLinkProcessor.java` (`removeIf code == AUTHORITY_ID_SUBFIELD`); `util/AuthorityLinksUtils.java:11`] (verified 2026-12-06)
+  - Tests: after the authority delete, open the bib in quickMARC → field not linked, `$0` still present, `$9` absent / Negative-boundary: do not expect `$0` to be removed.
+  - Depends on: marc-authority (async links event via Kafka — allow a delay); Regression risk: M.
+
 ### LDR position 05 (Record status) drives Instance suppression flags (C1307997; MODQM-509)
 
 Setting **LDR 05 = `d`** and saving sets the Instance `Set for deletion = true`, `Suppressed from discovery = true`, `Staff suppressed = true` (mod-quick-marc create/update docs: `staffSuppress` and `discoverySuppress` set when LDR/05 = d, on Create **and** Edit). Changing back to `c` reverts `Set for deletion` only; the two suppression flags stay true until cleared on the Instance. Assert all three Instance flags.
@@ -198,6 +206,10 @@ After editing any MARC field, Instance fields not derived from MARC (statistical
 ### Optimistic locking (section 27186 — C353225, C353226, C367950, C376995)
 
 Two users open the same record; B saves first; A then saves → conflict banner `This record cannot be saved because it is not the most recent version.` with `View latest version` (opens the updated Instance in a new tab), focus on the banner. Since Trillium the check uses the SRS generation, so it also fires when the other user changed a MARC field **not mapped** to the Instance (C367950; UIQM-791, MODQM-478) — not backported to Sunflower (UIQM-791 comment). Also fires when a linked authority is updated while the bib is open (C376995, C397340, C397342).
+
+- **The lock check runs only when `sourceVersion` is sent: `sourceVersion` ≠ SRS generation → 409 (`OptimisticLockingException`); PUT without `sourceVersion` always saves** [source: mod-quick-marc@5b51ee7 `src/main/java/org/folio/qm/service/change/AbstractChangeRecordService.java:246-254`; `controller/ErrorHandling.java:167-169`] (verified 2026-12-06)
+  - Tests: PUT with the current `sourceVersion` → 202, generation +1 / Negative-boundary: `sourceVersion` − 1 → 409; no `sourceVersion` → 202 (API behaviour; the UI always sends it).
+  - Depends on: marc-holdings, marc-authority (shared code); Regression risk: L. Exact 409 text not captured.
 
 ### Derive — field carry-over rules (C387459, C496210, C499607, C503056, C503160, C494021; ui-quick-marc `FIELDS_TO_CLEAR_FOR_DERIVE`)
 
@@ -371,7 +383,7 @@ MARC Bib / quickMARC: **`Func` ~79%** / Other ~21%, median ~8 steps, `User Journ
 - [ ] **Stale Cypress constants**: `quickMarcEditor.js` still holds legacy strings (`Record cannot be saved with more than one field 245.`, `Record cannot be saved. Can only have one MARC 001.`, `Record cannot be saved with more than one 010 field`, `Record cannot be saved without 008 field`) whose bib keys are no longer referenced in ui-quick-marc `src` — confirm in env which wording a bib user sees before reusing them; backend `Field is non-repeatable.` / `Field {tag} is required.` are case-confirmed.
 - [ ] **005 rule vs older cases**: UIQM-781 (Trillium) changed 005 handling, but C496208/C496210 (Create/Derive multiple 005) were not re-read; C496209 (Edit) still says the row becomes "read only" after typing 005 while UIQM-781 makes the tag editable — verify exact behaviour (tag vs content box) in env.
 - [ ] **docs.folio.org lag**: QuickMARC.md (2026-05-28) still says "Fields 005 and 999ff are system supplied and cannot be edited or deleted" — conflicts with UIQM-781 for the 005 tag box.
-- [ ] **validate endpoint severity**: mod-quick-marc `docs/features/validate-record.md` says only `ERROR` issues are returned, but the UI shows Warn issues (UIQM-631/691, C496208) and mod-record-specifications emits WARN severities — confirm against a `/records-editor/validate` response before writing an API case.
+- [x] (Resolved 2026-12-06 from code — `/validate` returns ERROR and WARN; only save filters to ERROR; see API surface. Original item kept:) **validate endpoint severity**: mod-quick-marc `docs/features/validate-record.md` says only `ERROR` issues are returned, but the UI shows Warn issues (UIQM-631/691, C496208) and mod-record-specifications emits WARN severities — confirm against a `/records-editor/validate` response before writing an API case.
 - [ ] **LCCN structure rule** (`010 $a is in an invalid format.`, MODQM-447) is LoC-oriented; whether it is enabled by default in the bib specification on every tenant is not confirmed — check `GET /specification-storage/specifications/{id}/rules` first.
 - [ ] **Delete-fields modal / Edit toast after 1XX change**: `record.save.updatingLinkedBibRecords` is fired when 1XX/010 of an **authority** changes; not expected on bib edits — not case-confirmed for bib.
 - [ ] **TestRail sweep was partial**: read C353225, C496209, C514849, C514879 in full plus titles/refs for sections 27186 and for refs UIQM-786/807/785/829/838/791/661/709, MODQM-509 and the 005 title search; cases created after 2026-07-21 were listed only for the first 250 suite-wide results (MARC bib hits: none new beyond C1563888/C1434628 from the previous delta).
@@ -379,3 +391,7 @@ MARC Bib / quickMARC: **`Func` ~79%** / Other ~21%, median ~8 steps, `User Journ
 - [ ] Karate has no scenario titled for `/records-editor/validate` or `/records-editor/links/suggestion` — candidates for Karate-first coverage.
 
 > Resolved in this refresh: Eureka capability names for Derive and Link/unlink (docs QuickMARC.md, C514879); Consortia Derive sub-flow (C514879, UIQM-766/768); Edit-flow linking (C365134 plus UIQM-829/785/762); optimistic-locking message (corrected to the conflict banner, C353225); non-shared edit toast (same `...is in process...` string — useSumbitRecord.js); duplicate-LCCN Canceled-LCCN behaviour (corrected: no Warn, saves — UIQM-786, C514849).
+
+## Change log
+- 2026-12-06: Known Gap "validate endpoint severity" marked resolved (checkbox `- [ ]` → `- [x]`, text kept); source: mod-quick-marc@5b51ee7 `RecordsEditorApiImpl.java:62-66`, `ValidationServiceImpl.java:64-74,141-147`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 0 corrections, 0 conflicts recorded (1 Known Gap resolved); sources: mod-quick-marc@5b51ee7, mod-source-record-storage@9d326f7. (Section created because the file had no Change log.)
