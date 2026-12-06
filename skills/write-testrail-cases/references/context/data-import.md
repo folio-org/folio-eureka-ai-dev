@@ -161,13 +161,18 @@ Columns: File name, Status, Records, Job profile, Started running, Ended running
 |---|---|
 | **Completed** | All records processed successfully |
 | **Completed with errors** | Some records processed, some failed |
-| **Fail** | No records processed |
+| **Failed** | No records processed (UI: status `ERROR` and `progress.current` = 0) |
+| **Stopped by user** | Job cancelled (status `CANCELLED`) |
+
+- **The Status label is computed in the UI: `ERROR` + `progress.current > 0` → `Completed with errors`; `ERROR` + 0 processed → `Failed`; `CANCELLED` → `Stopped by user`; any other status → `Completed`** [source: ui-data-import@1554a49 `src/utils/formatStatusCell.js:18-30`; en.json `failed`/`completedWithErrors`/`stoppedByUser`] (verified 2026-12-06)
+  - Tests: all records OK → `Completed` / Negative-boundary: every record fails → `Failed` (never `Fail`); 1 valid + 1 invalid → `Completed with errors`; cancelled job → `Stopped by user`
+  - Depends on: SRM job execution status/progress; Regression risk: existing cases asserting `Fail` fail on text match
 
 ### Viewing results (Completed / Completed with errors)
 - Click **File name** in Logs → Summary view shows: Created, Updated, Discarded, Error counts per record type
 - Clicking a record-level link opens the individual record in FOLIO
 
-### Viewing errors (Fail / Completed with errors)
+### Viewing errors (Failed / Completed with errors)
 - Click the **row** (not file name) → per-record error log with error messages
 
 ---
@@ -295,7 +300,7 @@ Single Record Import behavior:
 | Upload error | `There was a problem uploading the file. Please try again` | [from source] |
 | Upload definition conflict | `Upload definition was deleted by another user. Please try again.` | [from source] |
 | File deletion error | `Error while deleting {name} file` | [from source] |
-| Generic record created | `New record created:` | [from source] |
+| Generic record created | `New record created:` | [en.json key `settings.create.success` exists but is not referenced in `src/` — do not assert; profile CRUD uses the `success.<entity>.action` rows above (verified 2026-12-06)] |
 | Generic record updated | `Record updated:` | [from source] |
 | Generic record deleted | `Record deleted:` | [from source] |
 
@@ -309,8 +314,16 @@ Single Record Import behavior:
 | `New action profile` | Click "New" in Action profiles list | [confirmed — 80x cases] |
 | `New job profile` | Click "New" in Job profiles list | [confirmed — 78x cases] |
 | `New match profile` | Click "New" in Match profiles list | [confirmed — 78x cases] |
-| `Cancel import job?` | Actions > Cancel running job | [from source] |
-| `Cancel multipart import job?` | Cancel a split-file import | [from source] |
+| `Cancel import job?` | Trash icon (aria-label `Delete`) on the running job card in the Jobs pane | [source: ui-data-import@1554a49 `Job.js:301-314, 375-388`] |
+| `Cancel multipart import job?` | Trash icon on a running split-file job card | [source: `Job.js:378-380`] |
+
+- **Cancelling a running job: trash icon button (aria-label `Delete`) on the running job card, rendered only with `ui-data-import.manage` ("Data import: Can upload files, import, and view logs"); opens `Cancel import job?` / `Cancel multipart import job?` with buttons `No, do not cancel import` / `Yes, cancel import job`** [source: ui-data-import@1554a49 `src/components/Jobs/components/Job/Job.js:301-314, 375-388`; `src/utils/permissions.js:4`; package.json:211-212; en.json:11-21] (verified 2026-12-06)
+  - Tests: Manage user cancels → log shows `Stopped by user` / Negative-boundary: view-only user sees no trash icon on running jobs; `No, do not cancel import` keeps the job running
+  - Depends on: split-file setting (multipart modal text); Regression risk: cases navigating via "Actions > Cancel running job" cannot be executed
+
+- **Profile CRUD success callouts use `ui-data-import.success.<entityKey>.action` with `{name}` + `{action}` (`created`/`updated`/`deleted`) — job/match/action/field mapping profiles and file extensions (`The file extension "{name}" was successfully {action}`)** [source: ui-data-import@1554a49 `src/components/Callout/Callout.js:7-14`; en.json:302,332,516,542,1137] (verified 2026-12-06)
+  - Tests: create/edit/delete each profile type → exact callout / Negative-boundary: do not assert `New record created:` or `A profile was created` (not in src / not in en.json)
+  - Depends on: none; Regression risk: cases using `A profile was created` fail on text match
 | `Import job finished before cancellation` | Job completes before cancel request is processed | [from source] |
 | `Delete data import logs?` | Select logs and click Delete | [from source] |
 | `Import blocked` | Upload file with unregistered extension | [from source] |
@@ -438,7 +451,7 @@ Preconditions use: **Central**, **Member 1**, **Member 2** tenants.
 12. **EDIFACT invoices/orders: Create only** — no Update action available for Orders or Invoices. (cases + github)
 13. **MARC Holdings: Create only** — Data Import cannot Update existing MARC Holdings records. (cases)
 14. **Completed with errors = partial success** — some records imported; error log shows which records failed and why. (cases)
-15. **Fail status = no records processed** — clicking row shows system error; no record changes occurred. (cases)
+15. **Failed status = no records processed** — clicking row shows system error; no record changes occurred. (cases)
 16. **Logs are never auto-deleted** — only a user with `Data - UI-Data-Import Logs - Delete` capability can delete them. (cases)
 17. **Delete logs is a separate capability** — not included in the Manage capability; must be explicitly assigned. (cases)
 18. **Running accordion shows live progress** — can be collapsed but jobs continue running; important for preconditions requiring waiting for completion. (cases)
@@ -482,6 +495,9 @@ Preconditions use: **Central**, **Member 1**, **Member 2** tenants.
 56. **MARC bib vendor code on order import — expected result is disputed** — MODDATAIMP-1330 (Draft) asks that an order with an invalid vendor code in a 9xx subfield NOT be created and an error be logged; existing case C377020 expects the order to be created with a blank vendor name; C1538689 covers valid and invalid `$980v`. Treat as unresolved (Known Gaps). (jira + cases)
 57. **Large-file split** — `SPLIT_FILES_ENABLED` (default `false`) and `RECORDS_PER_SPLIT_FILE` (default `1000`) control chunking; `ASYNC_PROCESSOR_MAX_WORKERS_COUNT` default 1 (mod-data-import README). Cancelling a split job shows `Cancel multipart import job?`: `<n> of <total>` parts already processed are not cancelled, the remaining parts including in-progress ones are cancelled, and cancelled jobs cannot be restarted (en.json `modal.cancelRunningSplitJob.*`). Karate `split-feature-enabled.feature` asserts the split feature is enabled; MODDATAIMP-1326 ("DI fails when SPLIT_FILES_ENABLED=false") is closed in Jira but its fix version was not read. (readme + en.json + karate)
 58. **Logs are retained indefinitely by design** — Confluence "Data import job log retention analysis" (last modified 2026-11-18): logs have no retention period, removal needs the delete-logs capability (or the hosting provider) and a retention policy is only being gathered, so do not write cases for automatic log expiry. Deleting logs: confirm modal `Delete data import logs?` → `Yes, delete`, callout `<n> data import logs have been successfully deleted.`; deleted logs are permanently removed (en.json `modal.landing.delete.message`). Karate `data-import-delete-logs.feature` (FAT-1616). (confluence + en.json + karate)
+59. **SRM caches mapping parameters (locations, material types, authority source files, statistical codes etc.) per tenant with expire-after-access 60 s; under continuous import traffic the cache may never refresh, so reference data created just before an import may not be resolved** [source: mod-source-record-manager@f0bdd6d `mod-source-record-manager-server/src/main/java/org/folio/services/mappers/processor/MappingParametersProvider.java:140, 639-650` | Jira MODSOURMAN-1469 (In Refinement)] (verified 2026-12-06)
+    - Tests: create reference data, wait > 60 s with no imports, then import → mapped / Negative-boundary: importing immediately after creating a location may leave the field unmapped — treat as cache timing, not a profile defect
+    - Depends on: inventory reference-data settings; quickMARC uses the same cache (MODSOURMAN-1469 summary); Regression risk: flaky results in cases that create reference data in preconditions — add a > 60 s idle wait
 
 ---
 
@@ -606,17 +622,18 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 > Strings or rules that could not be confirmed from two independent sources. Verify in env before relying on them.
 
-- [ ] **Exact toast text on profile creation** — source has `New record created:` but TestRail cases show `"A profile was created"` (w=2.4) — which is current in env?
+- [x] **Exact toast text on profile creation** — resolved 2026-12-06: callouts use `success.<entity>.action` (ui-data-import@1554a49 `Callout.js:7-14`); `New record created:` key is unused in src, `A profile was created` is not in en.json. Original note: source has `New record created:` but TestRail cases show `"A profile was created"` (w=2.4) — which is current in env?
 - [x] **Delete-authority capability name** — resolved 2026-11-24: `data - UI-Data-Import Authority-Records - delete` (TestRail C1434632, C1504488), legacy `Data import: Delete authority records` (`ui-data-import.authority-records.delete`). Note: UIDATIMP-1731 shipped in Umbrellaleaf (v11.0.0 CHANGELOG, resolved 2026-07), not Trillium as earlier text said.
 - [ ] **`Admin data: Set for deletion`** — UIDATIMP-1742 body/comment: option in the Match profile "existing Instance record field" list (fixVersion 10.0.0); en.json confirms `Set for deletion` (mapping field) and `Admin data` (match section) but not the combined option text; the Jira title says Mapping profile. Verify in env which profile type shows it.
 - [ ] **MARC Bibliographic Updates mapping profile new sub-actions** — `Replace`, `Find and remove`, `Delete`, `Add (if not duplicate)`, `Add` (UIDATIMP-1757–1761) are still Open in Jira and absent from the v11.0.0 CHANGELOG; only the backend Delete action (MODDICORE-508) is done. Do not write UI cases for them. en.json today has MARC-table sub-actions `Add subfield`, `Insert`, `Remove`, `Replace`, `New field`, `Existing field` only.
 - [x] **`Consortia Data-Import Central-Record-Update`** — full TestRail form is `data - Consortia Data-Import Central-Record-Update - manage` (C1621478, MODINV-1418).
-- [ ] **Cancel job entry point** — en.json only gives the confirmation modal texts; still verify in env whether the trigger is an Actions menu item or a button on the running-job row.
-- [ ] **Job status label `Fail` vs `Failed`** — this file says `Fail`; en.json has `failed = Failed` and `jobProgress.partsFailed = Failed: {amount}`. Confirm the log-row label in env before asserting.
+- [x] **Cancel job entry point** — resolved 2026-12-06: trash icon on the running job card, `ui-data-import.manage` only (`Job.js:301-314`). Original note: en.json only gives the confirmation modal texts; still verify in env whether the trigger is an Actions menu item or a button on the running-job row.
+- [x] **Job status label `Fail` vs `Failed`** — resolved 2026-12-06: UI label is `Failed` (`formatStatusCell.js:23`). Original note: this file says `Fail`; en.json has `failed = Failed` and `jobProgress.partsFailed = Failed: {amount}`. Confirm the log-row label in env before asserting.
 - [ ] **Stale en.json string on authority field-protection override** — `fieldMappingsForMarc.override.subtext` ("...default field protections cannot be overridden") is still in en.json although UIDATIMP-1699 required removing the sentence; confirm whether the UI still renders it.
 - [ ] **Invalid vendor code on order import** — MODDATAIMP-1330 (Draft, expects no order + error log) conflicts with C377020 (order created with blank vendor name); C1538689 is the new case for `$980v`. Do not assert either until PO decides.
 - [ ] **UIDATIMP-1794 (open bug)** — duplicate of a job profile with the same action profile in two branches removes it from both; fix not shipped at refresh (affects C385654).
 - [ ] **MODDICORE-512 / MODDATAIMP-1326** — referenced only through comments/search; the tickets were not read in detail (static-value-to-Instance qualifier suppression; DI failure when `SPLIT_FILES_ENABLED=false`).
+- [ ] Recommendation: verify in env whether an API upload with a blocked file extension is rejected by the backend (audit found no `importBlocked` check in mod-data-import@a6c5364; Confidence M, not applied as a rule).
 - [ ] **Confluence** — queried anonymously: only SIG meeting notes, a Sunflower ECS performance report (PERF-1118) and the job-log retention analysis page are relevant; no functional spec pages were found. docs.folio.org source (`content/en/docs/Data import`, `Settings/Settings_data_import`) was read and has no rules beyond the profile/log descriptions already in this file.
 - [ ] **TestRail coverage** — section tree under 338 verified (Settings incl. MARC authority/Orders/Match profile, Uploading files, EDIFACT, MARC Bib incl. Consortia/Orders, DI TFT, MARC Holdings, MARC Authority incl. Delete MARC authority records/Consortia, Log details, Permissions, End to end). Only cases touched since 2026-11-07 were re-read in detail this refresh; older case counts (905) are unchanged from the 2026-06-16 build.
 
@@ -693,3 +710,9 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ## Change log
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Data - UI-Inventory All-Permissions Temporary - Manage`.
+- 2026-12-06: corrected Log Statuses row; previous text: `| **Fail** | No records processed |`; source: ui-data-import@1554a49 `src/utils/formatStatusCell.js:23`.
+- 2026-12-06: corrected heading; previous text: `### Viewing errors (Fail / Completed with errors)`; source: same.
+- 2026-12-06: corrected rule 15; previous text: `15. **Fail status = no records processed**`; source: same.
+- 2026-12-06: corrected modal trigger; previous text: `` | `Cancel import job?` | Actions > Cancel running job | [from source] | `` and `` | `Cancel multipart import job?` | Cancel a split-file import | [from source] | ``; source: ui-data-import@1554a49 `Job.js:301-314, 375-388`.
+- 2026-12-06: corrected source tag of the `New record created:` toast row; previous text: `` | Generic record created | `New record created:` | [from source] | ``; source: ui-data-import@1554a49 `Callout.js:7-14` (key unused in src).
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 5 corrections, 0 conflicts recorded; sources: ui-data-import@1554a49, mod-source-record-manager@f0bdd6d, Jira MODSOURMAN-1469.

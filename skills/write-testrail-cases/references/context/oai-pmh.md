@@ -238,6 +238,24 @@ OAI-PMH settings pages: Save (and `Download` in Logs — [en.json] `settings.log
 | Record with invalid characters | `invalidRecordContent` — `Invalid character in the record.` | `Constants.INVALID_CHARACTER_IN_THE_RECORD`; MODOAIPMH-567 |
 | Unexpected failure | `Sorry, we can't process your request. Please contact administrator(s).` | `Constants.GENERIC_ERROR_MESSAGE` |
 | Validation enabled and response malformed | Validation/schema error should be returned | [from source] |
+| Date range: mixed granularity | `badArgument` — `Invalid date range: 'from' must have the same granularity as 'until'.` | mod-oai-pmh@5ed3310 `helpers/AbstractHelper.java:210-215` (verified 2026-12-06) |
+| Date range: from after until | `badArgument` — `Invalid date range: 'from' must be less than or equal to 'until'.` | mod-oai-pmh@5ed3310 `helpers/AbstractHelper.java:216-219` (verified 2026-12-06) |
+| Unknown verb | `badVerb` — `Bad verb. Verb '<x>' is not implemented` | mod-oai-pmh@5ed3310 `validator/VerbValidator.java:27-28, 52-53` (verified 2026-12-06) |
+| Extra (illegal) parameter | `badArgument` — `Verb '<verb>', illegal argument: <param>` | mod-oai-pmh@5ed3310 `validator/VerbValidator.java:33, 141-142` (verified 2026-12-06) |
+| Missing required parameter(s) (any verb) | `badArgument` — `Missing required parameters: <comma-separated list>` | mod-oai-pmh@5ed3310 `validator/VerbValidator.java:31-32, 118-125` (verified 2026-12-06) |
+
+- **resumptionToken lifetime is 24 h: each token gets `expirationDate` = issue time + 24 h; a token used later → `badResumptionToken` `The value of the resumptionToken argument is expired`; an unparsable/tampered token → `badResumptionToken` `Verb '<verb>', argument resumptionToken is invalid` (checked first)** [source: mod-oai-pmh@5ed3310 `src/main/java/org/folio/oaipmh/Constants.java:122-123, 135-136, 187`; `validator/VerbValidator.java:85-97`; `Request.java:438`; `helpers/AbstractHelper.java:443, 470`; `processors/GetListRecordsRequestHelper.java:650, 671`] (verified 2026-12-06)
+  - Tests: token used within 24 h → next page / Negative-boundary: tampered token → invalid message; expired token (wait or forge `expirationDate` in a decoded token) → expired message; HTTP code depends on "OAI-PMH errors processing" (see table below)
+  - Depends on: OAI-PMH errors processing setting; Regression risk: long manual harvests paused > 24 h fail on resume
+- **With granularity `YYYY-MM-DD` a full datetime in `from`/`until` is rejected as `Bad datestamp format for '<param>=<value>' argument.`; `from` = `until` is valid** [source: mod-oai-pmh@5ed3310 `helpers/AbstractHelper.java:186-220`; `Constants.java:129`] (verified 2026-12-06)
+  - Tests: from = until (same second / same day) → valid / Negative-boundary: mixed granularity → same-granularity error; from > until → range error; each under both error-processing modes
+  - Depends on: Settings > General `Time granularity`; Regression risk: cases assuming datetime always accepted
+
+#### Edge (edge-oai-pmh) HTTP-level errors (verified 2026-12-06)
+
+- **edge-oai-pmh answers before/around the module: Accept header not matching `(text|*)/(xml|*)` → 406 `Accept header must be "text/xml" for this request, but it is "<value>", can not send */*` (no Accept header = accepted); invalid API key → `The access to repository is denied. Please contact administrator(s).`; timeout (`request_timeout_ms`, default 30000) → `The repository cannot process request. Please try later or contact administrator(s).`; module statuses 200/400/404/422/503 are passed through as `text/xml`, any other status as `text/plain` `Error in the response from repository: status code - <code>, response status message - <msg> <body>`** [source: edge-oai-pmh@4584b55 `src/main/java/org/folio/edge/oaipmh/OaiPmhHandler.java:64-67, 86-90, 186-198, 207-245, 336-348, 365-374`; README.md:48] (verified 2026-12-06)
+  - Tests: `Accept: text/xml` → 200 / Negative-boundary: `Accept: application/xml` → 406; invalid API key → access-denied text; HTTP code of access-denied/timeout responses comes from edge-common (not verified — do not assert a code)
+  - Depends on: edge API key / institutional user; Regression risk: cases sending `application/xml` expecting 200
 
 ### Default Settings Values (fresh/first-time deployment, confirmed C375138; full list from mod-oai-pmh `src/main/resources/config/*.json`)
 
@@ -379,6 +397,9 @@ OAI-PMH release-focused cases in this subtree include cross-tenant setup pattern
 
 - Settings are per tenant; switching affiliation while on Settings > OAI-PMH must not show an error modal (UIOAIPMH-98, fixed after ui-oai-pmh 7.0.0 — CHANGELOG "IN PROGRESS").
 - Cross-tenant harvesting needs the edge user setup described in API surface (edge-oai-pmh README).
+- **Cross-tenant harvesting is decided in edge-oai-pmh: for ListRecords/ListIdentifiers only, the edge calls `/user-tenants?limit=1` for the API-key tenant; only if that tenant is the consortium central tenant does it harvest all tenants from `/consortia/{id}/tenants` in that order (tenant id carried in the resumptionToken). At a tenant's last page the token is rewritten to start the next tenant (keeping metadataPrefix/from/until); an OAI error from a tenant (e.g. `noRecordsMatch`) silently moves on to the next tenant — only the last tenant's error is returned. GetRecord, Identify, ListSets, ListMetadataFormats go to the API-key tenant only. The tenant list is cached 1 h; if the lookup fails, harvesting is single-tenant** [source: edge-oai-pmh@4584b55 `src/main/java/org/folio/edge/oaipmh/OaiPmhHandler.java:69-78, 92-173, 247-319`; `clients/ConsortiaTenantClient.java:16-42`] (verified 2026-12-06)
+  - Tests: central API key, member A empty, member B with records → ListRecords returns B's records without error; resumptionToken switches tenant at a page boundary / Negative-boundary: member API key → only that member; GetRecord via central key for a member-local instance → `idDoesNotExist`; a newly added member may be skipped up to 1 h (Assumption: based on the 1 h cache TTL)
+  - Depends on: consortium-manager (consortia tenants API), users (`user-tenants`), edge user setup; Regression risk: ECS cases expecting an error from an empty member will see the next tenant's data
 - Skip suppressed: a local MARC instance suppressed in a member and then shared must be skipped by GetRecord in that member (`idDoesNotExist`) — same as ListRecords/ListIdentifiers (MODOAIPMH-568; verified on Ramsons ECS bugfest).
 - Deleted shared and local MARC/FOLIO instances (with member holdings) are returned as deleted in both single-tenant and cross-tenant incremental harvests (MODOAIPMH-613/614; Karate `edge-oai-pmh/.../consortia/features/deleted-marc-instances-C729197.feature`, `deleted-folio-instances-C729202.feature`).
 - Instance updates made from central may not reach the member shadow copy if sharing failed; then member-level incremental harvests miss them — a data issue, not an OAI defect (MODOAIPMH-627 comment; check `mod_consortia_keycloak.sharing_instance`).
@@ -540,3 +561,6 @@ OAI-PMH: **`Other` ~84%** / Func ~16%, median ~8 steps, `User Journey` ~0%. This
 - C1505023 Inventory: Initial harvest with metadataPrefix set to marc21 — refs MODOAIPMH-499,MODOAIPMH-509,MODOAIPMH-322,MODOAIPMH-490,MODOAIPMH-491,MODEXPS-167,MODOAIPMH-138,MODOAIPMH-457,MODOAIPMH-513
 - C1505022 SRS: Initial harvest with metadataPrefix set to oai_dc — refs MODOAIPMH-455,MODOAIPMH-457,MODOAIPMH-513
 - C1505021 SRS: Initial harvest with metadataPrefix set to marc21_withholdings — refs UXPROD-2740,MODOAIPMH-254,PERF-144,MODOAIPMH-509,MODOAIPMH-490,MODOAIPMH-491,MODEXPS-167
+
+## Change log
+- 2026-12-06 (Phase 4, source-verified enrichment): +5 rules, 0 corrections, 0 conflicts recorded; sources: mod-oai-pmh@5ed3310, edge-oai-pmh@4584b55. (Change log section created — the file had none; error table extended with 5 rows counted as one rule.)

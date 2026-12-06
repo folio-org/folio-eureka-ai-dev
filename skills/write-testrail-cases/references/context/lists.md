@@ -59,6 +59,9 @@ Transitions:
 - Inactive -> Active (edit): no automatic refresh; detail page shows [en.json `callout.list.active`] until the user refreshes.
 - Saving a new/changed query with status Active runs the query and imports the results (`queryId` on POST/PUT, `ListService.java`); the detail page shows `Query in progress` until it finishes (UILISTS-276).
 - Refresh / export run asynchronously; refresh can be cancelled (`DELETE /lists/{id}/refresh`), export can be cancelled (`POST /lists/{id}/exports/{exportId}/cancel`).
+- **A failed or cancelled refresh keeps the previous successful record set and count: on failure the in-progress refresh is saved as `failedRefresh` (error code, e.g. `max.list.size.exceeded`), `successRefresh` is untouched and only the failed run's partial contents are deleted; on cancel the in-progress refresh is set CANCELLED and cleared** [source: mod-lists@db84f17 `src/main/java/org/folio/list/services/refresh/RefreshFailedCallback.java:23-46`; `domain/ListEntity.java:155-185`] (verified 2026-12-06)
+  - Tests: refresh, then cancel a second refresh → previous count/records still shown, `Last updated` unchanged / Negative-boundary: refresh failing on max list size → old contents and count remain
+  - Depends on: none; Regression risk: cases expecting an emptied list after a failed refresh
 
 Primary action flow: Create (+ Test query) -> Run query & save -> (Refresh | Export | Duplicate | Edit | Delete)
 
@@ -220,6 +223,9 @@ Actions: `New`, `Actions`, `Refresh list`, `Cancel refresh`, `Delete list`, `Edi
 - **Only permitted ETs are offered and listed**: `GET /lists` returns only lists whose ET the user may access; the `Record type` dropdown shows only permitted ETs (`ListService.getAllLists` uses the user's ET summary; MODLISTS-112). A user needs **all** "get" permissions of an ET (composite ETs need every source's permission, e.g. Loans needs user, item, holdings and loan permissions); partial permissions give no partial access (UILISTS-128; Confluence 572948576).
 - **ET permission is re-checked on every read/refresh/export/delete** (`assertUserHasEntityTypePermissions` in `ListValidationService.java`): removing the ET permission after list creation blocks that list's URL even with full Lists Admin (C476851). The detail page then shows [en.json `error-component.read-entity.type.restricted`] (`You do not have permission to view this list`); earlier cases recorded the generic `You don't have permission to view this app/record` — see Known Gaps.
 - **Private lists** are visible and operable only by their current owner = `updatedBy` if set, else `createdBy` (`assertSharedOrOwnedByUser`); other users get 401 `list.is.private` (Karate `access-control.feature`, C411710).
+- **mod-fqm-manager caches entity-type definitions (raw and flattened) for 300 s (`entity-type-cache-timeout-seconds`): a new or changed custom entity type, or ET changes after an upgrade, can take up to 5 min to show** [source: mod-fqm-manager@9c73ac4 `src/main/java/org/folio/fqm/repository/EntityTypeCacheRepository.java:26-32`; `src/main/resources/application.yml:6`] (verified 2026-12-06)
+  - Tests: create a custom ET, wait ≥ 5 min, then check the Record type dropdown / Negative-boundary: checking immediately may not show it (timing, not a defect)
+  - Depends on: custom entity types (API), eureka capability changes; Regression risk: flaky ET visibility checks. Permission cache: see Known Gaps.
 
 ## Queryable vs. Displayable Fields (C451499, docs `Lists/_index.md`)
 
@@ -264,8 +270,11 @@ Lists created before Sunflower stored `starts with`/`contains` as `$regex`. Thes
 - Two export actions: `Export all columns (CSV)` and `Export selected columns (CSV)` (selected = currently shown columns) (UILISTS-157, UILISTS-201). Export is not available from the Edit page (UILISTS-235); export actions are disabled for inactive lists (C411840) and hidden without the Export capability.
 - Since Trillium, CSV column headers use the same labels as the UI (Confluence 2073591809 "Improve column headings in export to CSV"); C451513 (older) allowed snake_case headers like `loans.status_name` — see Known Gaps.
 - ID columns are included only when selected (MODLISTS-232, closed 2025-11-21); C451513 (older) allowed unselected ID columns to appear — see Known Gaps.
-- Record count in the file must match the list count exactly, including >10,000 rows (C451513); duplicate labels are disambiguated with the code, e.g. `German [de]` / `German [ger]` (MODLISTS-249); values are localized to the user's language (MODLISTS-265).
+- Record count in the file must match the list count exactly, including >10,000 rows (C451513) — only when no record was deleted since the last refresh (deleted records are dropped from the CSV, rule below); duplicate labels are disambiguated with the code, e.g. `German [de]` / `German [ger]` (MODLISTS-249); values are localized to the user's language (MODLISTS-265).
 - Toasts for a failed export stay on screen (UILISTS-220).
+- **CSV export takes the IDs of the last successful refresh, requests their current contents from FQM (privileged call with the user's id, `localize=true`) and drops rows marked `_deleted`: CSV values are current, not refresh-time values, and records deleted after the refresh (shown as `Deleted` rows in the UI, rule 37) are not in the CSV** [source: mod-lists@db84f17 `src/main/java/org/folio/list/services/export/CsvCreator.java:55, 64-104`; `services/export/ListIdsProvider.java:31`] (verified 2026-12-06)
+  - Tests: edit a field of a listed record without refresh → CSV shows the new value / Negative-boundary: delete one record → UI shows a `Deleted` row, CSV rows = list count − 1; after refresh the counts match again
+  - Depends on: source-record areas (inventory, users …), mod-fqm-manager contents API; Regression risk: C451513 "count must match" fails if a record was deleted after the refresh
 
 ## Custom entity types (Trillium+, API-created)
 
@@ -366,7 +375,7 @@ Expected: matching lists only (name or description, case-insensitive partial mat
 2. Inactive lists cannot be refreshed or exported; refresh returns `refresh-list.is.inactive`, export `export-list.is.inactive`; refresh and export actions are disabled in the UI. (`ListValidationService.java`; C411840, C411811; Karate `refresh.feature`)
 3. Duplicate list prepopulates name `<name> - copy`, description, status, visibility and query, and saving creates an independent list. (`useCopyListState.ts`; Cypress `duplicate-list/*`)
 4. Refresh updates `Last updated` and the record count; while it runs `List refresh in progress` and `Cancel refresh` are shown. (cases; en.json `refresh.status.in-progress`)
-5. Export uses the latest successful refresh, not live data. (cases; mod-lists export reads list contents)
+5. Export uses the record IDs of the latest successful refresh, but field values are fetched live at export time and records deleted since that refresh are omitted from the CSV (corrected 2026-12-06, see Export Details). (cases; mod-lists export reads list contents; mod-lists@db84f17 `CsvCreator.java:64-104`)
 6. `Actions` options depend on the capability set: View has none, Edit adds Refresh/Edit/Duplicate, Delete adds Delete, Export adds both export actions, Admin has all. (Cypress `permissions/*.cy.js`)
 7. Lists app access needs a Lists capability set; ET permissions alone never unlock the app. (C476848)
 8. The Query Builder must keep queries editable across edit/duplicate flows, with values shown as labels. (cases; UIPQB-260)
@@ -488,6 +497,7 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - [ ] `Updated by` semantics: UILISTS-253 asks whether a refresh counts as an update ("Last refreshed(?)"); not confirmed by a source.
 - [ ] docs.folio.org "Duplicate a list" says the toast is `List Original List Name - copy was saved`; en.json has `List <strong>{listName}</strong> saved.` — assert the en.json text.
 - [ ] Whether `Delete list` is hidden or disabled for canned lists in the UI is not shown by a source (Cypress only asserts `Edit list` disabled).
+- [ ] Conflict: audit says user permissions are cached 60 s in mod-fqm-manager (`permissions-cache-timeout-seconds: 60`, mod-fqm-manager@9c73ac4 `application.yml:5`), but `PermissionsRegularService.java:35-43` builds the Caffeine cache in a field initializer that reads the `@Value` field before Spring injects it, so the effective expiry may be 0 s (no caching) — verify in env (revoke an ET capability and re-check after 0 s / 60 s) before adding a wait to C476851-type cases.
 - [ ] Capability naming variants (`Module Lists + Manage`, `Module Lists Refresh + view`, casing) appear in older case preconditions; use the table above.
 
 ---
@@ -539,3 +549,6 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 - 2026-11-24 full refresh: re-verified all UI strings against en.json (corrected the refresh-complete toast — `Refresh complete` is bold); added API surface, error codes, export/refresh/cancel and private-list errors, ECS cross-tenant rules, custom ET rules, search/filter/sort rules, Karate/Cypress coverage; corrected capability-set table (Delete = `Module Lists - Delete`, View = `Module Lists Enabled - View`); widened value-retention rule per UIPQB-250; moved export header/ID-column and User Address conflicts to Known Gaps. Rules 17 -> 44.
 - 2026-11-07 delta (merged): UILISTS-252/253/254/263/279/280/281/277; UIPQB-278/287/277, MODFQMMGR-1141/1143/1188/1190/1191/1211; MODFQMMGR-1133/1134, MODLISTS-248, MODFQMMGR-1113/1231; UIPQB-295/297/298/299, MODFQMMGR-1208/1215, MODLISTS-276, MODFQMMGR-1150. Reference cases created 2026-06-17…2026-11-07 include C1599856–C1599869 (MARC LDR/control fields), C1574533, C1574527, C1559243/C1559244, C1538701/C1538703, C1505019/C1504486 (localization), C1464107, C1434636–C1434657 (search & filter), C1415950/C1415952 (ECS member ETs), C1405043–C1405046 (linked bib counts).
 - 2026-07-21/23 audits: C476848, C476851, C451499, C451514, C651429, C651430, C740199, C831960, C1259783, C1312673, C411739, C451513, C1322605.
+- 2026-12-06: corrected rule 5; previous text: `5. Export uses the latest successful refresh, not live data. (cases; mod-lists export reads list contents)`; source: mod-lists@db84f17 `CsvCreator.java:64-104`.
+- 2026-12-06: qualified Export Details count line; previous text: `` - Record count in the file must match the list count exactly, including >10,000 rows (C451513); duplicate labels are disambiguated with the code, e.g. `German [de]` / `German [ger]` (MODLISTS-249); values are localized to the user's language (MODLISTS-265). ``; source: mod-lists@db84f17 `CsvCreator.java:98-100`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 2 corrections, 1 conflicts recorded; sources: mod-lists@db84f17, mod-fqm-manager@9c73ac4.
