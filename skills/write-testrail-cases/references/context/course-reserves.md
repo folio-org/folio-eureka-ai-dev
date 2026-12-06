@@ -57,6 +57,14 @@ FKs from `mod-courses/src/main/resources/templates/db_scripts/schema.json`; no u
 | Edit reserve (PUT) | item `temporaryLocationId` := reserve's temp location (null clears it); temp loan type written if set | CourseAPI.java; docs courses.md "Editing a reserve item" |
 | Remove reserve (DELETE) | item `temporaryLocationId` set to null; **temporary loan type NOT cleared** | CourseAPI.java `deleteReserve`/`resetItemTemporaryLocation`; MODCR-138 (draft enhancement); docs courses.md |
 | Item changed in Inventory after reserving (title, call number, move holdings/item, URI) | reserve `copiedItem` NOT updated — remove and re-add to refresh | UICR-125 (Won't do), MODCR-150 (open), docs courses.md |
+| Edit course listing `Location` (Edit course) | nothing — existing reserves and their Inventory items keep the old temp location; only reserves added afterwards get the new Location; applies to all cross-listed courses (shared listing) | mod-courses@df6a706 `CourseAPI.java:202-207` (plain `PgUtil.put`); ui-courses@c517ef0 `src/routes/EditCourseRoute.js:90-95` (course PUT, then listing PUT) — verified 2026-12-06 |
+
+- **Removing a reserve always sets the item's `temporaryLocationId` to null — also a temp location the item had before the reserve, and also when the item is still reserved on another course listing; if the item lookup/PUT fails, the error is only logged and the reserve is still deleted** [source: mod-courses@df6a706 `src/main/java/org/folio/rest/impl/CourseAPI.java:1043-1067` (`deleteReserve`, `resetItemTemporaryLocation`)] (verified 2026-12-06)
+  - Tests: item without temp location, listing with Location → add → remove → item temp location empty / Negative-boundary: item had temp location X, listing without Location → add (X kept) → remove → X cleared (product behaviour); item deleted in Inventory → removing the reserve still succeeds.
+  - Depends on: inventory (item record), check-out (effective location); Regression risk: M — testers expect the previous temp location to come back.
+- **Edit course listing Location does not move existing reserves** [source: mod-courses@df6a706 `CourseAPI.java:202-207`; ui-courses@c517ef0 `src/routes/EditCourseRoute.js:90-95`] (verified 2026-12-06)
+  - Tests: change Location L1 → L2, add a new item → new item gets L2 / Negative-boundary: items reserved before the change still show L1 in Courses and Inventory.
+  - Depends on: inventory; Regression risk: L.
 
 ---
 
@@ -225,8 +233,11 @@ Form shows Title + Contributors at top; `Temporary loan type` always renders the
 
 ## Key Business Rules for Test Cases
 
-1. Adding a reserve sets the Inventory item's temporary location to the course listing Location (when one is set); removing the reserve clears the item's temporary location — always verify in Inventory, not only in Courses. (C9190; mod-courses CourseAPI.java; MODCR-107)
+1. Adding a reserve sets the Inventory item's temporary location to the course listing Location (when one is set); removing the reserve clears the item's temporary location — always verify in Inventory, not only in Courses. (C9190; mod-courses CourseAPI.java; MODCR-107) Qualified 2026-12-06: clearing is unconditional (null) — a pre-existing temp location is not restored, and it is cleared even if the item is still on another listing (mod-courses@df6a706 `CourseAPI.java:1043-1067`).
 2. The same item cannot be added twice to the same course listing: BE returns 422 and the UI shows `addItem.duplicateItem`, not a silent no-op. (en.json `addItem.duplicateItem`; CourseAPI.java `checkUniqueReserveForListing`)
+   - **Uniqueness is per course listing only: the same item can be a reserve on several (non-cross-listed) course listings; each add to a listing with a Location overwrites the item's temp location (last write wins), and removing it from any one listing clears the temp location although it is still reserved elsewhere** [source: mod-courses@df6a706 `CourseAPI.java:1217-1238` (`handleWriteReserves`), `:1310-1320` (`checkUniqueReserveForListing` query `courseListingId=… AND itemId=…`), `:1043-1067`] (verified 2026-12-06)
+     - Tests: add item to course A (Location LA) and course B (LB) → both succeed, item temp location = LB; Edit reserve card `Courses to which this item is reserved` lists both / Negative-boundary: remove from B → item temp location empty though still on A; same item twice on one listing → 422 (rule 2).
+     - Depends on: inventory; Regression risk: M.
 3. Reserve fields Title, Contributors, Call number, Permanent location, Copy, Volume come from the Inventory snapshot at add time and must match the item; Status is read live. (C9183; CRUtil.java; ViewCourseReserves.js)
 4. Instructors can be added as free text (Name required, Barcode optional) or via `Look up user` (user link; barcode + patron group taken from the user record on save). (C9173, C9187; InstructorForm.js; CourseAPI.java)
 5. Crosslisting pre-fills `Cross listing information` from the source course and leaves `Basic course information` blank; cross-listed courses share reserves, instructors and listing info. (C9174; docs courses.md)
@@ -319,3 +330,5 @@ Course Reserves: **`Other` ~61%** / Func ~39%, median **~3 steps** (short), `Use
 
 ## Change log
 - 2026-11-24 full refresh: merged the 2026-11-07 delta (no Course Reserves changes; its unrelated STCOR/MODROLESKC/MDEXP/ERM bullets dropped). Corrected the results-list columns (no Service desk column; Registrar ID added) and the create-course required fields; added Reserves search segment, API surface, Eureka capabilities, inventory side-effect table, coverage, edge cases, rules 14–30. UI strings changed since 2026-07-21: added `editCourse.warning` (UICR-244); none removed.
+- 2026-12-06: corrected Key Business Rule 1 (qualified, original text kept); previous text: `removing the reserve clears the item's temporary location — always verify in Inventory, not only in Courses.`; source: mod-courses@df6a706 `CourseAPI.java:1043-1067`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 1 correction, 0 conflicts recorded; sources: mod-courses@df6a706, ui-courses@c517ef0.

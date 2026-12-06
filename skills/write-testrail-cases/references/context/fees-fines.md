@@ -68,6 +68,9 @@ Closed (remaining = 0)
 - Action types written to history: the same "… partially/… fully" strings, plus `Staff info only` (new staff info), `Cancelled as error` (mod-feesfines Action.java / service/action/*).
 - Refund transaction info: Credit → `Refund to patron` / `Refund to {transfer account}`; Refund → `Refunded to patron` / `Refunded to {transfer account}` (RefundActionService.java).
 - When all fees of a lost-item loan are resolved by pay/waive/cancel, FOLIO closes the loan and sets item status `Lost and paid` (docs feesfines.md); if returned and all fees removed → loan closed, item Available / In transit.
+- **Mechanism: every loan-related fee/fine that becomes `Closed` with remaining 0 (pay/waive/transfer/cancel) publishes `LOAN_RELATED_FEE_FINE_CLOSED`; mod-circulation then closes an open lost-item loan (Declared lost / Aged to lost) as `Lost and paid` if all accounts of the lost-item fee types (`Lost item fee`, `Lost item fee (actual cost)`, `Lost item processing fee`) are closed — other fees (overdue, reminder) are not considered, and with no lost-item accounts yet the loan closes too (CIRC-2710, Open)** [source: mod-feesfines@035df56 `src/main/java/org/folio/rest/service/AccountUpdateService.java:40-84`; mod-circulation@449418d `services/CloseLoanWithLostItemService.java:55-135`, `domain/FeeFine.java:14-20` | CIRC-2710] (verified 2026-12-06)
+  - Tests: Declared lost with lost item fee + processing fee → pay both → loan closed, item `Lost and paid`; pay only one → loan open / Negative-boundary: Aged to lost, not yet billed, open reminder fee → pay it → expected loan stays open (currently closes — CIRC-2710).
+  - Depends on: Kafka (consumer in mod-circulation), loans, circulation-log; Regression risk: H — a broken Kafka consumer leaves the loan open after full payment (environment issue, not a fees defect).
 
 ---
 
@@ -245,12 +248,18 @@ Open Fee/fine details, refresh and paste the URL in a new tab → page loads, UR
 
 - Claimed-returned loans are skipped by the aged-to-lost billing job.
 - Two aging tracks in the Lost item fee policy: regular ("Items aged to lost after overdue" / "Patron billed after aged to lost") and recall ("Recalled items aged to lost after overdue" / "Patron billed for recall after aged to lost"); leaving a pair blank disables aging for that category only.
+- **Job timings (mod-circulation `_timer` defaults): age to lost every 30 min; aged-to-lost fee charging every 35 min; actual-cost expiration every 20 min; reminder fees (`scheduled-digital-reminders-processing`) daily cron `1 0 * * *` CET (00:01); fee/fine scheduled notices every 2 min** [source: mod-circulation@449418d `descriptors/ModuleDescriptor-template.json:1210-1302`] (verified 2026-12-06)
+  - Tests: allow ≥ 35 min after "Patron billed after aged to lost" before expecting the bill; reminder fees appear after the nightly run / Negative-boundary: n/a.
+  - Depends on: circulation-settings (policies), patron-notices; Regression risk: L. Assumption: an environment may reconfigure timers via mod-scheduler.
 
 ## Actual cost [section 20624]
 
 - Actual-cost lost items appear on `Lost items requiring actual cost` (Users > Actions); `Bill actual cost` → `Actual cost to bill {patronName}` → `Confirm actual cost to bill {patronName}`; amount must satisfy `Actual cost to bill patron must be greater than 0.00 and less than 9999.99` (`lostItems.feeFineAmount.error`; C374121, C374123); `Do not bill` closes the loan as `Lost and paid` without a charge (docs feesfines.md; C374125, C375156).
 - A record already billed / not-billed by another user cannot be billed again (C374124, C375161). Entries are removed when the item is returned/renewed within the refund limit (C375274–C375285).
 - Set cost and Actual cost lost item fees both close on check-in, including after the policy was switched between them (CIRC-2130; C1464246–C1464248, C1504471).
+- **Actual-cost loan closing: all lost-item fees closed and actual-cost record absent or `CANCELLED` (Do not bill) → close at once; record open and no `Lost item fee (actual cost)` account yet → close only after the record's `expirationDate` has passed (expiration job every 20 min); actual-cost fee exists and closed → close** [source: mod-circulation@449418d `services/CloseLoanWithLostItemService.java:112-135`; `descriptors/ModuleDescriptor-template.json:932-948`] (verified 2026-12-06)
+  - Tests: bill actual cost → pay → loan `Lost and paid` / Negative-boundary: Declared lost, only processing fee, record not billed → pay processing fee → loan stays open until the record expires.
+  - Depends on: users (`Lost items requiring actual cost`), loans, actual-cost expiration timer; Regression risk: M.
 
 ## Reminder Fees [section 25512; CIRC-1527/1528/1599, MODFEE-345/356/358]
 
@@ -285,13 +294,16 @@ Configured in an Overdue fine policy (`Settings > Circulation > Fee/fine > Overd
 23. Resolving a claim as Missing should cancel the suspended lost item fee and processing fee (C196748); this is done by a second UI call and has failed intermittently (UIU-3490/MODFEE-411 Won't Do, UIU-3573 Duplicate; backend move planned in MODFEE-444/UIU-3544).
 24. Resolving a lost item by check-in or renewal reverses paid/transferred amounts as Credit + Refund, cancels the outstanding rest as `Cancelled item returned`, never reverses waived amounts; the processing fee follows its own policy toggle (C11031, C11032, C15201).
 25. Claimed-returned loans are excluded from aged-to-lost billing; recalled items age to lost on their own interval (C15198, C196743).
-26. When all fees of a lost loan are resolved by pay / waive / cancel, the loan closes and the item becomes `Lost and paid` (docs feesfines.md; C366535, C410831).
+26. When all lost-item fees of a lost loan (`Lost item fee`, `Lost item fee (actual cost)`, `Lost item processing fee`) are resolved by pay / waive / transfer / cancel, the loan closes and the item becomes `Lost and paid`; overdue/reminder fees are not considered, and an Aged-to-lost loan not yet billed closes when any other loan fee closes (open defect CIRC-2710). (docs feesfines.md; C366535, C410831; mod-circulation@449418d `CloseLoanWithLostItemService.java:106-110`, verified 2026-12-06)
 27. When a fee/fine is resolved (including by transfer to a bursar), the loan closes and the history list may show a `Returned date` equal to the resolution date — expected behaviour (MODFEE-433, Won't Do).
 28. Reminder fees are configured in the Overdue fine policy, created overnight in sequence, stop on return, reset on renewal, shift on closed days, and can block renewal (Reminder Fees section; C411799, C451528, C451530, C451535).
 29. Actual cost to bill must be > 0.00 and < 9999.99; `Do not bill` closes the loan as `Lost and paid` with no charge (C374121, C375156; en.json `lostItems.feeFineAmount.error`).
 30. Fee/fine details page must load on refresh and direct URL (UIU-3428, C808511); the Refund action must be enabled right after a fresh login when a paid fee/fine is selected on the history page (UIU-3549, C15189).
 31. Financial-transactions and cash-drawer reports require a Start date (and owner / service point respectively) and End date ≥ Start date; the Financial report is for one owner and 0..n service points (C343207, C343311, C343314, C343324).
 32. Deleting an item does not delete its fee/fine; the account keeps stored item data but the UI may show an error for it (docs feesfines.md) — avoid deleting items with fees in test data.
+- **Patron block `Maximum outstanding fee/fine balance` (condition id `cf7a0d5f-a327-4ca1-aa9e-dc55ec006b8a`) blocks borrowing, renewals and requests only when the sum of open balances is strictly greater than the limit; balances of loans whose item is claimed returned are excluded; the summary is fed by `fee-fine-balance-changed` events published by mod-feesfines on every balance change** [source: mod-patron-blocks@b2c63ce `src/main/java/org/folio/domain/ActionBlocks.java:110-117,196-215`, `domain/Condition.java:14`; mod-feesfines@035df56 `rest/service/AccountUpdateService.java:48,68` (`publishAccountBalanceChangeEvent`)] (verified 2026-12-06)
+  - Tests: limit 10, balance 10.01 → blocked; pay 0.01 → block gone / Negative-boundary: balance exactly 10 → not blocked; claimed-returned loan with fees above the limit → not blocked.
+  - Depends on: check-out, requests, users (patron blocks), Kafka; Regression risk: M — blocks lag when Kafka is broken; `POST /automated-patron-blocks/synchronization/job` rebuilds summaries.
 
 ---
 
@@ -307,6 +319,7 @@ Configured in an Overdue fine policy (`Settings > Circulation > Fee/fine > Overd
 - MODFEE-416 (Won't Do): hourly overdue fines with closed hours — calculation per docs (minutes rounded up to interval).
 - MODFEE-388 / MODFEE-450 (Cannot Reproduce): duplicate aged-to-lost bills.
 - CIRC-2130: Set/Actual cost fees close on check-in; MODAUD-324: fee/fine actions missing from Circulation log (fixed).
+- CIRC-2710 (Open): an Aged-to-lost loan that is not yet billed is closed as `Lost and paid` when any other loan fee (e.g. reminder fee) closes, because the close check filters to lost-item fee types and `allMatch` on an empty list is true (mod-circulation@449418d `CloseLoanWithLostItemService.java:106-110`, verified 2026-12-06).
 
 ---
 
@@ -368,3 +381,7 @@ Fees&Fines has the shortest cases in the project — median ~2 steps, `Type` Oth
 - [ ] en_US.json was not compared with en.json in this refresh; all strings above are from en.json (master, 2026-11-16).
 - [ ] Release mapping (ui-users 13.0.x = Trillium, 13.1.0 = Umbrellaleaf) inferred from CHANGELOG dates; Jira fixVersions hold module versions only.
 - [ ] `Partially waive` / `Partially transfer` summary verbs (en.json) differ in form from `Partially paying` / `Partially refunding` — real strings, assert as written.
+
+## Change log
+- 2026-12-06: corrected Key Business Rule 26 (scope = lost-item fee types; CIRC-2710); previous text: `26. When all fees of a lost loan are resolved by pay / waive / cancel, the loan closes and the item becomes `Lost and paid` (docs feesfines.md; C366535, C410831).`; source: mod-circulation@449418d `CloseLoanWithLostItemService.java:106-110`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 1 correction, 0 conflicts recorded; sources: mod-feesfines@035df56, mod-circulation@449418d, mod-patron-blocks@b2c63ce.

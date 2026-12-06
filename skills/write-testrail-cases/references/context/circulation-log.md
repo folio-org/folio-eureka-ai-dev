@@ -17,7 +17,7 @@ The Circulation log app is a searchable, filterable audit trail of circulation e
 
 - **Search & filter pane** (C1307995; `src/CirculationLogList/CirculationLogListFilter/*`): `Reset all` button (disabled while the URL has no filters or while loading — `CirculationLogList.js` `ResetButton disabled={!location.search || isLoading}`); one text-filter form with `User barcode` input + `Patron look-up` link below it, `Item barcode` input, `Description` input, and **one** `Apply` button under Description that submits all three text fields together (`TextFilters.js`; C958914); then accordions in this order: `Date` (**expanded** by default, `From`/`To` + `Apply`), `Service point` (**expanded** by default, multiselect of tenant service points — `closedByDefault={false}`), `Loan`, `Notice`, `Fee/fine`, `Request` (**collapsed** by default, each a checkbox list of circ actions). There are **no** filter accordions for Patron block / Manual block / Item block — those rows are reachable only by text filters, Date, or Service point (`CirculationLogListFilter.js`).
 - **Empty start**: the app makes no API call until at least one filter is set (`useCirculationLog(false, …)` → `hasToCallAPI = filtersCount > 0`); opening the app shows no results (C402746 step 1 "The circulation app with no results is displayed").
-- **Results table columns** (en.json `logEvent.*`): `User barcode`, `Item barcode`, `Object`, `Circ action`, `Date`, `Service point`, `Source`, `Description`, and `Action` (per-row ellipsis; only with `Circulation log: All`). Sortable: all except `Service point` and `Action`; default sort `Date` descending, and any column sort is applied with date-desc as the secondary sort (`CirculationLogList.js` `sortableFields`, `utils.js` `DATE_SORT_CLAUSE`).
+- **Results table columns** (en.json `logEvent.*`): `User barcode`, `Item barcode`, `Object`, `Circ action`, `Date`, `Service point`, `Source`, `Description`, and `Action` (per-row ellipsis; only with `Circulation log: All`). Sortable: all except `Service point` and `Action` (`Item barcode` sort has no effect — MODAUD-306, Open); default sort `Date` descending, and any column sort is applied with date-desc as the secondary sort (`CirculationLogList.js` `sortableFields`, `utils.js` `DATE_SORT_CLAUSE`).
 - **Item barcode cell**: if a row has several items, only the first is shown with a `Show more` / `Show less` toggle (en.json `logEvent.item.showMore` / `showLess`; `CirculationLogEventItems.js`). The barcode is a link to the item record (`/inventory/view/{instanceId}/{holdingId}/{itemId}`) only when the user has `ui-inventory.item.edit` and the item is **not** a DCB virtual item; otherwise plain text (`CirculationLogEventItem.js`; UICIRCLOG-140, MODAUD-177).
 - **Object `N/A`** renders as `-` (en.json `logEvent.object.N/A`).
 - **Date column** is formatted in the browser locale as numeric date + hour:minute (`FormattedTime.js`).
@@ -109,6 +109,13 @@ Patron block and Item block rows never get an ellipsis menu; anonymized rows (no
 | Request status changed | `Type: … Pickup service point: … New request status: X (from: Y).` | `RequestStatusChangedDescriptionBuilder.java` |
 | Request cancelled | `Reason for cancellation: {reason's Description (internal)}.` | `RequestDescriptionBuilder.java`; C1282808, MODAUD-317 |
 | Manual block | `Description: …` `Staff only information: …` `Message to patron: …` `Expiration date: …` `Block actions: borrowing, renewals, requests. ` (present parts only) | `ManualBlockDescriptionBuilder.java` |
+
+- **Notice `{event}` is the stored triggering-event value sent by mod-circulation (`NoticeEventType`/`TriggeringEvent` representation, = policy `sendWhen`), not the UI label: Awaiting pickup → `Available`, Loan due date/time → `Due date`, Cancel request → `Request cancellation`, Item renewed → `Renewed`; Check in/out session notices use the session action type** [source: mod-audit@91519ff `mod-audit-server/src/main/java/org/folio/builder/description/Descriptions.java:18`, `builder/service/AbstractNoticeRecordBuilder.java:136-140`; mod-circulation@449418d `domain/notice/NoticeEventType.java:22`, `domain/representations/logs/NoticeLogContext.java:80`, `resources/LoanNoticeSender.java:123`, `resources/RequestNoticeSender.java:289` | MODAUD-283 (re-typed to Story, Open)] (verified 2026-12-06)
+  - Tests: Awaiting pickup notice → `Template: <name>. Triggering event: Available.` / Negative-boundary: do not assert the UI label in the Description; stored values table: patron-notices.md "Triggering events and Send options".
+  - Depends on: patron-notices; Regression risk: L (a MODAUD-283 implementation would change the text).
+- **`Send error` Description = notice Description + ` Error message: <errorMessage>` (`unknown` when absent); the template name is fetched from `/templates/{id}` when the event is processed — empty if the template no longer exists — and stored rows are not updated on later renames** [source: mod-audit@91519ff `builder/service/NoticeErrorRecordBuilder.java:24-28`, `builder/service/LogRecordBuilder.java:133-152` (`fetchTemplateName`), `AbstractNoticeRecordBuilder.java:47,139-140`] (verified 2026-12-06)
+  - Tests: rename a template after a notice was sent → old row keeps the old name; `Live version of template` opens the renamed template / Negative-boundary: notice failing at render (template/format mismatch, see patron-notices.md) → `Send error` row with `Error message:` (exact text to verify in env); deleted template → empty name.
+  - Depends on: patron-notices, mod-template-engine; Regression risk: L.
 
 ### Permissions [confirmed — `package.json` stripes.permissionSets, en.json `permission.*`]
 
@@ -253,7 +260,7 @@ Dates inside Description (Changed due date, Closed loan, Recall requested, Renew
 29. Check-out + check-in that closes the loan adds 3 log rows (Checked out, Checked in, Closed loan); a renewal adds 2 rows; a failed action (invalid barcode/ID) adds none. (Karate `checkInCheckOutEvent.feature`, `loanEvent.feature`, `requestEvent.feature`)
 30. Description dates (Changed due date, Closed loan, Recall requested, Renewed, Aged to lost) are rendered in tenant time zone in UI and CSV. (C770448–C770456, CIRC-2295, MODAUD-264)
 31. The Service point column shows the service point the acting user had selected when performing the action. (C380404)
-32. Columns are sortable except Service point and Action; any sort keeps date-descending as tie-breaker. (`CirculationLogList.js`, `utils.js`)
+32. Columns are sortable except Service point and Action; any sort keeps date-descending as tie-breaker. (`CirculationLogList.js`, `utils.js`) Exception: sorting by `Item barcode` currently does not change the order — open BE defect MODAUD-306 (Jira, Open, verified 2026-12-06); do not write a passing expectation for it, mark as known defect if covered.
 
 ---
 
@@ -326,3 +333,4 @@ Circulation Log: **`Other` ~82%** / Func ~18%, median **~5 steps**, `User Journe
 
 ## Change log
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `data - UI-Circulation-Log Log-Event - view|manage`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +3 rules, 0 corrections, 0 conflicts recorded; sources: mod-audit@91519ff, mod-circulation@449418d, Jira MODAUD-306, MODAUD-283.
