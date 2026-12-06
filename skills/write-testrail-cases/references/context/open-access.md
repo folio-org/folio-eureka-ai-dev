@@ -178,6 +178,9 @@ Request status has no enforced transition rules in mod-oa; status changes are fr
 42. If charge and invoice currencies differ, a "Conflicting currencies" warning shows and the line uses the invoice currency (`charge.invoiceLine.currencyDifferenceMessage`) [source].
 43. Unlinking removes only the link — it does not delete the invoice or invoice line (`charge.invoice.unlinkInvoiceLineMessage`, `charge.invoice.invoiceHelperMessage`).
 44. Tax is not included in the created invoice line amount (UIOA-193, open documentation task) — check before asserting the invoice line total.
+44a. **Charge status follows the invoice link: "Link invoice line" sends `PUT /oa/charges/{id}` with `invoiceReference`, `invoiceLineItemReference` and `chargeStatus = invoiced`; "Unlink invoice line" sends both references as `null` and `chargeStatus = expected`; no UI code sets `paid` automatically** [source: ui-oa@ffe2ea9 `src/routes/LinkInvoiceRoute/LinkInvoiceRoute.js:16-46` (`submitInvoice`), `src/routes/ChargeViewRoute/ChargeViewRoute.js:51-67` (`handleUnlink`)] (verified 2026-12-06)
+    - Tests: charge Expected → link an invoice line → status Invoiced, invoice line shown; unlink → status Expected, `No invoice linked to this charge` / Negative-boundary: charge manually set to Paid, then linked → becomes Invoiced (Paid overwritten); unlink a Paid charge → becomes Expected.
+    - Depends on: Invoices app (invoice and line stay after unlink — rule 43); Regression risk: the request search filter on charge status (`charges.chargeStatus.value`) changes after link/unlink.
 
 ### Correspondence and checklists
 45. Correspondence requires Correspondent, Date, Mode, Status and content (mod-oa Correspondence.groovy `nullable: false`); delete confirmation "This correspondence will be permanently deleted." (`correspondence.deleteCorrespondenceMessage`).
@@ -192,6 +195,9 @@ Request status has no enforced transition rules in mod-oa; status changes are fr
 52. Charge "Edit" and "Link invoice line" need `ui-oa.charge.edit`; charge "Delete" needs `ui-oa.charge.manage`; correspondence "Delete" needs `ui-oa.publicationRequest.manage`; an Actions menu with no allowed entries is not shown (UIOA-242).
 53. "New"/Edit on requests, people, journals are wrapped in `ui-oa.publicationRequest.edit`, `ui-oa.party.edit`, `ui-oa.journal.edit` checks (ui-oa src IfPermission usage).
 54. Every user of the app needs settings read (default tax / HRID) via `module.oa.enabled` (UIOA-229, UIOA-249).
+54a. **The UI has a Delete action only for charges (`ui-oa.charge.manage`), correspondence (`ui-oa.publicationRequest.manage`) and, in Settings, checklist item definitions; publication requests and people have `DELETE` endpoints (`oa.publicationRequest.item.delete`, `oa.party.item.delete`) but no UI action, and journals have neither** [source: ui-oa@ffe2ea9 `src/components/views/ChargeView/ChargeView.js:110`, `src/components/views/CorrespondenceView/CorrespondenceView.js:51`, `src/routes/ChargeViewRoute/ChargeViewRoute.js:47`, `src/routes/CorrespondenceViewRoute/CorrespondenceViewRoute.js:21`, `src/hooks/useMutateChecklistItemDefinitions.js:26` (only `ky.delete` calls in `src/`); mod-oa@cbeed63 `service/src/main/okapi/ModuleDescriptor-template.json:189,288`] (verified 2026-12-06)
+    - Tests: Manage user sees Delete on charge and correspondence / Negative-boundary: Manage user sees no Delete on request or person view; request delete and its cascade (rule 15) are tested via API (Karate) only.
+    - Depends on: none; Regression risk: low — a UI case asking to delete a request or person cannot be executed.
 
 ### Reports
 55. OpenAPC report formats: OpenAPC APC, OpenAPC BPC, OpenAPC Transformative Agreement; parameters Institution, Payment period, Charge categories, Charge statuses; success callout `report.reportCreated` and file download (en.json `report.*`; MODOA-28/29/39).
@@ -310,3 +316,6 @@ Request status has no enforced transition rules in mod-oa; status changes are fr
 ### Key Labels
 
 Request: "Request number", "Request date", "Status", "Reason for closure", "Retrospective open access", "Corresponding author", "Request contact", "Use corresponding author", "Publication type", "Publication title", "Add publication status", "Add funding", "Funder", "Aspect funded", "Request has no agreement", "Show checklist". Charge: "Category", "Status", "Charge description", "Amount to pay, with tax and discount applied", "Discount type", "Discount note", "Tax (%)", "Payment period", "Payers", "Add payer", "Payer note", "Amount in charge currency", "Charge breakdown", "Link invoice line", "Unlink invoice line", "New Invoice", "New invoice line". Checklist outcomes: "Not set", "Yes", "No", "Other". (en.json `publicationRequest.*`, `charge.*`, `checklist.outcome.*`.)
+
+## Change log
+- 2026-12-06 (Phase 4, source-verified enrichment): +2 rules, 0 corrections, 0 conflicts recorded; sources: ui-oa@ffe2ea9, mod-oa@cbeed63.

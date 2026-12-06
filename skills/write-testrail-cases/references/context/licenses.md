@@ -54,8 +54,11 @@ License
 |---|---|
 | Active | License is currently in use (default search filter) |
 | Expired | License is no longer active |
+| In negotiation | Backend default value (mod-licenses@4c5d99d `LicenseCore.groovy:34-35`) |
+| Not yet active | Backend default value (same source) |
+| Rejected | Backend default value (same source) |
 
-> Status and Type are tenant pick lists (`License.Status`, `License.Type`), so more values may exist (docs ERM/Licenses). There is no enforced transition graph: any status can be set on edit. Amendments have their own status (`amendments.view.status` = `Amendment status`); on an agreement, each amendment also gets an agreement-side link status (`prop.amendmentLinkStatus` = `Amendment link status`).
+> `License.Status` is an **internal** pick list (defaults `In negotiation`, `Not yet active`, `Active`, `Rejected`, `Expired`; labels editable) and `License.Type` is a tenant pick list (defaults `Local`, `Consortial`, `National`, `Alliance`; values can be added/deleted) — mod-licenses@4c5d99d `LicenseCore.groovy:34-35`, `License.groovy:21` (verified 2026-12-06). There is no enforced transition graph: any status can be set on edit. Amendments have their own status (`amendments.view.status` = `Amendment status`); on an agreement, each amendment also gets an agreement-side link status (`prop.amendmentLinkStatus` = `Amendment link status`).
 
 ## Main Sections / UI Structure
 
@@ -97,7 +100,17 @@ Licenses: Status, Type, Acquisition unit (after Type, before Organizations), Org
 | `GET/POST/PUT/DELETE /licenses/settings*` | `licenses.settings.get/post/put/delete` |
 | `GET /licenses/accessControl[...]`, `/accessControl/enabledEngines` | `licenses.accesspolicies.*` |
 
-Backend aggregate sets: `licenses.licenses.view` (incl. linkedAgreements, compareTerms, access-control/policies gets — ERM-3950), `licenses.licenses.edit` (+ post/put/clone/claim for licenses and amendments), `licenses.licenses.manage` (+ license and amendment delete). Search parameters used by the UI: `match=name&match=alternateNames.name&match=description`, default `filters=status.value==active`, `sort=name;asc` (stripes-testing `cypress/support/api/licenses.js`). Clone body keys: licenses `licenseInfo, licenseDateInfo, internalContacts, organizations, coreDocs, terms, supplementaryDocs`; amendments `amendmentInfo, amendmentDateInfo, coreDocs, terms, supplementaryDocs` (ERM-3958, ERM-3960). Since Umbrellaleaf mod-licenses publishes Kafka domain events for license create/update and amendment create/update/delete (ERM-4124, ERM-4125, ERM-4127 — backend only, no UI).
+Backend aggregate sets: `licenses.licenses.view` (incl. linkedAgreements, compareTerms, access-control/policies gets — ERM-3950), `licenses.licenses.edit` (+ post/put/clone/claim for licenses and amendments), `licenses.licenses.manage` (+ license and amendment delete). Search parameters used by the UI: `match=name&match=alternateNames.name&match=description`, default `filters=status.value==active`, `sort=name;asc` (stripes-testing `cypress/support/api/licenses.js`). Clone body keys: licenses `licenseInfo, licenseDateInfo, internalContacts, organizations, coreDocs, terms, supplementaryDocs`; amendments `amendmentInfo, amendmentDateInfo, coreDocs, terms, supplementaryDocs` (ERM-3958, ERM-3960). Kafka domain events for license create/update and amendment create/update/delete (ERM-4124, ERM-4125, ERM-4127 — backend only, no UI) are **not in mod-licenses master@4c5d99d**: only the `kafka-clients` dependency (`service/build.gradle:218`), the producer work exists only on branch `ERM-4124`, and the Jira comments ask to pause it — do not write event tests.
+
+- **API requires only a non-blank `name`; `type` and `status` are nullable, and license names are not unique (duplicates allowed, unlike agreements)** [source: mod-licenses@4c5d99d `service/grails-app/domain/org/olf/licenses/License.groovy:45-55`, `LicenseCore.groovy:60-62`] (verified 2026-12-06)
+  - Tests: POST license with name only → created; two licenses with the same name → both saved / Negative-boundary: POST without name or blank name → validation error (expected 422 — confirm).
+  - Depends on: none; Regression risk: Type/Status required is UI-only (rule 1).
+- **`DELETE /licenses/licenses/{id}` checks in order: 403 `PolicyRestriction.DELETE check failed in access control` (acq-unit delete restriction) → 404 not found → 405 text `License is attached to agreements {comma-separated agreement ids}` → delete; the linked check calls `GET /erm/sas/linkedLicenses?filters=remoteId=={licenseId}` only if the tenant provides interface `erm ^2.3`, so without Agreements it is skipped** [source: mod-licenses@4c5d99d `service/grails-app/controllers/org/olf/licenses/LicenseController.groovy:143-172`, `service/grails-app/services/org/olf/licenses/LicenseService.groovy:12-30`] (verified 2026-12-06)
+  - Tests: unlinked license → deleted together with its amendments / Negative-boundary: linked license → 405 and UI toast `License was not deleted because it is in use on one or more agreements.`; after unlinking in Agreements → delete succeeds.
+  - Depends on: Agreements (mod-agreements `erm`) enabled; Regression risk: on a tenant without mod-agreements a linked check never blocks.
+- **The UI deletes an amendment with `PUT /licenses/licenses/{licenseId}` (`amendments: [{id, _delete: true}]`) and shows Delete to users with `ui-licenses.licenses.edit`; direct `DELETE /licenses/amendments/{id}` needs `licenses.amendments.item.delete`, which is only in backend set `licenses.licenses.manage` — no ui-licenses permission set (incl. `ui-licenses.licenses.delete` = `licenses.licenses.item.delete` only) contains it** [source: ui-licenses@ce86ae7 `src/routes/ViewAmendmentRoute/ViewAmendmentRoute.js:129-144,219`, `package.json:142`; mod-licenses@4c5d99d `service/src/main/okapi/ModuleDescriptor-template.json:176-178,726-737`] (verified 2026-12-06)
+  - Tests: Edit-only user deletes an amendment in the UI → toast `Amendment deleted: {name}`, Network shows PUT on the license / Negative-boundary: user with UI Edit+Delete calling `DELETE /licenses/amendments/{id}` → expected 403 (per MD; verify).
+  - Depends on: acquisition units — Assumption: the UI path is evaluated as a license UPDATE, not an amendment DELETE (not executed); Regression risk: Karate cases using the DELETE endpoint need the backend capability.
 
 ## Exact UI Texts
 
@@ -166,7 +179,10 @@ License fields: `Name`, `Type`, `Status`, `Start date`, `End date`, `Open ended`
 ## Status Values
 
 ### License / Amendment status
-Active, Expired (tenant pick list `License.Status`; amendments use the same status values — AmendmentFormInfo.js `data.statusValues`).
+`In negotiation`, `Not yet active`, `Active`, `Rejected`, `Expired` (internal pick list `License.Status`; amendments use the same status values — AmendmentFormInfo.js `data.statusValues`).
+- **`License.Status` and `License.EndDateSemantics` are internal categories (`defaultInternal=true`): labels can be edited, but `DELETE /licenses/refdata/{id}` on an internal category returns 405; `EndDateSemantics` = `Explicit` / `Open ended` / `Implicit` — `openEnded=true` → `Open ended`, otherwise `Explicit` when End date is set, else `Implicit`** [source: mod-licenses@4c5d99d `service/src/main/groovy/org/olf/licenses/LicenseCore.groovy:34-43,100-104`, `service/grails-app/controllers/org/olf/licenses/RefdataController.groovy:34-35`] (verified 2026-12-06)
+  - Tests: Status dropdown on a new license lists 5 values (assert labels from the env); filter by `Not yet active` / Negative-boundary: API DELETE of the `License.Status` category → 405; Assumption: Settings > Pick lists offers no New/Delete for its values (UI not re-checked).
+  - Depends on: Agreements "License information" shows the license status; Regression risk: cases that assume only Active/Expired miss 3 values.
 
 ### Term Types (Settings > Licenses > Terms) — [en.json `customProperties.type.*`]
 `Text`, `Integer`, `Decimal`, `Date`, `Pick list`, `Pick list (multi-select)`. Each term has: Label, Name (machine-readable key), Description, Category (optional; `Add category {value}`), Order weight, Deprecated (Yes/No), Default visibility (Public/Internal), Primary (Yes/No). Type cannot be changed after creation (docs Settings_licenses). (cases — C358548)
@@ -330,7 +346,7 @@ No ECS-specific Licenses cases (all read cases have `custom_ecs_enabled = false`
 
 > One rule per line, source in parentheses.
 
-1. A license needs `Name` (max 255 chars), `Type` and `Status` to save; all three are required fields. (LicenseFormInfo.js; cases — C762, C10993)
+1. A license needs `Name` (max 255 chars), `Type` and `Status` to save; all three are required fields. (LicenseFormInfo.js; cases — C762, C10993) — Type/Status required is UI-only; the API requires only `name` (see API surface, verified 2026-12-06).
 2. An amendment needs `Name` (max 255) and `Status`; Type is not on the amendment form. (AmendmentFormInfo.js)
 3. On create, `Record created` and `Record last updated` are equal; after an edit only `Record last updated` changes. (cases — C762, C1330)
 4. Checking `Open ended` disables End date and shows the clear-end-date warning; the end date is cleared on save — it is not a blocking error. (LicenseFormInfo.js, AmendmentFormInfo.js; en.json `warn.clearEndDate`)
@@ -356,7 +372,7 @@ No ECS-specific Licenses cases (all read cases have `custom_ecs_enabled = false`
 24. Removing one optional term card must not clear the value of another term in the same category. (ERM-3813)
 25. Terms are grouped into one accordion per category (`Terms ({ctx})`). (en.json `terms.help.category`, `customProperties.defaultTitle`)
 26. Deleting a license also deletes its amendments. (en.json `delete.confirmMessage`)
-27. A license linked to one or more agreements cannot be deleted. (C196814; en.json `errors.noDeleteHasLinkedAgreements`)
+27. A license linked to one or more agreements cannot be deleted. (C196814; en.json `errors.noDeleteHasLinkedAgreements`) — backend answers 405 `License is attached to agreements {ids}`; check runs only when `erm ^2.3` is provided (see API surface, verified 2026-12-06).
 28. Duplicate license lets the user pick sections (information, dates, internal contacts, organizations, core docs, terms, supplementary docs); duplicate amendment has no contacts/organizations and stays on the same license. (en.json `duplicate*Modal.*`; ERM-3979)
 29. Duplicating requires view access to the source record; otherwise the API returns 403. (ERM-3958, ERM-3960)
 30. Amendments can be created, edited, duplicated, deleted and searched independently; Add amendment / Edit / Duplicate / Delete in the UI require `UI-Licenses Licenses - Edit`. (cases — C10990–C10992, C196800, C415362; ViewAmendmentRoute.js)
@@ -410,12 +426,12 @@ License is the project's **most `Other`-pure area (~98%)**, median ~7 steps, `Us
 
 - [ ] **Term Name error text conflict:** en.json master (`errors.hasNonAlphaName`) and ERM-4101 ACs say invalid non-empty names show `The name must start with a letter, and can only contain letters, numbers, and underscores.`; C1385636 (steps 3, 4, 7) expects `Please fill this in to continue`. ERM-4101 is still **Blocked** (waiting on translations) and listed under ui-licenses 12.2.0 IN PROGRESS — verify on the Umbrellaleaf build and update C1385636.
 - [ ] **Name tooltip text conflict:** C1385636 and ERM-4101 say "...outputting the **supplementary property** data..."; en.json `terms.help.name` says "...outputting the **term** data...". en.json wins; C1385636 needs updating.
-- [ ] **Amendment delete permission:** the UI shows amendment Delete with `ui-licenses.licenses.edit` (ViewAmendmentRoute.js), but `licenses.amendments.item.delete` is only in backend `licenses.licenses.manage`, which no ui-licenses permission set includes (package.json). docs say "Delete licenses" covers amendments. Check whether an Edit-only (or Edit+Delete) user can actually delete an amendment or gets 403.
+- [x] **Amendment delete permission:** the UI shows amendment Delete with `ui-licenses.licenses.edit` (ViewAmendmentRoute.js), but `licenses.amendments.item.delete` is only in backend `licenses.licenses.manage`, which no ui-licenses permission set includes (package.json). docs say "Delete licenses" covers amendments. Check whether an Edit-only (or Edit+Delete) user can actually delete an amendment or gets 403. — Resolved 2026-12-06: the UI deletes via `PUT /licenses/licenses/{id}` with `_delete: true`, so `ui-licenses.licenses.edit` is enough (ui-licenses@ce86ae7 `ViewAmendmentRoute.js:129-144`); only the direct `DELETE /licenses/amendments/{id}` needs `licenses.amendments.item.delete` (see API surface). Still open: acq-unit evaluation of the PUT path not executed.
 - [ ] Amendment form uses a plain Datepicker without the date-plausibility check (AmendmentFormInfo.js), so ERM-3298's "block save on invalid date" may apply only to licenses — verify for amendments.
 - [ ] Amendment Status has `required` but no `requiredValidator` (AmendmentFormInfo.js) — confirm whether save is blocked without Status.
 - [ ] Capability set names `Data - UI-Licenses Terms - View` and `UI-Licenses AppSettings - View/Manage` are derived from permission names, not seen in cases — verify in Settings > Authorization roles. TestRail preconditions write the application as `app-licenses`; docs list `app-platform-complete` — confirm the Eureka application name.
 - [ ] Connected tasks/jobs pane (ERM-4156, 12.2.0 in progress): rendered via plugin type `task-list`; no translations, Jira issue not readable anonymously (404), no cases yet — texts unknown.
-- [ ] Docs Settings_licenses (2023) still describe Name as a "Latin alphabet string… camelCase suggested" and a separate "Pick list values" page — outdated vs en.json and ERM-1910; and claim default pick lists can't get new values or deletions — not confirmed in code or cases.
+- [ ] Docs Settings_licenses (2023) still describe Name as a "Latin alphabet string… camelCase suggested" and a separate "Pick list values" page — outdated vs en.json and ERM-1910; and claim default pick lists can't get new values or deletions — not confirmed in code or cases. — Partly resolved 2026-12-06: confirmed for internal categories `License.Status` and `License.EndDateSemantics` (`defaultInternal=true`, API delete → 405; mod-licenses@4c5d99d `LicenseCore.groovy:34,42`, `RefdataController.groovy:34-35`); `License.Type` is not internal, so its values can be added/deleted (`License.groovy:21`).
 - [ ] Whether "Does not contain" in the document filter builder is case-sensitive — not asserted in C422210.
 - [ ] Rule 31 (amendment terms vs parent terms) comes only from the original build's GitHub reading; no current source found.
 - [ ] ERM-3921 (amendment status on an agreement for an already-linked license) closed as Cannot Reproduce — keep as a regression check on the Agreements side.
@@ -432,7 +448,7 @@ License is the project's **most `Other`-pure area (~98%)**, median ~7 steps, `Us
 - Term Name validation and tooltip changed in en.json (ui-licenses 12.2.0, ERM-4101): `errors.hasNonAlphaName` and `terms.help.name` now describe "start with a letter… letters, numbers, and underscores"; en_US.json still has the old texts. → Exact UI Texts, Term Name validation, Known Gaps.
 - custprops API allowlist for term names (ERM-3465, C1347204) → Term Name validation.
 - Connected tasks/jobs 4th pane on license view (ERM-4156, in progress) → Record Hierarchy, Known Gaps.
-- Kafka domain events for licenses and amendments (ERM-4124, ERM-4125, ERM-4127) → API surface.
+- Kafka domain events for licenses and amendments (ERM-4124, ERM-4125, ERM-4127) → API surface (2026-12-06: not in master, branch `ERM-4124` only).
 - TestRail case created since build: C1385636 (refs ERM-4101).
 
 ## TestRail full read (2026-12-04)
@@ -455,3 +471,7 @@ License is the project's **most `Other`-pure area (~98%)**, median ~7 steps, `Us
 
 ## Change log
 - 2026-12-04: TestRail full read of 95 cases (steps + expected results); added 1 UI messages, 5 verified capability sets, 0 invalid capability names found in cases.
+- 2026-12-06: corrected Status Values; previous text: `` Active, Expired (tenant pick list `License.Status`; amendments use the same status values — AmendmentFormInfo.js `data.statusValues`). ``; source: mod-licenses@4c5d99d `LicenseCore.groovy:34-35`.
+- 2026-12-06: corrected Lifecycle note; previous text: `` Status and Type are tenant pick lists (`License.Status`, `License.Type`), so more values may exist (docs ERM/Licenses). ``; source: mod-licenses@4c5d99d `LicenseCore.groovy:34-35`, `License.groovy:21`.
+- 2026-12-06: corrected Kafka note in API surface; previous text: `Since Umbrellaleaf mod-licenses publishes Kafka domain events for license create/update and amendment create/update/delete (ERM-4124, ERM-4125, ERM-4127 — backend only, no UI).`; source: mod-licenses@4c5d99d `service/build.gradle:218`, `git ls-remote` branch `ERM-4124`, ERM-4124 comments.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 3 corrections, 0 conflicts recorded (Known Gap "Amendment delete permission" resolved, pick-list gap partly resolved); sources: mod-licenses@4c5d99d, ui-licenses@ce86ae7.

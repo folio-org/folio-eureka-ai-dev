@@ -251,7 +251,7 @@ Providers tab is highlighted by default when opening eHoldings app. [confirmed]
 | API key blank | `API key cannot be blank` | [from source] |
 | Invalid UC ID | `Invalid Usage Consolidation ID. Please enter a valid ID.` | [from source] |
 | UC credentials invalid | `Usage Consolidation credentials are not valid.` | [from source] |
-| Coverage statement too long | `Statement must be 350 characters or less.` | [from source] |
+| Coverage statement too long | `Statement must be 350 characters or less.` | [from source] — UI limit 350, backend limit 250 (see rule below) |
 | Coverage statement blank | `Statement field cannot be blank if selected.` | [from source] |
 | Custom label invalid char | `Invalid character entered. Please revise the custom label.` | [from source] |
 | Package requires a package link | `Package *` (field required indicator on Title creation) | [from source] |
@@ -260,6 +260,13 @@ Providers tab is highlighted by default when opening eHoldings app. [confirmed]
 | Custom alternate name > limit | `{amount} character limit has been exceeded. Please revise the name.` | [source — en.json] |
 | Custom alternate name contains `"` | `Double quotes are an invalid character. Please revise the name.` | [source — en.json] |
 | Custom description > limit (2000 incl. tags) | `{amount} character limit has been exceeded. Please revise the description.` | [source — en.json; C1543967, C1543968, C1543973] |
+
+- **Coverage statement: UI allows up to 350 chars, backend rejects more than 250 — so 251–350 chars pass UI validation and fail on save** (backend `InputValidationException` on `coverageStatement`; HTTP 400 or 422 depending on the endpoint's error mapper — `ErrorHandler` registers both) — applies to selected managed and custom resources [source: mod-kb-ebsco-java@1ffdc0f `src/main/java/org/folio/rest/validator/resources/ResourceCommonAttributesValidator.java:18-25`; ui-eholdings@337747a `src/constants/coverageStatementValueMaxLength.js:1`, en.json `validate.errors.coverageStatement.length`] (verified 2026-12-06)
+  - Tests: 250 chars saves / Negative-boundary: 251 chars → UI accepts, save fails with a backend error (likely defect — Recommendation: raise a bug, do not assert as pass); 351 chars → inline UI error.
+  - Depends on: export `Coverage statement` column; Regression risk: H — the UI text implies 300-char statements save.
+- **Custom package/title field limits (backend vs UI)**: custom package name BE max 200, UI rejects `length >= 200` (`Must not exceed {amount} characters.` — exactly 200 fails in UI, passes in API); custom title name BE max 400, UI rejects `>= 400` (`Must be less than 400 characters.`); title description max 400 (UI `>`, BE `>`); title publisher name and edition max 250 (BE); custom resource URL max 600 (BE); provider token max 500 (BE `Value is too long (maximum is 500 characters)`); title identifier id max 20 chars (BE `Invalid Identifier id`); custom alternate names max 10 per package, each max 300 (UI hides Add at 10, BE validator) [source: mod-kb-ebsco-java@1ffdc0f `rest/validator/packages/PackagesPostBodyValidator.java:36-37`, `rest/validator/TitleCommonRequestAttributesValidator.java:22-40`, `rest/validator/packages/PackageCustomAttributesValidator.java:13-17`, `rest/validator/resources/CustomResourcePutBodyValidator.java:14`, `rest/validator/ProviderPutBodyValidator.java:10-20`; ui-eholdings@337747a `src/components/package/_fields/name/package-name-field.js:6,15`, `src/components/title/_fields/name/title-name-field.js:16`, `src/components/title/_fields/description/description-field.js:9-12`, `src/components/package/_fields/custom-alternate-names/custom-alternate-names.js:19-20,74-86`; en.json `validate.errors.customPackage.name.length`, `validate.errors.customTitle.name.length`] (verified 2026-12-06)
+  - Tests: 199-char package name and 399-char title name in UI save; 200-char package name via API saves / Negative-boundary: 200-char package name in UI → `Must not exceed 200 characters.`; 400-char title name in UI → `Must be less than 400 characters.`; 11th alternate name cannot be added; identifier id of 21 chars via API → validation error (status: confirm 400/422).
+  - Depends on: none; Regression risk: off-by-one between UI (`>=`) and API (`>`) for package/title names.
 
 ---
 
@@ -423,6 +430,10 @@ Expected: "Export settings" modal closes.
 | Access status types | Custom labels for title access status; shown as filter option |
 | Assigned users | Users assigned to each KB credential |
 
+- **Access status types: max 15 per KB credential (UI `New` disabled at 15; API POST of the 16th → 400 `Maximum number of access types allowed is 15`); name required (`Field is required`), max 75 (`Exceeded 75. Please revise.`); description max 150 (`Exceeded 150. Please revise.`); duplicate name within the same KB → `Duplicate type. Please revise.` (UI exact `===` compare, DB unique `(credentials_id, name)`); the same name under another KB credential is allowed; deleting a type cascades its mappings (FK `ON DELETE CASCADE`); delete race → `This access status type has already been deleted.`** [source: mod-kb-ebsco-java@1ffdc0f `src/main/resources/application.properties:25-27`, `service/accesstypes/AccessTypesServiceImpl.java:54,265-275`, `rest/validator/AccessTypesBodyValidator.java:18-34`, liquibase `v3.5.0/alter-access-types-table.xml:97-101`, `v3.5.2/enable-delete-cascade-from-kb-credentials.xml:27-43`; ui-eholdings@337747a `src/components/settings/settings-access-status-types/settings-access-status-types.js:41,151-183,225-227`, en.json `settings.accessStatusTypes.*`] (verified 2026-12-06)
+  - Tests: create the 15th type; same name in a second KB credential / Negative-boundary: 16th type (UI `New` disabled + API 400); 76-char name; 151-char description; Assumption: `Abc` vs `abc` both accepted (case-sensitive check, default collation — verify).
+  - Depends on: package/resource `Access status type` field and filters; UI `New`/edit need `ui-eholdings.settings.access-types.create-edit`, delete needs `ui-eholdings.settings.access-types.all`; Regression risk: limit is a deploy property (`kb.ebsco.credentials.access.types.limit`) — check the env.
+
 HTML page title format for Settings pages: `<<App name>> settings - <<selected page name>> - FOLIO` [confirmed, UIEH-1387]
 
 ---
@@ -506,6 +517,9 @@ Behaviours confirmed by Karate scenarios (`folio-integration-tests/mod-kb-ebsco-
 ## ECS / Multi-Tenant Notes
 
 No ECS-specific test cases found in this section (0 cases with `custom_ecs_enabled = true`), and no ECS handling in the module descriptor or Karate project. Treat eHoldings as a single-tenant (NonECS) app; KB credentials and assigned users are per tenant. `ui-eholdings/package.json`: requires `eholdings` 4.0/5.0 and `tags` 1.0, optional `erm` 1.0–7.0 (Agreements integration is optional).
+- **Environment note: a newly created (or renamed) custom package/title may not be returned by search for minutes to hours (HoldingsIQ-side indexing); reported twice and closed as Cannot Reproduce** [Jira MODKBEKBJ-828, MODKBEKBJ-866] (verified 2026-12-06)
+  - Tests: in preconditions open the created record by id/URL, not via search / Negative-boundary: if search-after-create is part of the case, allow a wait and mark it as env-dependent.
+  - Depends on: HoldingsIQ (external); Regression risk: flaky search assertions right after create.
 
 ---
 
@@ -589,6 +603,9 @@ No ECS-specific test cases found in this section (0 cases with `custom_ecs_enabl
 34. **Title+Package `Hide/exclude title` replaces `Show to patrons`** — three checkboxes (PF / FTF / MARC); view mode all disabled; package-set categories are checked, disabled and labelled `(Set by package)`; package setting overrides the title's (UIEH-1516, UIEH-1539, MODKBEKBJ-831; C1602443–C1602447, C736715)
 35. **Hiding in the backend sends reason `Hidden by customer`; un-hiding sends no reason** (MODKBEKBJ-831, MODKBEKBJ-840)
 36. **A not-selected managed package cannot carry visibility, auto-select titles, custom coverage or package token** — backend returns 422 (Karate `packages.feature`); UI shows `Add the package to holdings to customize package settings.` (en.json `package.visibility.notSelected`); related bug UIEH-1559
+36a. **A not-selected managed resource (title+package) cannot carry customizations either** — `PUT /eholdings/resources/{id}` with `isSelected=false` must have empty `coverageStatement`, null `customEmbargoPeriod.embargoUnit`, empty `visibility`, empty `customCoverages` and empty `userDefinedField1`–`5`, otherwise a validation error [source: mod-kb-ebsco-java@1ffdc0f `src/main/java/org/folio/rest/validator/resources/ManagedResourcePutBodyValidator.java:15-40`] (verified 2026-12-06)
+    - Tests: deselect a resource → customizations dropped / Negative-boundary: API PUT not-selected with a coverage statement or a custom label value → validation error (expected 422 — confirm).
+    - Depends on: custom labels (user fields 1–5); Regression risk: low.
 37. **Search mode / fielded search selects do not trigger a search on change** — user must click Search or press Enter; defaults are `Package name` and `Advanced search`; option order `Advanced search`, `Begins with`, `Contains all`, `Contains any`, `Exact match`, `Exact phrase` (UIEH-1567, UIEH-1573)
 38. **Titles search requires a query (`q`)** — GET `/eholdings/titles` without it returns 400 (MODKBEKBJ-834; Karate `titles.feature` 'should return 400 if query param is missing')
 39. **`Package access` filter on Titles search is a radio group `All`/`Public`/`Controlled`** (not a select) — stays radio by PO decision; a duplicate filter in the package Titles accordion Actions menu was questioned and spun out to a separate story (UIEH-1518 comments)
@@ -704,6 +721,7 @@ Not referenced elsewhere in this file. Each row is a regression check; the rule 
 
 ## Change log (merged into the sections above on 2026-11-07)
 - 2026-12-04: TestRail full read of 66 cases (steps + expected results); added 1 UI messages, 9 verified capability sets, 1 invalid capability names found in cases.
+- 2026-12-06 (Phase 4, source-verified enrichment): +5 rules, 0 corrections, 0 conflicts recorded (coverage-statement row annotated with the 250 backend limit; UI text unchanged); sources: mod-kb-ebsco-java@1ffdc0f, ui-eholdings@337747a, Jira MODKBEKBJ-828/-866.
 
 Jira Done since 2026-06-16 (UIEH, MODKBEKBJ; first 50):
 

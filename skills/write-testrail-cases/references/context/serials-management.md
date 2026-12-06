@@ -117,7 +117,10 @@ Source: `service/src/main/okapi/ModuleDescriptor-template.json`. No PUT exists f
 2. Serials search covers id, description and `orderLine.title`; results are paginated 50 per page; Title sort = `orderLine.title,id` (ui `SerialsRoute.js`; UISER-185, UISER-242).
 3. Serials and Piece sets search do not load records until a search or filter is entered (UISER-189).
 4. "New" serial button is shown only with Serials: Edit serials (UISER-164; ui `SerialsRoute.js` IfPermission).
-5. Delete serial: Actions → Delete shown only with Serials: Manage serials; confirm modal "Delete serial" / `serials.deleteSerial.confirmMessage`; a serial with one or more publication patterns is not deleted and shows `serials.deleteSerial.error.hasPublicationPattern` (UISER-197; C709265; ui `SerialView.js`).
+5. Delete serial: Actions → Delete shown only with Serials: Manage serials; confirm modal "Delete serial" / `serials.deleteSerial.confirmMessage`; a serial with one or more publication patterns is not deleted **in the UI (UI-only guard — see 5a)** and shows `serials.deleteSerial.error.hasPublicationPattern` (UISER-197; C709265; ui `SerialView.js`).
+5a. **The "serial has publication patterns" guard is UI-only: `SerialController` has no delete override and `Serial` maps `serialRulesets`, `notes` and `orderLine` with `cascade: 'all-delete-orphan'`, so API `DELETE /serials-management/serials/{id}` deletes the serial together with its patterns** [source: mod-serials-management@e1c366f `service/grails-app/controllers/org/olf/SerialController.groovy` (empty body), `service/grails-app/domain/org/olf/Serial.groovy:35-43`] (verified 2026-12-06)
+    - Tests: UI delete of a serial without patterns → `Serial deleted: {serial}` / Negative-boundary: API DELETE of a serial with a Draft pattern and no piece sets → expected success and patterns gone (verify); with piece sets → expected FK error (`PredictedPieceSet.ruleset` non-nullable; status not verified).
+    - Depends on: Receiving pieces in mod-orders are not deleted by this; Regression risk: API cleanup scripts can silently delete patterns.
 6. Closed serial: "Add publication pattern", "Generate predicted pieces" and "Generate receiving pieces" are disabled; Edit and viewing piece sets stay available (UISER-157; ui `PublicationPattern.js`, `SerialView.js`, `PieceSetView.js`).
 7. "Generate predicted pieces" in serial Actions also requires Serials: Create predicted pieces (disabled otherwise) (ui `SerialView.js`).
 8. Serial view shows "Serial has no active publication patterns" when no Active pattern exists; the accordion badge counts Active + Draft patterns; Deprecated patterns are listed separately (`ruleset.deprecatedPublicationPatterns`) (ui `PublicationPattern.js`, `SerialView.js`).
@@ -129,6 +132,9 @@ Source: `service/src/main/okapi/ModuleDescriptor-template.json`. No PUT exists f
 12. A pattern has either omission rules or combination rules, never both: "Add omission rule" is disabled with tooltip `ruleset.addOmissionDisabledTooltip` when a combination exists and vice versa (`ruleset.addCombinationDisabledTooltip`) (en.json; mod `PredictedPieceSetController.groovy` applies omission OR combination).
 13. Combination rules support only time unit "Issue" and types Issue / Issue Week / Issue Week Month / Issue Month (mod `CombinationRule.groovy`).
 14. Edit vs Copy and deprecate: Actions → Edit is disabled once the pattern has any predicted piece set (`replaceAndDelete` returns 405 "Cannot delete a serial ruleset which has been used to generate a predicted piece set"); "Copy and deprecate" is always available and deprecates the source (UISER-153; C619001, C619002; ui `RulesetView.js`; mod `SerialRulesetController.groovy`).
+14a. **The 405 `Cannot delete a serial ruleset which has been used to generate a predicted piece set` comes only from `POST /rulesets/{id}/replaceAndDelete`; plain `DELETE /serials-management/rulesets/{id}` (in the MD) has no piece-set guard — deleting a used pattern hits the FK (`PredictedPieceSet.ruleset` is non-nullable), so expect an error, not this 405** [source: mod-serials-management@e1c366f `service/grails-app/controllers/org/olf/SerialRulesetController.groovy:70-90` (only check; no `delete` override), `service/grails-app/domain/org/olf/PredictedPieceSet.groovy:33,75`, `service/src/main/okapi/ModuleDescriptor-template.json:142-144`] (verified 2026-12-06)
+    - Tests: Karate — replaceAndDelete on a used pattern → 405 + text; DELETE on an unused pattern → success / Negative-boundary: DELETE on a used pattern → error (status not verified — do not assert 405).
+    - Depends on: predicted piece sets; Regression risk: API tests asserting the 405 text on plain DELETE will fail.
 15. Edit / Copy and deprecate actions are hidden (not just disabled) without Serials: Edit publication patterns (UISER-153 QA; ui `RulesetView.js`).
 16. After saving a new pattern the publication pattern view opens (UISER-210; C451603 step 5).
 17. Preview is possible without any label template, once status and publication cycle are filled and no rule is half-completed (UISER-70, MODSER-153 — Trillium).
@@ -140,6 +146,9 @@ Source: `service/src/main/okapi/ModuleDescriptor-template.json`. No PUT exists f
 
 ### Predicted piece sets
 23. Number of years/cycles defaults to 1; total predicted issues are capped at 366, enforced by `validate.allowedCycles` (max cycles = floor(366 / issues per year)) (UISER-179; ui `PiecesPreviewModalForm.js`; en.json `numberOfCycles.infoPopover`).
+23a. **Piece generation limits are UI-only: `POST /serials-management/predictedPieces/generate` and `/create` take `numberOfCycles` as given (default 1 when absent, no 366 cap), do not check serial status (Closed) or pattern status (Draft/Deprecated), and parse `startDate` without a null check (missing → server error, not 422)** — rules 6, 23 and 35 are enforced only in the UI [source: mod-serials-management@e1c366f `service/grails-app/controllers/org/olf/PredictedPieceSetController.groovy:41-45,89-99`, `UrlMappings.groovy:32-36`; ui-serials-management@f64a7ee `src/components/PiecesPreviewModal/PiecesPreviewModalForm/PiecesPreviewModalForm.js:55,272-285`] (verified 2026-12-06)
+    - Tests: API preview with `numberOfCycles` above the UI cap → succeeds; API create from a Draft pattern or for a Closed serial → set saved / Negative-boundary: API generate without `startDate` → server error (record as defect candidate); Recommendation: do not use huge cycle values on shared envs.
+    - Depends on: none; Regression risk: performance — very large sets can be generated via API.
 24. Same start date as an existing set for the serial → warning under Start date (`pieceSets.overlappingDates.warning`) and confirm modal "Confirm generation of overlapping piece sets" with "Generate" to continue; the check is an exact start-date match (UISER-148, UISER-174; ui `PiecesPreviewModal.js`).
 25. When the pattern was used before, the form offers "Follow on from the last piece in a previous set", pre-filling Start date (previous start + number of cycles) and next enumeration values as plain integers (UISER-91, UISER-179 QA). Ramsons defect MODSER-135 closed as not reproducible in Sunflower/Trillium.
 26. Omitted pieces show as "Omitted" in preview and set but create no receiving piece (MODSER-46, MODSER-58; ui `GenerateReceivingModal.js` filters omission pieces).
@@ -178,6 +187,9 @@ Source: `service/src/main/okapi/ModuleDescriptor-template.json`. No PUT exists f
 - Template search/filter checkbox shows as selected (UISER-249, UISER-252).
 - Panes keep width between Serials / Piece sets / Templates tabs (UISER-246); correct pane header (UISER-247).
 - Locations list loads more than 10 records (UISER-186).
+- **Open defects: more than 10 publication pattern templates — the 11th+ are not displayed (UISER-264, Open) and import of more than 10 fails (MODSER-158, Draft) ("curse of ten"); "Title in receiving" in Serials is not updated after PO line "Change instance connection" (MODSER-157, Draft); receiving pieces are not created when the user is not in the order's acquisition unit (UISER-117, Draft)** [Jira UISER-264, MODSER-158, MODSER-157, UISER-117] (verified 2026-12-06)
+  - Tests: template list/search cases keep ≤10 templates in preconditions / Negative-boundary: a dedicated defect case with 11+ templates; receiving-generation cases state the user's acq-unit membership.
+  - Depends on: Orders (POL instance connection, acquisition units); Regression risk: re-test when the issues are fixed.
 
 ## Existing coverage
 
@@ -315,3 +327,5 @@ New, Edit, Delete, Save, Cancel, Close, Actions (`new`, `edit`, `delete`, `save`
 
 ## Change log
 - 2026-12-03 (capability-name verification): replaced names, kept verbatim for traceability: `Data - Orders Pieces Collection - create` (C451603 wording), `Procedural - Orders Pieces Collection - Execute` (C553044 / UISER-241 wording).
+- 2026-12-06: clarified rule 5 as a UI-only guard; previous text: `` a serial with one or more publication patterns is not deleted and shows `serials.deleteSerial.error.hasPublicationPattern` ``; source: mod-serials-management@e1c366f `SerialController.groovy`, `Serial.groovy:35-43`.
+- 2026-12-06 (Phase 4, source-verified enrichment): +4 rules, 1 correction, 0 conflicts recorded; sources: mod-serials-management@e1c366f, ui-serials-management@f64a7ee, Jira UISER-264/MODSER-158/MODSER-157/UISER-117.
