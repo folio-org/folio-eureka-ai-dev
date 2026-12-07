@@ -32,7 +32,7 @@ description: Use when writing, generating, or adding manual test cases to TestRa
 
 1. **Detect the application area** from the story (see `references/area-map.md`) and **read the matching context file(s)**. If the area cannot be determined, ask.
    - Read the file's `## Changes since …` section (if present) first — it overrides older sections.
-   - **1b. Assess context quality.** Run Lightweight Context Enrichment (below) if ANY is true: context file missing; header says DRAFT; header date older than 90 days or built for an older release than the story's Fix Version; fewer than 10 Key Business Rules; no "Exact UI Texts" section or fewer than 3 confirmed toasts; more than 5 items in "Known Gaps / Items to Verify".
+   - **1b. Assess context quality.** Run Lightweight Context Enrichment (below) if ANY is true: context file missing; header says DRAFT; header date older than 90 days or built for an older release than the story's Fix Version; fewer than 10 Key Business Rules; the story changes UI and the file has no "Exact UI Texts" section or fewer than 3 confirmed toasts (backend/API-only stories skip this condition); **a Known Gap is relevant to this story** (see "Known Gaps relevance" below). The number of Known Gaps alone never triggers enrichment.
 2. **Read `references/examples.md` and `references/examples/<area>.md`** (if it exists for the detected area). New cases must match their verification depth, value precision and step shape.
 3. **Read the User Story / Jira ticket** (Jira MCP if a key is given). Extract Summary, Description, Acceptance Criteria, Development Team (→ `custom_dev_team`), Fix Version, labels (ECS?), and the `refs` key(s). **`refs` = the work item(s) this case verifies** — often a Bug or Tech-Debt ticket, or several keys across projects (e.g. `UIF-525, MODFIN-391`). Include every ticket the user gave and every ticket the case directly verifies; do not auto-add links Jira merely shows; never invent a story key.
 4. **Sample the target section.** Ask for the TestRail Section ID now (optional — the user may defer it). If given, fetch the 10 most recent cases of that section and note: preconditions format (`<ol>` / `<p>1)` / `<ul>` / table), permissions block (capabilities only vs Okapi + Eureka), title prefixes in use, separators (`->` / `=>`), Type, labels (`BFreviewed`), typical step count. These observations override the defaults in `house-style.md` and `writing-rules.md`.
@@ -54,6 +54,13 @@ Fast, story-targeted, in-memory only. Not a `build-app-context` run; never write
 3. One Cypress fragment from `stripes-testing/cypress/support/fragments/<area>/` matching the feature — UI labels.
 
 **Jira — story + directly linked issues only** (subtasks, related bugs, parent epic). Their ACs become business-rule candidates. Issues fetched for enrichment are context, not automatic `refs`.
+
+**Known Gaps relevance.** Known Gaps / Items to Verify are honest records of unresolved facts, so a long list is normal for a well-researched file. Before enrichment, scan them against the story (feature keywords, resource/endpoint, capability set, UI element, setting, Jira keys, status or transition the story touches):
+- **Relevant and unresolved** — ALL of: (a) the gap names something the story touches (feature, resource/endpoint, setting, capability set, UI element, Jira key); (b) the gap is open (says "verify", "not confirmed", or records a conflict between sources); (c) a precondition, step or expected result of a planned case depends on it. A gap that only notes unread coverage (e.g. "TestRail sections not read") is not relevant. If relevant → run enrichment **targeted at that gap only** (same file/Jira limits as below), and report the outcome in Scenario Analysis.
+- **Not relevant** to the story → do not fetch anything; do not mention it unless it affects a regression scenario.
+- A gap that stays unresolved after targeted enrichment is **never** presented as confirmed: use the existing marker (e.g. `(capability set name not confirmed — verify)`) or list it under "Assumptions / verify on first execution" in Scenario Analysis.
+
+**Hard limit:** at most 3 GitHub file reads per story, for all enrichment reasons combined. Every file counts, including a second file from the same repository or clone; grep results that are not read as files do not count. When the limit is reached, stop and mark the remaining open facts `verify`.
 
 **Do not fetch:** all closed stories/bugs for the component (that is `build-app-context` scope); more than 3 GitHub files.
 
