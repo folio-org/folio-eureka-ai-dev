@@ -18,13 +18,19 @@ Phase 2 of the skill produces one matrix per story. It is shown to the user befo
 
 ## Decision rules
 
-- **Karate**: the outcome is decidable through HTTP: the response, a follow-up GET, job or async state polled with `retry until`, data or events visible through another module's API.
-- **Manual**: the outcome needs a person or a UI: rendering, labels, toasts, client-side validation, navigation, capability-based hiding, exact UI texts, downloaded files opened by a user, delivery to external systems (email, EDI/FTP, vendor portals), visual or usability judgement, behaviour the test environment cannot reproduce (say why).
+- **Karate**: the outcome is decidable through HTTP: the response, a follow-up GET, job or async state polled with `retry until`, the absence of an effect proved as below, data or events visible through another module's API (e.g. an email handed to mod-email: `GET /email`, filtered by a unique recipient).
+- **Manual**: the outcome needs a person or a UI: rendering, labels, toasts, client-side validation, navigation, UI capability-based hiding, exact UI texts, downloaded files opened by a user, delivery to external systems (email, EDI/FTP, vendor portals), visual or usability judgement, behaviour the test environment cannot reproduce (say why).
 - **Split**: the business rule is a Karate row; its UI part is a Manual row that references the Karate case instead of re-checking the rule.
 - **Covered**: an existing scenario has the same precondition, the same trigger and asserts the same outcome. Cite it; generate nothing.
 - **Extend**: an existing scenario has the same workflow but misses an assertion or a variant. Add to it (and to its TestRail case) instead of creating a new file or case.
 
 A row may not be dropped. If nothing can verify it, it stays as a Manual row with the reason, or as an open question.
+
+A "does not happen" row names how the absence is proved: by construction (the producer publishes nothing for the action: cite the code and assert the action's own effect), a witness (`karate-standards.md`, *Waiting*), or a producer-side check (the record the producer would re-save in the same request is unchanged, e.g. `metadata.updatedDate`, set by RMB on every REST write; cite the save-and-publish path: direct SQL updates and JPA no-op saves don't change it).
+
+## Automating existing cases (C-ids)
+
+One matrix per run; one row per case step (`C<id>/<n>`), and per user or record when a step checks several. Besides the case, read the code that produces each event or record a step relies on (what the payload carries, what else the same action saves) and the UI code behind a UI step (which requests it really sends). The case text is a source like an AC (see *Contradictions and gaps*).
 
 ## What to consider per requirement
 
@@ -42,7 +48,7 @@ Positive path; the negative cases that the code actually distinguishes (validati
 
 ## Contradictions and gaps
 
-Before classifying, compare AC, comments, fix diff and unit tests. Record every disagreement as an open question `Qn` with both sources ("AC3 says 422, `ErrorCodes.java` returns 400 for this code"). Do not pick a side silently: the matrix row gets evidence `A` until the user or the PO answers. Missing AC for a code path in the diff becomes a row with source `fix diff` and evidence `F` for the behaviour, plus a question whether it is intended.
+Before classifying, compare AC (or the existing case text), comments, fix diff and unit tests. Record every disagreement as an open question `Qn` with both sources ("AC3 says 422, `ErrorCodes.java` returns 400 for this code"). Do not pick a side silently: the matrix row gets evidence `A` until the user or the PO answers. Missing AC for a code path in the diff becomes a row with source `fix diff` and evidence `F` for the behaviour, plus a question whether it is intended. A confirmed product defect is reported with its bug key; no scenario asserts the defective value as expected — the correct assertion goes into its own scenario tagged `@ignore` with the bug key until the fix.
 
 ## Example (MODORDERS-1458)
 

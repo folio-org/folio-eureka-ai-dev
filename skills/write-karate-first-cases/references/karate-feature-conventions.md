@@ -30,7 +30,7 @@ Feature: <Business Outcome In Title Case>
   Scenario: <TestRail Case Title In Title Case>
     * def entityId = call uuid
 
-    # Prerequisites: <Records The Case Creates>
+    # Prerequisites: <records the case creates, in sentence case>
     * def v = call createSomething { id: '#(entityId)' }
 
     # 1. <TestRail Step 1 In Title Case>
@@ -54,6 +54,41 @@ Feature: <Business Outcome In Title Case>
     And match $.someField == expectedValue
 ```
 
+## Reusable skeleton
+
+Shortened from acquisitions `mod-invoice/reusable/create-invoice-line.feature`:
+
+```gherkin
+@ignore
+Feature: Create invoice line
+  # parameters: invoiceLineId, invoiceId, total, fundDistributions?, fundId?, releaseEncumbrance?
+  # fundDistributions should not be used at the same time as fundId
+
+  Background:
+    * print karate.info.scenarioName
+    * url baseUrl
+
+  Scenario: Create invoice line
+    * def invoiceLine = read('classpath:samples/mod-invoice/invoices/global/invoice-line-percentage.json')
+
+    * def fundDistributions = karate.get('fundDistributions', null)
+    * def fundId = karate.get('fundId', globalFundId)
+    * def releaseEncumbrance = karate.get('releaseEncumbrance', true)
+
+    * set invoiceLine.id = invoiceLineId
+    * set invoiceLine.invoiceId = invoiceId
+    * set invoiceLine.fundDistributions[0].fundId = fundId
+    * if (fundDistributions != null) invoiceLine.fundDistributions = fundDistributions
+    * set invoiceLine.total = total
+    * set invoiceLine.subTotal = total
+    * set invoiceLine.releaseEncumbrance = releaseEncumbrance
+
+    Given path 'invoice/invoice-lines'
+    And request invoiceLine
+    When method POST
+    Then status 201
+```
+
 ## Rules
 
 The rules, with their scope (all teams or one team), are in `karate-standards.md`. Copy login and headers from an exemplar feature of the target folder; the skeleton shows the acquisitions style.
@@ -65,8 +100,9 @@ The rules, with their scope (all teams or one team), are in `karate-standards.md
 | Case title | `Scenario:` name (Title Case) |
 | Case ID | `@C<id>` tag + header URL |
 | Preconditions → records | `# Prerequisites:` block of reusable calls |
-| Preconditions → capabilities | Not modelled: the project's test users have a fixed permission set (init feature). If the scenario fails for a missing permission, add it to the init feature and say so in the PR |
+| Preconditions → capabilities | Not modelled: the project's test users have a fixed permission set (init feature). If the scenario fails for a missing permission, add it to the init feature and say so in the PR. Exception: behaviour gated by the user's capability sets (`lessons.md` L9) |
 | Step N action | `# N.` comment + request or reusable call |
 | Step N expected status | `Then status <code>` |
 | Step N expected fields | `And match` lines (or `retry until` + separate GET for async) |
+| Step N expected outcomes for several actors or records | A `* table` that mirrors the case's Expected column (`\| user \| outcome \| record \|`, users and records as variables) and one reusable call that turns the rows into exact assertions; no positional per-actor arguments |
 | `remember as D1` | `* def d1 = response.<field>` |

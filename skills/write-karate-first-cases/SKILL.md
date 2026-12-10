@@ -28,7 +28,7 @@ This skill reads the sibling's files and runs its workflow for Manual cases; it 
 
 ## Phase 0 — Discovery
 
-1. **Access check.** Note which of Jira (folio-org and/or EBSCO), GitHub, TestRail and local clones are available. Use the matrix below; never fill a gap by guessing.
+1. **Access check.** Note which of Jira (folio-org and/or your organisation's instance), GitHub, TestRail and local clones are available. Use the matrix below; never fill a gap by guessing.
 
    | Missing | Effect | What to do |
    |---|---|---|
@@ -39,8 +39,8 @@ This skill reads the sibling's files and runs its workflow for Manual cases; it 
    | `folio-integration-tests` clone | No coverage or registration discovery | Stop before Phase 4; deliver analysis and cases only |
 
 2. **Story, team, module, project.** Fetch the issue (summary, description, AC, Development Team, Fix Version, labels). Find the module, the owning team (Development Team → `teams-assignment.json` → `@FolioTest(team, module)` on runners) and the project folder that holds the module's features.
-3. **Team profile.** `python3 references/karate-context.py profile <project>`: runners with team and base path, registration style, root and init features, reusable folders, `karate-config.js` keys, rules files. If `references/team-<team>.md` exists, read it and re-check it against the output (the repository wins). If not, offer at the end of the run to save one, built only from what `profile`, exemplars and rules files showed.
-4. **Repositories.** Work in local clones: the user's fork of `folio-org/folio-integration-tests` (create it if missing; branch from the latest upstream `master`), the module repo, and its contract repo when it has one (`ramls/`, OpenAPI, or a shared models repo such as `folio-org/acq-models`).
+3. **Team profile.** Use `python3` if `python3 --version` prints a version, otherwise `python`, otherwise `py -3` (on Windows `python3` may be the Microsoft Store stub; from Git Bash pass it `cygpath -w` paths, quote paths with spaces in shell loops (`find … -print0 | while IFS= read -r -d '' f`) and keep a file's CRLF line endings in scripted edits); commands below say `python3`. `python3 references/karate-context.py profile <project>`: runners with team and base path, registration style, root and init features, reusable folders, `karate-config.js` keys, rules files. If `references/team-<team>.md` exists, read it and re-check it against the output (the repository wins). If not, offer at the end of the run to save one, built only from what `profile`, exemplars and rules files showed.
+4. **Repositories.** Work in local clones: the user's fork of `folio-org/folio-integration-tests` (create it if missing; branch from the latest upstream `master`), the module repo, and its contract repo when it has one (`ramls/`, OpenAPI, or a shared models repo such as `folio-org/acq-models`). When the user names another target (a private repository built on `folio-integration-tests`), work there: the public projects are read-only and Phase 6 follows the user's delivery.
 
 ## Phase 1 — Context collection
 
@@ -91,7 +91,7 @@ Show the matrix and wait for confirmation unless the run is unattended (then sta
 
 ## Phase 4 — Karate implementation
 
-1. **Placement.** The features folder the profile shows for the module, or the existing feature for Extend rows. File name: kebab-case, describes the rule, ≤ 80 characters with `.feature`.
+1. **Placement.** The features folder the profile shows for the module, or the existing feature for Extend rows. A new case whose workflow an existing feature already sets up becomes a scenario there (the Phase 2 `coverage` hits show it); a new file only for a new workflow. File name: kebab-case, describes the rule, ≤ 80 characters with `.feature`. No runner for the module yet: first add the foundation — an init feature listing the modules the tenant needs (the platform entitles their applications), one runner, reusables for the users and settings the cases need — and, when an environment is available (Phase 5, step 5), make one case pass before writing the rest.
 2. **Write from the closest exemplar** of the folder (header layout, `Background`, login, headers), then apply `references/karate-standards.md` (rules with their scope), the team rules files and the lessons. The skeleton and the case-to-scenario mapping are in `references/karate-feature-conventions.md`.
    - Header `# For <JIRA-KEY>, <TestRail URLs>`; per scenario `@C<id>` first, then `@Positive` / `@Negative`; scenario name = case title; `# N.` comments = TestRail steps; `# Prerequisites:` for setup.
    - One complete workflow per scenario; IDs from `call uuid` and unique codes from `call random_string` inside it; no shared mutable data.
@@ -102,7 +102,7 @@ Show the matrix and wait for confirmation unless the run is unattended (then sta
 
 ## Phase 5 — Validation
 
-1. **Static and semantic checks** — `python3 references/validate-feature.py <feature> [--runner <Runner.java>] [--root <root.feature>] [--changed-only]` (`--changed-only` when extending an existing feature). Fix every ERROR; fix or explain every WARN in the PR; INFO is advice. It checks Gherkin, `@C` tags and header links, step numbering, reusable existence and required parameters, UUID generation and shared Background data, hard-coded IDs and codes, Scenario Outline, retry and assertion patterns, status after each request, scenarios without business assertions, and registration (once, in the right place, not twice). Team rules are errors only where the team's rules files state them.
+1. **Static and semantic checks** — `python3 references/validate-feature.py <feature> [--runner <Runner.java>] [--root <root.feature>] [--changed-only] [--with-project <project>]` (`--changed-only` when extending an existing feature; `--with-project` for each project whose karate-config and reusables the feature's project uses as a Maven dependency). Fix every ERROR; fix or explain every WARN in the PR; INFO is advice. It checks Gherkin, `@C` tags and header links, step numbering, reusable existence, required parameters, optional parameters taken from a same-named caller variable (`lessons.md` L8) and bare calls, UUID generation and shared Background data, hard-coded IDs and codes, Scenario Outline, retry and assertion patterns, requests and validators in JS (`karate.http`, `karate.match`, `karate.fail`), status after each request, scenarios without business assertions, and registration (once, in the right place, not twice). Team rules are errors only where the team's rules files state them.
 2. **Coverage check** — every matrix row has its case(s); every Karate case has exactly one scenario with its `@C` tag; TestRail steps and `# N.` comments match; no new scenario repeats a `Covered` row (re-run `karate-context.py coverage` with the new scenario's endpoint and fields: only the new scenario should assert that outcome).
 3. **Self-review** — for every scenario answer, and fix or report what fails:
    1. Which requirement row does it verify?
@@ -116,13 +116,14 @@ Show the matrix and wait for confirmation unless the run is unattended (then sta
    9. Would a maintainer understand it from the comments and names?
    10. Does it follow the target team's actual conventions (exemplar, rules files)?
 4. **Compile check** (when a Java runner was changed): `mvn -q -B -pl common,testrail-integration,<project> -am test-compile`. It needs no environment and changes nothing outside `target/`.
-5. **Execution** (optional): runners create and delete their own tenants through the platform admin client, so a run needs an environment, its admin client secret (`-DargLine="-Dkarate.env=<env> -DclientSecret=…"`) and the user's confirmation that the environment may be used for this. Run only the runner that contains the feature (`-Dtest=<Runner> -DfailIfNoTests=false`). Without all three, report "not executed" and why; never present an unexecuted feature as passing.
+5. **Execution** (optional): runners create and delete their own tenants through the platform admin client, so a run needs an environment, its admin client secret (`-DargLine="-Dkarate.env=<env> -DclientSecret=…"`) and the user's confirmation that the environment may be used for this. Run only the runner that contains the feature (`-Dtest=<Runner> -DfailIfNoTests=false`). Without all three, report "not executed" and why. After changing a reusable, also run every feature that calls it (`karate-context.py coverage <project> --reusable <key>`, or grep its file name). Several runs on one environment: start each after the previous one's tenant init has finished (parallel inits race in entitlement and end with "Final status: cancelled"; retry once before suspecting the feature) and give each its own clone or build directory. A pass, fail or mutation result (also one reported by a subagent) counts only with its log and final result line from a run of the current file version.
 6. **Pre-fix demonstration** (optional, when an environment with the pre-fix module version is available): run the scenario there and record `demonstrated` in the matrix. Otherwise keep `by diff` or `unknown`.
+7. **Mutation check** (optional, needs step 5): answers self-review question 3. Change one precondition or action so the asserted outcome must differ (for an absence check, give the absent effect a reason to happen) and predict the failing step. Mutate a temporary copy next to the original and run it through a temporary copy of the owning runner that runs only that copy (`-Dtest=<TempRunner>`, `TESTRAIL_RUN_ID` unset); never edit the real file (another build's `process-resources` copies sources into `target/classes`), never use `-Dkarate.options` (it overrides the paths of every runner, tenant setup included). Check that the copy differs; the result counts only if the log names the copy and fails at the predicted step, otherwise it is inconclusive. Delete both copies in `finally`. Record `mutation-sensitive` in *Notes for reviewers*, not `demonstrated`. When a refactor moves setup out of the feature (into the runner or init), a recorded mutation may no longer be possible from a copy: pick one that still is and say why.
 
 ## Phase 6 — Delivery
 
 1. Branch `<JIRA-KEY>-<short-slug>` from upstream `master`; one commit `<JIRA-KEY>: Karate test - <outcome>`; push to the user's fork; open a PR **ready for review** (`gh pr create`, or the compare page with `?expand=1&title=…&body=…`). Running the tests is not a merge gate where the team relies on nightly runs; state the execution status.
-2. PR body (English): **Purpose** (story, fix, rule); **Changes** (features, scenarios with `@C` tags, registration, reusable changes); **Coverage** (matrix summary: generated, reused or extended, Manual cases); **Notes for reviewers** (pre-fix evidence per scenario, shared-state decisions, open questions, validator warnings kept and why, execution status); **TestRail** links.
+2. PR body (English): **Purpose** (story, fix, rule); **Changes** (features, scenarios with `@C` tags, registration, reusable changes); **Coverage** (matrix summary: generated, reused or extended, Manual cases); **Notes for reviewers** (pre-fix evidence and mutation checks per scenario, shared-state decisions, open questions, validator warnings kept and why, execution status); **TestRail** links.
 3. Do not request reviewers; name the usual reviewers (`git log -5 --format='%an' -- <folder>`). Offer to link the PR in the Jira story.
 4. **After review**: apply fixes; record general rules in `references/lessons.md` following its entry rules (scope, status, rationale, no duplicates). Offer to save a new team profile.
 
@@ -130,7 +131,7 @@ Show the matrix and wait for confirmation unless the run is unattended (then sta
 
 ```
 Run summary
-Story:             MODORDERS-1458 (fix: MODORDERS-1456, mod-orders #1332)
+Story / cases:     MODORDERS-1458 (fix: MODORDERS-1456, mod-orders #1332)
 Team / project:    Thunderjet / acquisitions (registration: FEATURES array + root feature)
 Context:           Jira ok (5 comments); fix diff ok; unit tests 3; app context orders.md (2026-11-07); TestRail ok
 Coverage matrix:   3 rows - Karate 2, Manual 0, Split 0, Covered 1 (C736774), Extend 0

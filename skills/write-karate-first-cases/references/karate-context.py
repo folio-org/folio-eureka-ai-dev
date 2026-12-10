@@ -454,6 +454,15 @@ def cmd_check_calls(project, feature):
     params = reusable_params(project)
     errors = 0
     text = read(feature)
+    # variables a called reusable sees at each line: the Background's and those defined earlier in the same scenario
+    visible_at, visible, background = {}, set(), None
+    for n, line in enumerate(text.splitlines(), 1):
+        if re.match(r"\s*Scenario( Outline)?:", line):
+            background = visible if background is None else background
+            visible = set(background)
+        visible_at[n] = set(visible)
+        if not line.strip().startswith("#"):
+            visible |= set(re.findall(r"def\s+([A-Za-z_][A-Za-z0-9_]*)\s*=", line))
     for n, line in enumerate(text.splitlines(), 1):
         if line.strip().startswith("#"):
             continue
@@ -478,6 +487,11 @@ def cmd_check_calls(project, feature):
             print(f"WARN:  line {n}: {m.group(1)} is called without documented parameter(s) {', '.join(sorted(hard))}; the reusable may send an empty or literal value")
         if soft:
             print(f"WARN:  line {n}: {m.group(1)} gets {', '.join(sorted(soft))} only from the caller's variables; pass them explicitly")
+        shadowed = (opt - keys) & visible_at[n]
+        if shadowed:
+            # karate.get(name, default) in the reusable picks up the caller's variable instead of the default
+            errors += 1
+            print(f"ERROR: line {n}: {m.group(1)} takes optional {', '.join(sorted(shadowed))} from the caller's variable(s) of the same name; pass them explicitly or rename the variable")
         if unknown:
             print(f"WARN:  line {n}: {m.group(1)} gets undocumented parameter(s) {', '.join(sorted(unknown))}; the reusable may ignore them")
     if not errors:
