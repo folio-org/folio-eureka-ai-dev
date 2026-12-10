@@ -3,11 +3,14 @@
 
 Usage (from the root of a local clone):
   validate-feature.py <feature> [--runner <Runner.java>] [--root <root.feature>] [--changed-only] [--base origin/master]
+                      [--with-project <project> ...]
 
   --runner        runner class that must register the feature (omit when the project registers through root features)
   --root          root feature that must call the feature (omit when the project registers through runners only)
   --changed-only  apply per-scenario checks only to scenarios added or changed against --base (use when
                   extending an existing feature: old scenarios are not judged by new rules)
+  --with-project  another project the feature's project depends on (Maven dependency, e.g. a private module on
+                  acquisitions): its karate-config.js keys, defs and classpath reusables count as available; repeatable
 
 Levels:
   ERROR  breaks execution, traceability or parallel safety; must be fixed (exit code 1)
@@ -32,6 +35,7 @@ kc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kc)
 
 RES = "src/main/resources"
+ASSIGN_KEYWORDS = r"(?:def|copy|json|string|text|xml|yaml|csv)"
 results = {"ERROR": [], "WARN": [], "INFO": []}
 
 
@@ -72,11 +76,14 @@ def main():
     ap.add_argument("--root")
     ap.add_argument("--changed-only", action="store_true")
     ap.add_argument("--base", default="origin/master")
+    ap.add_argument("--with-project", action="append", default=[])
     a = ap.parse_args()
 
     feature = a.feature
+    if "/src/" not in feature:
+        sys.exit("run from the repository root and pass the feature as <project>/src/... with forward slashes")
     project = feature.split("/src/")[0]
-    RES = kc.res(project)
+    projects = [project] + a.with_project
     name = os.path.basename(feature)[:-8]
     text = open(feature, encoding="utf-8").read()
     lines = text.splitlines()
@@ -121,13 +128,20 @@ def main():
         team(r"80", f"file name has {len(name) + 8} characters (> 80 breaks Karate reports)", "WARN")
     if not re.match(r"#\s*For\s+[A-Z][A-Z0-9]+-\d+", lines[0] if lines else ""):
         report("WARN", "first line should be '# For <JIRA-KEY>, <TestRail case URL>' for traceability")
+    configs = [os.path.join(p, kc.res(p), "karate-config.js") for p in projects]
+    config_text = "\n".join(open(c, encoding="utf-8").read() for c in configs if os.path.exists(c))
     for ref in re.findall(r"read\('classpath:([^']+/reusable/[^']+\.feature)", text):
-        if ref in open(os.path.join(project, RES, "karate-config.js"), encoding="utf-8").read() if os.path.exists(os.path.join(project, RES, "karate-config.js")) else False:
+        if ref in config_text:
             report("WARN", f"{ref} is already loaded in karate-config.js; call it by its key")
     if re.search(r"call\s+[A-Za-z_]+\s*\{[^}]*:\s*#\(", text):
         report("WARN", "unquoted #(...) in call arguments; write '#(...)' (Karate Coding Standards)")
     if re.search(r"call\s+pause\b", text):
         report("WARN", "call pause: poll the expected state with 'retry until' when there is one")
+    for fn, msg in (("http", "send requests as Given/When/Then or through a reusable feature"),
+                    ("match", "assert with 'match' steps; karate.match() fails nothing unless its .pass is checked"),
+                    ("fail", "assert with 'match' steps, which report file, line and diff; keep karate.fail() only for a guard against a false pass")):
+        if re.search(rf"karate\.{fn}\(", text):
+            report("WARN", f"karate.{fn}(): {msg}")
     for lit in sorted(set(re.findall(r"['\"]([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})['\"]", text))):
         if lit not in header:
             report("WARN", f"hard-coded UUID {lit}: generate with 'call uuid' unless it is reference data of the tenant")
@@ -135,8 +149,6 @@ def main():
         report("WARN", f"hard-coded code '{m.group(1)}': codes must be unique across parallel scenarios; build them from 'call random_string'")
 
     # ---- reusable keys and parameters
-    config = os.path.join(project, RES, "karate-config.js")
-    config_text = open(config, encoding="utf-8").read() if os.path.exists(config) else ""
     repo_root = os.path.dirname(project) or "."
     step_lines = [re.sub(r"'[^']*'|\"[^\"]*\"", "''", l) for l in lines if re.match(r"\s*(\*|Given|When|Then|And|But)\s", l)]
     dyn_prefixes = set(re.findall(r"karate\.set\(\s*['\"]([A-Za-z_]+)['\"]\s*\+", config_text))
@@ -147,21 +159,24 @@ def main():
             continue
         if re.search(rf"^\s*{key}\s*:", config_text, re.M) or re.search(rf"def\s+{key}\s*=", text):
             continue
-        found = subprocess.run(["grep", "-rlE", rf"def {key}\s*=", os.path.join(project, RES), os.path.join(repo_root, "common", "src/main/resources")],
+        found = subprocess.run(["grep", "-rlE", rf"def {key}\s*=", *[os.path.join(p, kc.res(p)) for p in projects], os.path.join(repo_root, "common", "src/main/resources")],
                                capture_output=True, text=True).stdout.strip()
         if not found:
             report("ERROR", f"'{key}' is called but not defined (karate-config.js, the feature, or a global/util feature)")
     import io, contextlib
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        kc.cmd_check_calls(project, feature)
-    for l in buf.getvalue().splitlines():
+        for p in projects:
+            kc.cmd_check_calls(p, feature)
+    for l in dict.fromkeys(buf.getvalue().splitlines()):
         if l.startswith("ERROR:"):
             report("ERROR", l[6:].strip())
         elif l.startswith("WARN:"):
             report("WARN", l[5:].strip())
 
     # ---- per-scenario rules
+    defs = {**{k: v for p in reversed(projects) for k, v in kc.project_defs(p).items()}, **kc.feature_defs(text)}
+    config_keys = dict(re.findall(r"^\s*([A-Za-z_]\w*)\s*:\s*(?:karate\.)?read\(\s*['\"](?:classpath:)?([^'\"]+)['\"]\s*\)", config_text, re.M))
     seen_c = {}
     for s in judged:
         body = s["body"]
@@ -192,16 +207,17 @@ def main():
         calls_verify = any(re.search(r"call(?:once)?\s+(?:verify\w*|read\([^)]*(?:assert|verify|check|validate|expect)[^)]*\))", l, re.I) for l in code)
         has_match = has_match or any(re.match(r"\*\s+assert\b", l) for l in code)
         if not (has_match or calls_verify):
-            # a called helper scenario may assert: read(var + '@Tag') whose target scenario contains match/assert
-            defs = {**kc.project_defs(project), **kc.feature_defs(text)}
+            # a called helper scenario may assert: read(var + '@Tag') whose target scenario contains match/assert,
+            # or a reusable called by its key that asserts and writes nothing (a setup reusable's own match is no check)
             for l in code:
-                m = re.search(r"call(?:once)?\s+read\(([^)]*)\)", l)
-                ref = kc.resolve_read(m.group(1).strip(), defs) if m else None
-                target = kc.locate(project, ref) if ref else None
+                m = re.search(r"call(?:once)?\s+(?:read\(([^)]*)\)|([A-Za-z_]\w*))", l)
+                ref = (kc.resolve_read(m.group(1).strip(), defs) if m.group(1) else config_keys.get(m.group(2)) or defs.get(m.group(2))) if m else None
+                target = next(filter(None, (kc.locate(p, ref) for p in projects)), None) if ref else None
                 if target:
                     tag = "@" + ref.split("@", 1)[1] if "@" in ref else None
                     for tsc in kc.parse_feature(target):
-                        if (not tag or tag in tsc["tags"]) and any(re.match(r"\s*(\*|And|Then)\s+(match|assert)\b", b) for b in tsc["body"]):
+                        writes = any(re.match(r"\s*(When|And|\*)\s+method\s+(post|put|delete|patch)\b", b, re.I) for b in tsc["body"])
+                        if (not tag or tag in tsc["tags"]) and not (m.group(2) and writes) and any(re.match(r"\s*(\*|And|Then)\s+(match|assert)\b", b) for b in tsc["body"]):
                             calls_verify = True
         if not (has_match or has_retry or calls_verify):
             report("ERROR" if not has_status else "WARN",
@@ -211,6 +227,33 @@ def main():
                 nxt = code[i + 1] if i + 1 < len(code) else ""
                 if not re.match(r"(Then|And)\s+status\b", nxt):
                     report("WARN", f"{label}: '{l}' is not followed by 'Then status'")
+        for j, step in enumerate(code):
+            bare = re.match(r"(?:\*|Given|When|Then|And|But)\s+call(?:once)?\s+(?:read\(([^)]*)\)|([A-Za-z_]\w*))\s*(.*)$", step)
+            # skipped: `callonce variables*` (shared on purpose) and arguments other than an object literal (a list makes Karate loop without shared scope)
+            if not bare or re.match(r"variables", bare.group(2) or "") or not re.match(r"$|\{|['\"]#\(", bare.group(3)):
+                continue
+            ref = kc.resolve_read(bare.group(1).strip(), defs) if bare.group(1) else config_keys.get(bare.group(2)) or defs.get(bare.group(2))
+            callee = next(filter(None, (kc.locate(p, ref) for p in projects)), None) if ref and "/reusable/" in ref else None
+            if not callee:
+                continue
+            callee_text = kc.read(callee)
+            leaked = {a or b for a, b in re.findall(rf"^\s*(?:\*|Given|When|Then|And|But)\s+(?:{ASSIGN_KEYWORDS}\s+(\w+)\s*=|table\s+(\w+)\s*$)", callee_text, re.M)}
+            leaked |= set(re.findall(r"karate\.set\(\s*['\"](\w+)['\"]\s*,", callee_text))
+            leaked -= set(re.findall(r"(\w+)\s*:", bare.group(3)))
+            configures = re.search(r"^\s*\*\s+configure\b", callee_text, re.M) is not None
+            if not leaked and not configures:
+                continue
+            rest = code[j + 1:]
+            rest_reads = re.sub(rf"\b{ASSIGN_KEYWORDS}\s+\w+\s*=", "", "\n".join(rest))
+            # the callee's response is read only before the scenario's next request (a 'retry until' belongs to that request)
+            before_request = "\n".join(rest[:next((k for k, x in enumerate(rest) if re.match(r"(When|And|\*)\s+method\b|.*\bretry until\b", x)), len(rest))])
+            # silent when sharing scope is the point: the scenario later reads a leaked variable, or the callee's response before its next request
+            if any(re.search(rf"(?<![\w.]){v}\b(?!\s*:)", rest_reads) for v in leaked) or re.search(r"\bresponse\b", before_request):
+                continue
+            names = sorted(leaked)
+            parts = [f"its variables ({', '.join(names[:4])}{', ...' if len(names) > 4 else ''})"] if names else []
+            parts += ["configure settings"] if configures else []
+            report("WARN", f"{label}: bare call of {bare.group(2) or ref}: {' and '.join(parts)} leak into the scenario and reach later calls' optional parameters; write '* def v = call ...'")
         if code and code[-1].startswith("* configure headers"):
             team(r"configure headers|headersAdmin", f"{label}: ends with 'configure headers'")
         block = []
